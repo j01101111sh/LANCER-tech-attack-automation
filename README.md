@@ -10,6 +10,39 @@ This module automates several invades and other effects of tech attacks, to redu
 
 Everything marked with 🎯 depends on whether the attack hit. Lancer only checks that if you select targets before you attack and Lancer's own attack automation setting is on.
 
+### Where each invade comes from
+
+A character needs the gear or talent in this table to use an invade. The levels are license levels.
+
+| Invade                      | Source                                                            | License or rank             | Book                    |
+| --------------------------- | ----------------------------------------------------------------- | --------------------------- | ----------------------- |
+| **Fragment Signal**         | None, every character has it                                      | None                        | Core Book               |
+| **Shrike Code**             | System: Neurospike                                                | SSC Dusk Wing, level 1      | Core Book               |
+| **Mirage**                  | System: Neurospike                                                | SSC Dusk Wing, level 1      | Core Book               |
+| **Stalk Prey**              | System: Hunter Logic Suite                                        | SSC Mourning Cloak, level 2 | Core Book               |
+| **Terrify**                 | System: Hunter Logic Suite                                        | SSC Mourning Cloak, level 2 | Core Book               |
+| **Puppet System**           | System: H0R_OS System Upgrade I                                   | HORUS Goblin, level 1       | Core Book               |
+| **Eject Power Cores**       | System: H0R_OS System Upgrade I                                   | HORUS Goblin, level 1       | Core Book               |
+| **Dimensional Emblems**     | System: H0R_OS System Upgrade III                                 | HORUS Goblin, level 3       | Core Book               |
+| **Celestial Shackles**      | System: H0R_OS System Upgrade III                                 | HORUS Goblin, level 3       | Core Book               |
+| **Beckon**                  | System: Beckoner                                                  | HORUS Manticore, level 1    | Core Book               |
+| **Summon**                  | System: Beckoner                                                  | HORUS Manticore, level 1    | Core Book               |
+| **Smite**                   | System: Smite                                                     | HORUS Manticore, level 2    | Core Book               |
+| **Sear**                    | System: Smite                                                     | HORUS Manticore, level 2    | Core Book               |
+| **Logic Bomb**              | System: Viral Logic Suite                                         | HORUS Minotaur, level 1     | Core Book               |
+| **Banish**                  | System: Viral Logic Suite                                         | HORUS Minotaur, level 1     | Core Book               |
+| **Ophidian Trek**           | System: Metafold Carver                                           | HORUS Minotaur, level 2     | Core Book               |
+| **Fold Space**              | System: Metafold Carver                                           | HORUS Minotaur, level 2     | Core Book               |
+| **Jam Cockpit**             | Talent: Hacker (SAFE_CRACKER)                                     | Talent rank 2               | Core Book               |
+| **Disable Life Support**    | Talent: Hacker (SAFE_CRACKER)                                     | Talent rank 2               | Core Book               |
+| **Hack./Slash**             | Talent: Hacker (SAFE_CRACKER)                                     | Talent rank 2               | Core Book               |
+| **FLAW_plus**               | System: Purifying Code                                            | HORUS Kobold, level 3       | The Long Rim            |
+| **FLAW_minus**              | System: Purifying Code                                            | HORUS Kobold, level 3       | The Long Rim            |
+| **Eject Slag**              | System: IMMOLATE                                                  | HORUS Kobold, level 3       | The Long Rim            |
+| **Molten Puncture**         | System: IMMOLATE                                                  | HORUS Kobold, level 3       | The Long Rim            |
+| **Balance Control Lockout** | Core system: Advanced Intrusion Package, of the Chomolungma frame | GMS, level 0                | Operation Solstice Rain |
+| **System Crusher**          | Core system: Advanced Intrusion Package, of the Chomolungma frame | GMS, level 0                | Operation Solstice Rain |
+
 ### Invades
 
 The statuses in the effects of these invades become links that you can drag onto a token:
