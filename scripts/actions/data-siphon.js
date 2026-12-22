@@ -1,4 +1,35 @@
-import { performScan } from "../utilities/scan.js";
+/**
+ * Runs Lancer's built-in Scan on each target, one at a time.
+ * @param {Actor} attacker - The actor performing the scan.
+ * @param {string[]} targetIds - IDs of the tokens to scan.
+ */
+async function scanTargets(attacker, targetIds) {
+  for (const id of targetIds) {
+    const token = canvas.tokens.get(id);
+    if (!token) {
+      ui.notifications.warn(
+        "Data Siphon: Target token is no longer on the current scene.",
+      );
+      continue;
+    }
+    if (!token.actor?.is_npc()) {
+      ui.notifications.warn(
+        `Data Siphon: ${token.name} can't be scanned because it isn't an NPC.`,
+      );
+      continue;
+    }
+
+    try {
+      await attacker.beginScanFlow(token);
+    } catch (error) {
+      // One failed scan shouldn't stop the remaining targets
+      console.error("Lancer Tech Attack Automation | Scan failed:", error);
+      ui.notifications.error(
+        `Data Siphon: The scan of ${token.name} failed. See the console for details.`,
+      );
+    }
+  }
+}
 
 export function initDataSiphonHooks() {
   // ==========================================
@@ -57,34 +88,6 @@ export function initDataSiphonHooks() {
   // ==========================================
   Hooks.on("renderChatMessage", (message, html, data) => {
     // -----------------------------------------------------
-    // Logic for Ping Token Button (found in scan results)
-    // -----------------------------------------------------
-    const pingBtn =
-      html[0]?.querySelector(".ping-target-btn") ||
-      html.querySelector?.(".ping-target-btn");
-    if (pingBtn) {
-      pingBtn.addEventListener("click", async (ev) => {
-        ev.preventDefault();
-        const tokenId = ev.currentTarget.dataset.tokenId;
-        const token = canvas.tokens.get(tokenId);
-
-        if (token) {
-          // Pan the camera to the token and trigger a canvas ping
-          canvas.animatePan({
-            x: token.center.x,
-            y: token.center.y,
-            duration: 250,
-          });
-          canvas.ping(token.center);
-        } else {
-          ui.notifications.warn(
-            "Data Siphon: Target token is no longer on the current scene.",
-          );
-        }
-      });
-    }
-
-    // -----------------------------------------------------
     // Logic for Execute Data Siphon Button
     // -----------------------------------------------------
     const targetIds = message.getFlag(
@@ -120,15 +123,13 @@ export function initDataSiphonHooks() {
         btn.disabled = true;
         btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Scanning...`;
 
-        for (let id of targetIds) {
-          const token = canvas.tokens.get(id);
-          if (token) {
-            performScan(token);
-          } else {
-            ui.notifications.warn(
-              "Data Siphon: Target token is no longer on the current scene.",
-            );
-          }
+        const attacker = game.actors.get(message.speaker?.actor);
+        if (!attacker) {
+          ui.notifications.warn(
+            "Data Siphon: The attacking actor no longer exists.",
+          );
+        } else {
+          await scanTargets(attacker, targetIds);
         }
 
         btn.innerHTML = `<i class="fas fa-check"></i> Scan Complete`;
