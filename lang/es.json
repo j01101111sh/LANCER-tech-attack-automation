@@ -1,0 +1,155 @@
+{
+  "lancer-tech-attack-automation": {
+    "settings": {
+      "fragmentSignal": {
+        "name": "Fragment Signal",
+        "hint": "Añade la descripción de Fragment Signal, con enlaces a sus estados, a las invasiones básicas."
+      },
+      "ejectPowerCores": {
+        "name": "Eject Power Cores",
+        "hint": "Enlaza el estado Jammed en el efecto de Eject Power Cores."
+      },
+      "adjacentDamage": {
+        "name": "Daño de Eject Power Cores",
+        "hint": "Añade a Eject Power Cores un botón que inflige 2 de daño de energía a los personajes adyacentes al objetivo."
+      },
+      "balanceControlLockout": {
+        "name": "Balance Control Lockout",
+        "hint": "Enlaza los estados Prone e Immobilized en el efecto de Balance Control Lockout."
+      },
+      "systemCrusher": {
+        "name": "System Crusher",
+        "hint": "Aumenta a 4 el calor de System Crusher y ofrece sus 4 de quemadura cuando ese calor hace que el objetivo supere su límite de calor."
+      },
+      "terrify": {
+        "name": "Terrify",
+        "hint": "Enlaza el estado Impaired en el efecto de Terrify."
+      },
+      "logicBomb": {
+        "name": "Logic Bomb",
+        "hint": "Enlaza el estado Slowed en el efecto de Logic Bomb."
+      },
+      "smite": {
+        "name": "Smite",
+        "hint": "Enlaza el estado Stunned en el efecto de Smite."
+      },
+      "rollSaves": {
+        "name": "Tirar salvaciones",
+        "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
+      },
+      "applyStatuses": {
+        "name": "Botón para aplicar estados",
+        "hint": "Añade un botón que aplica los estados de las invasiones anteriores a los objetivos impactados. Una invasión con su propio ajuste desactivado no recibe el botón. Logic Bomb y Smite solo lo reciben mientras «Tirar salvaciones» está activado, para los personajes que han fallado."
+      },
+      "expireStatuses": {
+        "name": "Retirar estados al terminar",
+        "hint": "Retira los estados aplicados con el botón anterior al final del siguiente turno del objetivo. El Slowed de Logic Bomb termina cuando el objetivo acaba un turno lejos de otros personajes. Prone se mantiene hasta que se retira a mano."
+      },
+      "sceneLimits": {
+        "name": "Controlar los límites de 1/escena",
+        "hint": "Avisa cuando Eject Power Cores, System Crusher, Smite o el Immobilized de Balance Control Lockout se usa de nuevo sobre el mismo personaje en una escena. El ataque se puede hacer igualmente."
+      },
+      "dataSiphon": {
+        "name": "Data Siphon",
+        "hint": "Añade un botón que escanea a los objetivos hostiles a los ataques tecnológicos de los personajes con el rasgo Data Siphon."
+      },
+      "invadeHeat": {
+        "name": "Tirar el calor de las invasiones",
+        "hint": "Tira el calor de una invasión cuando impacta y publica la tarjeta de daño de Lancer. Para aplicar el calor, sigue haciendo falta un clic en esa tarjeta."
+      }
+    },
+    "notifications": {
+      "format": "{title}: {message}",
+      "error": "Algo ha salido mal. Consulta la consola para ver los detalles.",
+      "messageGone": "El mensaje ya no existe.",
+      "targetNotOnScene": "El objetivo no está en la escena actual."
+    },
+    "fragmentSignal": {
+      "effect": "Introduces en el objetivo datos de puntería falsos, enemigos fantasma y código malicioso. Queda {impaired} y {slowed} hasta el final de su siguiente turno.",
+      "impaired": "Impaired",
+      "slowed": "Slowed"
+    },
+    "damage": {
+      "title": "DAÑO: {name}"
+    },
+    "tokenList": {
+      "entry": "{name} ({range})",
+      "target": "objetivo",
+      "adjacent": "adyacente",
+      "spacesAway": "a {count} espacios"
+    },
+    "adjacentDamage": {
+      "button": "Dañar a personajes adyacentes",
+      "windowTitle": "{invade}: personajes adyacentes",
+      "windowHint": "Elige quién recibe 2 de daño de energía. No se comprueba la elevación.",
+      "confirm": "Tirar daño",
+      "nobodyNear": "No hay nadie cerca del objetivo."
+    },
+    "systemCrusher": {
+      "burnTitle": "QUEMADURA DE SYSTEM CRUSHER",
+      "burnFailed": "{name} ha superado su límite de calor, pero no se han podido tirar los 4 de quemadura."
+    },
+    "saves": {
+      "stats": {
+        "hull": { "name": "Casco", "short": "HULL" },
+        "agi": { "name": "Agilidad", "short": "AGI" },
+        "sys": { "name": "Sistemas", "short": "SYS" },
+        "eng": { "name": "Ingeniería", "short": "ENG" }
+      },
+      "choose": "Elegir quién hace la salvación",
+      "windowTitle": "{invade}: personajes en el área",
+      "windowHint": "Elige quién debe hacer la salvación. No se comprueba la elevación.",
+      "confirm": "Pedir salvaciones",
+      "pending": "{name}: salvación pendiente",
+      "succeeded": "{name}: salvación superada",
+      "failed": "{name}: salvación fallida",
+      "roll": "Tirar salvación de {stat} ({target}+)",
+      "rollTitle": "{invade} :: {stat}",
+      "listLocked": "Un personaje ya ha hecho su salvación, así que la lista no se puede cambiar.",
+      "alreadyRolled": "Esta salvación ya se ha tirado.",
+      "notNeeded": "Este personaje ya no tiene que hacer la salvación.",
+      "characterGone": "El personaje ya no existe.",
+      "gmNeeded": "Debe haber un DJ en línea para guardar el resultado.",
+      "notRecorded": "El resultado no se ha guardado porque no hay ningún DJ en línea."
+    },
+    "applyStatuses": {
+      "title": "Aplicar estados",
+      "undoTitle": "Deshacer estados",
+      "proneOrImmobilized": "Aplicar Prone o Immobilized",
+      "jammed": "Aplicar Jammed",
+      "impairedAndSlowed": "Aplicar Impaired y Slowed",
+      "slowed": "Aplicar Slowed",
+      "stunned": "Aplicar Stunned",
+      "impaired": "Aplicar Impaired",
+      "applied": "Estados aplicados",
+      "undo": "Deshacer",
+      "undoHint": "Retira los estados que ha aplicado esta tarjeta",
+      "targetsGone": "Los objetivos ya no existen.",
+      "gmNeeded": "Debe haber un DJ en línea para aplicar estados a estos objetivos.",
+      "applyFailed": "No se han podido aplicar todos los estados a {name}.",
+      "undoFailed": "No se han podido retirar todos los estados de {name}.",
+      "expireFailed": "No se ha podido retirar {status} de {name}. Retíralo a mano si hace falta."
+    },
+    "sceneLimits": {
+      "balanceControlLockout": "{names}: Balance Control Lockout ya ha aplicado Immobilized en esta escena. Solo puede hacerlo 1/escena a cada personaje.",
+      "ejectPowerCores": "{names}: Eject Power Cores ya ha impactado en esta escena. Solo se puede usar 1/escena sobre cada personaje.",
+      "systemCrusher": "{names}: System Crusher ya ha impactado en esta escena. Solo se puede usar 1/escena sobre cada personaje.",
+      "smite": "{names}: Smite ya ha impactado en esta escena. Solo puede aplicar Stunned 1/escena a cada personaje.",
+      "menuName": "Límites de 1/escena",
+      "menuHint": "Borra los usos registrados de las invasiones de 1/escena. También ocurre cuando termina un combate.",
+      "reset": "Restablecer límites",
+      "windowTitle": "Restablecer los límites de 1/escena",
+      "confirm": "¿Empezar una nueva escena? Las invasiones limitadas a 1/escena se podrán volver a usar sobre todos los personajes.",
+      "done": "Se han restablecido los límites de 1/escena."
+    },
+    "dataSiphon": {
+      "button": "Ejecutar Data Siphon",
+      "used": "Data Siphon usado",
+      "ping": "Señalar objetivo",
+      "targetGone": "El token del objetivo ya no está en la escena actual.",
+      "noTargets": "Ninguno de los objetivos está en la escena actual.",
+      "notNpc": "No se puede escanear a {name} porque no es un PNJ.",
+      "scanFailed": "El escaneo de {name} ha fallado. Consulta la consola para ver los detalles."
+    }
+  }
+}

@@ -94,7 +94,9 @@ Turn the module on in your world, select your targets, and make tech attacks fro
 
 ## Translations
 
-All of the module's text is in [`lang/en.json`](lang/en.json). To translate it:
+The module is available in English and Spanish, and follows the language that each user picks in Foundry. In Spanish, the names of invades and statuses stay in English, because that is how Lancer shows them.
+
+All of the module's text is in [`lang/en.json`](lang/en.json). To translate it into another language:
 
 1. Copy that file to one named after your language's code, such as `lang/de.json`.
 2. Translate the text on the right. Leave the keys on the left as they are, and also the names in curly brackets, such as `{name}`. They are replaced with other text, and you can move them around in the sentence.

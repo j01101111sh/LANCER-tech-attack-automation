@@ -69,16 +69,40 @@ test("every text in the English file is used", () => {
   );
 });
 
-test("every language in the manifest has a file that only translates known texts", () => {
+/** The module's texts in a language file, by key. */
+function readTexts(path) {
+  const file = JSON.parse(readFileSync(new URL(path, ROOT), "utf8"));
+  const getText = (key) =>
+    key.split(".").reduce((value, part) => value?.[part], file[MODULE_ID]);
+  return new Map(listKeys(file[MODULE_ID]).map((key) => [key, getText(key)]));
+}
+
+test("the Spanish file has every text", () => {
+  const spanish = readTexts("lang/es.json");
+
+  assert.deepEqual(
+    keys.filter((key) => !spanish.get(key)),
+    [],
+  );
+});
+
+test("every language in the manifest has a file with known texts and placeholders", () => {
   const { languages } = JSON.parse(
     readFileSync(new URL("module.json", ROOT), "utf8"),
   );
   assert.ok(languages.some(({ lang }) => lang === "en"));
+  const english = readTexts("lang/en.json");
+  const getPlaceholders = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
 
   for (const { path } of languages) {
     assert.ok(existsSync(new URL(path, ROOT)), path);
-    const translation = JSON.parse(readFileSync(new URL(path, ROOT), "utf8"));
-    for (const key of listKeys(translation[MODULE_ID]))
-      assert.ok(keys.includes(key), `${path}: ${key}`);
+    for (const [key, text] of readTexts(path)) {
+      assert.ok(english.has(key), `${path}: ${key}`);
+      assert.deepEqual(
+        getPlaceholders(text),
+        getPlaceholders(english.get(key)),
+        `${path}: ${key}`,
+      );
+    }
   }
 });
