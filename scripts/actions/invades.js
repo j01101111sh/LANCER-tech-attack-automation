@@ -120,6 +120,10 @@ const INVADES = {
     lid: "ms_smite",
     action: "Sear",
   },
+  beckon: {
+    lid: "ms_beckoner",
+    action: "Beckon",
+  },
 };
 
 /**

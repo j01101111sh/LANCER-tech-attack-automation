@@ -77,6 +77,10 @@
         "name": "Sear",
         "hint": "Añade a Sear un botón que tira todo su calor según los personajes cercanos al objetivo y tira el daño al atacante."
       },
+      "beckon": {
+        "name": "Beckon",
+        "hint": "Añade a Beckon un botón que tira el daño al atacante e intercambia los dos tokens."
+      },
       "rollSaves": {
         "name": "Tirar salvaciones",
         "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
@@ -275,6 +279,31 @@
       "windowTitle": "{invade}: personajes cerca del objetivo",
       "windowHint": "Elige los personajes de tamaño 1 o mayor que están trabados con el objetivo o adyacentes a él. Cada uno añade 2 de calor a los 2 de la invasión, hasta 6 más. No se comprueba la elevación.",
       "confirm": "Tirar calor"
+    },
+    "placement": {
+      "click": "Haz clic en un espacio resaltado de la escena o pulsa Escape para volver.",
+      "notAllowed": "El token no puede ir ahí. Haz clic en un espacio resaltado.",
+      "entry": "{name}",
+      "noPlace": "{name}: no se ha encontrado un espacio libre",
+      "move": "Mover",
+      "change": "Elegir otro espacio",
+      "cancel": "Cancelar",
+      "whichToken": "Elige de quién quieres cambiar el espacio."
+    },
+    "tokenMoves": {
+      "moved": "Tokens movidos",
+      "undo": "Deshacer movimiento",
+      "gmNeeded": "Debe haber un DJ en línea para mover estos tokens.",
+      "gridNeeded": "Esto solo funciona en escenas con cuadrícula. Mueve los tokens a mano.",
+      "tokenGone": "Un token ya no existe.",
+      "moveFailed": "No se ha podido mover a {name}."
+    },
+    "beckon": {
+      "button": "Intercambiar posiciones",
+      "noToken": "El atacante no tiene ningún token en la escena actual.",
+      "notMech": "La acción falla porque {name} no es un mech.",
+      "tooSmall": "La acción falla porque {name} es más pequeño que el atacante.",
+      "hint": "¿Mover a ambos personajes a los espacios resaltados? El atacante recibe {damage} de daño de energía PA. Los personajes solo se pueden intercambiar a espacios en los que podrían estar o moverse normalmente, así que comprueba el terreno y la elevación."
     }
   }
 }

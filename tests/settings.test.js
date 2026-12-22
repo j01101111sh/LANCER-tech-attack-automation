@@ -23,6 +23,15 @@ const marks = (key, lid, name) => ({
   isAutomated: (message) => message.getFlag(MODULE_ID, "statusEffect") === key,
 });
 
+/** An invade that moves tokens. */
+const moves = (key, lid, name) => ({
+  attack: {
+    item: { system: { lid } },
+    data: { invade: true, action: { name } },
+  },
+  isAutomated: (message) => message.getFlag(MODULE_ID, "tokenMove") === key,
+});
+
 /** An attack for each automation, and a check for whether it was automated. */
 const AUTOMATIONS = {
   fragmentSignal: {
@@ -100,6 +109,7 @@ const AUTOMATIONS = {
     },
     isAutomated: (message) => !!message.getFlag(MODULE_ID, "sear"),
   },
+  beckon: moves("beckon", "ms_beckoner", "Beckon"),
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },

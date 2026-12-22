@@ -41,8 +41,8 @@ function getRemaining(actor, key) {
 }
 
 /** Asks if a marked character moved voluntarily, in which case it takes damage. */
-async function offerDamage(token, movement) {
-  const spaces = countVoluntarySpaces(movement);
+async function offerDamage(token, movement, operation) {
+  const spaces = countVoluntarySpaces(movement, operation);
   if (spaces === 0 || !token.actor) return;
 
   for (const key of Object.keys(PENALTIES)) {
@@ -117,7 +117,7 @@ export function initMovementDamageHooks() {
   Hooks.on("moveToken", async (token, movement, operation, user) => {
     if (user.id !== game.user.id) return;
     try {
-      await offerDamage(token, movement);
+      await offerDamage(token, movement, operation);
     } catch (error) {
       console.error(
         "Lancer Tech Attack Automation | Movement damage failed:",

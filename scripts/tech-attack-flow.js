@@ -19,6 +19,8 @@ import { rollInvadeSelfDamage } from "./self-damage.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 import { registerStatRolls } from "./stat-rolls.js";
 
+import { offerTokenMove } from "./token-moves.js";
+
 const BEFORE_WINDOW = `${MODULE_ID}.beforeTechAttackWindow`;
 const BEFORE_CARD = `${MODULE_ID}.beforeTechAttackCard`;
 const AFTER_CARD = `${MODULE_ID}.afterTechAttackCard`;
@@ -46,6 +48,7 @@ export function registerTechAttackSteps(flowSteps, flows) {
       if (isAutomationEnabled("adjacentDamage")) offerAdjacentDamage(state);
       if (isAutomationEnabled("systemCrusher")) applySystemCrusher(state);
       offerSear(state);
+      offerTokenMove(state);
       // After the statuses are linked, because the warning can mention them too
       if (isAutomationEnabled("sceneLimits")) recordSceneLimit(state);
       if (isAutomationEnabled("dataSiphon")) prepareDataSiphonAttack(state);
