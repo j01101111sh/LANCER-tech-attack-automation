@@ -1,3 +1,4 @@
+import { canUseCardButtons } from "../chat-cards.js";
 import { MODULE_ID } from "../settings.js";
 
 /**
@@ -19,16 +20,6 @@ function areHostile(dispositionA, dispositionB) {
 function getAttackerDisposition(actor) {
   const token = actor.token ?? actor.getActiveTokens()[0]?.document;
   return (token ?? actor.prototypeToken).disposition;
-}
-
-/**
- * Whether the current user may use the Data Siphon button on a message. They must
- * own the attacker, and be able to update the message so its use can be saved.
- * GMs can always do both.
- */
-function canUseDataSiphon(message) {
-  const attacker = game.actors.get(message.speaker?.actor);
-  return !!attacker?.isOwner && message.canUserModify(game.user, "update");
 }
 
 /**
@@ -227,7 +218,7 @@ export function initDataSiphonHooks() {
     // -----------------------------------------------------
     const targetIds = message.getFlag(MODULE_ID, "dataSiphonTargetIds");
     if (!targetIds || targetIds.length === 0) return;
-    if (!canUseDataSiphon(message)) return;
+    if (!canUseCardButtons(message)) return;
 
     const used = message.getFlag(MODULE_ID, "dataSiphonUsed");
 

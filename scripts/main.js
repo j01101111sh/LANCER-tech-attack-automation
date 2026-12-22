@@ -1,4 +1,5 @@
 import { initDataSiphonHooks } from "./actions/data-siphon.js";
+import { initApplyStatusesHooks } from "./apply-statuses.js";
 import { registerSettings } from "./settings.js";
 import { registerTechAttackSteps } from "./tech-attack-flow.js";
 
@@ -22,4 +23,5 @@ Hooks.once("ready", function () {
   );
 
   initDataSiphonHooks();
+  initApplyStatusesHooks();
 });
