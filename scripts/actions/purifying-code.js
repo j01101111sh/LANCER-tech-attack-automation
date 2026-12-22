@@ -14,6 +14,7 @@ const PROMPT = "purifyingCode";
  */
 const OPTIONS = {
   flawPlus: { needsAdjacent: false, rule: "purifyingCode.plusRule" },
+  flawMinus: { needsAdjacent: true, rule: "purifyingCode.minusRule" },
 };
 
 /** Describes who is adjacent to a token, and whether that is anyone. */

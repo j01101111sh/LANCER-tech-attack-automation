@@ -75,6 +75,12 @@ const MARKS = {
     group: "purifyingCode",
     alwaysExpires: true,
   },
+  flawMinus: {
+    img: "icons/svg/biohazard.svg",
+    description: "marks.flawMinus",
+    group: "purifyingCode",
+    alwaysExpires: true,
+  },
 };
 
 /** Whether an invade puts an effect of its own on the target. */

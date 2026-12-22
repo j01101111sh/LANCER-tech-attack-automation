@@ -22,6 +22,7 @@ const AUTOMATIONS = [
   "disableLifeSupport",
   "hackSlash",
   "flawPlus",
+  "flawMinus",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",

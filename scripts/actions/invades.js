@@ -111,6 +111,11 @@ const INVADES = {
     action: "FLAW_plus",
     statuses: {},
   },
+  flawMinus: {
+    lid: "ms_purifying_code",
+    action: "FLAW_minus",
+    statuses: {},
+  },
 };
 
 /**
