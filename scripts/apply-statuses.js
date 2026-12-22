@@ -1,4 +1,9 @@
-import { addCardFlags, canUseCardButtons } from "./chat-cards.js";
+import {
+  addCardFlags,
+  canUseCardButtons,
+  getHitTargetUuids,
+  runButton,
+} from "./chat-cards.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 import { extendExpiry, startExpiry } from "./status-expiry.js";
 import { STATUS_LIDS, getStatusId, hasStatus } from "./statuses.js";
@@ -42,12 +47,6 @@ const inProgress = new Set();
 export function offerStatuses({ actor }, effect) {
   if (!isAutomationEnabled("applyStatuses")) return;
   addCardFlags(actor, { statusEffect: effect });
-}
-
-/** Finds the tokens that an attack hit. Lancer saves the results on its card. */
-function getHitTargetUuids(message) {
-  const targets = message.getFlag("lancer", "attackData.targets") ?? [];
-  return targets.filter((t) => t.hit).map((t) => t.uuid);
 }
 
 async function getHitTokens(message) {
@@ -178,32 +177,6 @@ async function requestStatuses(message) {
     { messageId: message.id },
     { timeout: QUERY_TIMEOUT },
   );
-}
-
-/**
- * Runs a button's action once at a time, and shows its warnings.
- * @param {string} title - The start of each notification.
- * @param {Function} action - Returns a promise of the warnings to show.
- */
-async function runButton(event, title, action) {
-  event.preventDefault();
-  const button = event.currentTarget;
-  if (button.disabled) return;
-  button.disabled = true;
-
-  try {
-    for (const warning of await action())
-      ui.notifications.warn(`${title}: ${warning}`);
-  } catch (error) {
-    console.error(`Lancer Tech Attack Automation | ${title} failed:`, error);
-    ui.notifications.error(
-      `${title}: Something went wrong. See the console for details.`,
-    );
-  } finally {
-    // If it worked, the message has been rendered again with new buttons. This
-    // is for when it didn't.
-    button.disabled = false;
-  }
 }
 
 function addStatusButtons(message, html) {

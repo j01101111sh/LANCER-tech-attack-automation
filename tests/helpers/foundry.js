@@ -337,7 +337,8 @@ class TargetActorMock {
 
 /**
  * Adds an NPC token to the current scene, targeted by the current user. If it
- * has heat, `heatTaken` says how much of some heat it takes.
+ * has heat, `heatTaken` says how much of some heat it takes. The scene is a single
+ * row of spaces, where `position` is the first one that the token occupies.
  */
 export function addTarget({
   id,
@@ -347,6 +348,11 @@ export function addTarget({
   statuses = [],
   heat,
   heatTaken = (amount) => amount,
+  type = isNpc ? "npc" : "mech",
+  deployableType,
+  position = 0,
+  size = 1,
+  visible = true,
 }) {
   // Like Foundry's collections, this iterates over values instead of entries
   const effects = new Map();
@@ -381,10 +387,24 @@ export function addTarget({
     id,
     name: id,
     center: { x: 100, y: 200 },
-    document: { id, name: id, uuid: `Scene.scene.Token.${id}`, disposition },
+    visible,
+    document: {
+      id,
+      name: id,
+      uuid: `Scene.scene.Token.${id}`,
+      disposition,
+      position,
+      size,
+      computeRange(other) {
+        const [left, right] =
+          position < other.position ? [this, other] : [other, this];
+        return Math.max(0, right.position - (left.position + left.size - 1));
+      },
+    },
     actor: Object.assign(new TargetActorMock(), {
       name: id,
-      system: { heat },
+      type,
+      system: { heat, type: deployableType },
       heatTaken,
       uuid: `Scene.scene.Token.${id}.Actor.${id}`,
       is_npc: () => isNpc,
@@ -515,8 +535,16 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
       journal: [],
       packs: new Map([["world.status-items", { index }]]),
     },
+    // Tests set the response to the window by replacing `input`
+    foundry: {
+      applications: { api: { DialogV2: { input: async () => null } } },
+    },
     canvas: {
-      tokens: new Map(),
+      tokens: Object.defineProperty(new Map(), "placeables", {
+        get() {
+          return [...this.values()];
+        },
+      }),
       pings: [],
       animatePan() {},
       ping(point) {

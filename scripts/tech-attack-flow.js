@@ -1,3 +1,4 @@
+import { offerAdjacentDamage } from "./actions/adjacent-damage.js";
 import { applyBalanceControlLockout } from "./actions/balance-control-lockout.js";
 import {
   clearDataSiphonAttack,
@@ -29,6 +30,7 @@ export function registerTechAttackSteps(flowSteps, flows) {
       if (isAutomationEnabled("balanceControlLockout"))
         applyBalanceControlLockout(state);
       if (isAutomationEnabled("ejectPowerCores")) applyEjectPowerCores(state);
+      if (isAutomationEnabled("adjacentDamage")) offerAdjacentDamage(state);
       if (isAutomationEnabled("systemCrusher")) applySystemCrusher(state);
       if (isAutomationEnabled("fragmentSignal")) applyFragmentSignal(state);
       if (isAutomationEnabled("dataSiphon")) prepareDataSiphonAttack(state);
