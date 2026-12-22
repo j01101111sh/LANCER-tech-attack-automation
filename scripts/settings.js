@@ -37,13 +37,17 @@ const AUTOMATIONS = {
     name: "Smite",
     hint: "Link the Stunned status in the effect of Smite.",
   },
+  rollSaves: {
+    name: "Roll saves",
+    hint: "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them.",
+  },
   applyStatuses: {
     name: "Apply statuses button",
-    hint: "Add a button that applies the statuses of the invades above to the targets that were hit. An invade whose own setting is off doesn't get the button, and neither do Logic Bomb and Smite, because their targets can save.",
+    hint: "Add a button that applies the statuses of the invades above to the targets that were hit. An invade whose own setting is off doesn't get the button. Logic Bomb and Smite only get it while Roll saves is on, for characters that failed.",
   },
   expireStatuses: {
     name: "Expire statuses",
-    hint: "Remove the statuses that the button above applied at the end of the target's next turn. Prone stays until it is removed by hand.",
+    hint: "Remove the statuses that the button above applied at the end of the target's next turn. Slowed from Logic Bomb ends when the target ends a turn away from other characters. Prone stays until it is removed by hand.",
   },
   sceneLimits: {
     name: "Track 1/scene limits",

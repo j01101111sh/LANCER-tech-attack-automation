@@ -133,7 +133,7 @@ for (const [action, lid] of [
   ["Logic Bomb", "ms_viral_logic_suite"],
   ["Smite", "ms_smite"],
 ]) {
-  test(`${action} has no button, because targets can save`, async () => {
+  test(`${action} has no button before a character fails its save`, async () => {
     const target = addTarget({ id: "target", isOwner: true });
     const item = { system: { lid } };
 

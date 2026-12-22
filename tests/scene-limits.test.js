@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
+import { initSaveHooks } from "../scripts/saves.js";
 import { initSceneLimitHooks } from "../scripts/scene-limits.js";
 import { MODULE_ID } from "../scripts/settings.js";
 import {
   addActor,
   addTarget,
+  click,
   connectGM,
+  render,
   setupFoundry,
   techAttack,
 } from "./helpers/foundry.js";
@@ -61,7 +64,6 @@ beforeEach(() => {
 for (const [name, use] of [
   ["System Crusher", crush],
   ["Eject Power Cores", eject],
-  ["Smite", smite],
 ]) {
   test(`${name} warns when it is used on the same target again`, async () => {
     assertWarned(await use(target), false);
@@ -74,6 +76,34 @@ for (const [name, use] of [
       ui.notifications.list[0].text,
       new RegExp(`^target: already hit by ${name} this scene`),
     );
+  });
+}
+
+test("Smite counts every hit when its saves aren't rolled", async () => {
+  game.settings.set(MODULE_ID, "rollSaves", false);
+  await smite(target);
+
+  const message = await smite(target);
+
+  assertWarned(message, true);
+  assert.match(ui.notifications.list[0].text, /^target: already hit by Smite/);
+});
+
+for (const [total, expected] of [
+  [9, true],
+  [10, false],
+]) {
+  test(`Smite ${expected ? "counts" : "doesn't count"} after a save of ${total}`, async () => {
+    initSaveHooks();
+    target.actor.isOwner = true;
+    const message = await smite(target);
+    assertWarned(await smite(target), false);
+
+    game.statRolls = [total];
+    await click(render(message).querySelector(".roll-save-btn"));
+
+    assertWarned(await smite(target), expected);
+    assertWarned(await smite(other), false);
   });
 }
 

@@ -1,5 +1,6 @@
 import { getInvadeKey } from "./actions/invades.js";
 import { addCardFlags } from "./chat-cards.js";
+import { getFailedSavers, hasSaves } from "./saves.js";
 import { MODULE_ID } from "./settings.js";
 import { STATUS_LIDS, hasStatus } from "./statuses.js";
 
@@ -31,7 +32,7 @@ const LIMITS = {
       "already hit by System Crusher this scene. It can only be used 1/scene on each character.",
   },
   smite: {
-    // Whether it Stunned depends on a save, which this module doesn't see
+    // This is about hits because the save isn't known if the saves setting is off
     warning:
       "already hit by Smite this scene. It can only Stun each character 1/scene.",
   },
@@ -42,7 +43,8 @@ const getSceneNumber = () => game.settings.get(MODULE_ID, SCENE_NUMBER);
 /**
  * Whether an earlier attack in this scene used up a limit on an actor. The
  * attacks' own cards are the records, so nobody has to edit the target, and
- * deleting a card also takes back its use.
+ * deleting a card also takes back its use. If a card has saves, it only counts for
+ * the actors that failed.
  */
 function isUsedUp(key, actor) {
   const sceneNumber = getSceneNumber();
@@ -51,7 +53,9 @@ function isUsedUp(key, actor) {
     return (
       use?.key === key &&
       use.sceneNumber === sceneNumber &&
-      use.actorUuids.includes(actor.uuid)
+      use.actorUuids.includes(actor.uuid) &&
+      (!hasSaves(message) ||
+        getFailedSavers(message).some((s) => s.actorUuid === actor.uuid))
     );
   });
 }
