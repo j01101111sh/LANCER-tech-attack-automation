@@ -138,6 +138,13 @@ const AUTOMATIONS = {
     isAutomated: (message) =>
       message.getFlag(MODULE_ID, "emblems") !== undefined,
   },
+  ejectSlag: {
+    attack: {
+      item: { system: { lid: "ms_immolate" } },
+      data: { invade: true, action: { name: "Eject Slag" } },
+    },
+    isAutomated: (message) => message.getFlag(MODULE_ID, "ejectSlag") === true,
+  },
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },

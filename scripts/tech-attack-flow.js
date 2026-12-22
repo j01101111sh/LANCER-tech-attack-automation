@@ -5,6 +5,7 @@ import {
   prepareDataSiphonAttack,
 } from "./actions/data-siphon.js";
 import { offerEmblems } from "./actions/dimensional-emblems.js";
+import { offerSlag } from "./actions/eject-slag.js";
 import { offerFoldSpace } from "./actions/fold-space.js";
 import { warnAboutHackSlash } from "./actions/hack-slash.js";
 import { linkInvadeStatuses } from "./actions/invades.js";
@@ -54,6 +55,7 @@ export function registerTechAttackSteps(flowSteps, flows) {
       rememberShackledSpace(state);
       offerFoldSpace(state);
       offerEmblems(state);
+      offerSlag(state);
       // After the statuses are linked, because the warning can mention them too
       if (isAutomationEnabled("sceneLimits")) recordSceneLimit(state);
       if (isAutomationEnabled("dataSiphon")) prepareDataSiphonAttack(state);

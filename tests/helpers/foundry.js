@@ -855,6 +855,7 @@ export function startCombat(...tokens) {
   );
   const turns = [...combatants.values()];
   const combat = {
+    id: "combat",
     started: true,
     round: 1,
     turn: null,
@@ -908,6 +909,7 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
     document,
     Hooks: new HooksMock(),
     CONFIG: {
+      RegionBehavior: { dataModels: { modifyMovementCost: class {} } },
       queries: {},
       specialStatusEffects: { DEFEATED: "downandout" },
       Token: {

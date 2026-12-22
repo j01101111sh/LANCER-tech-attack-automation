@@ -149,6 +149,10 @@ const INVADES = {
     lid: "ms_h0r_os_system_upgrade_iii",
     action: "Dimensional Emblems",
   },
+  ejectSlag: {
+    lid: "ms_immolate",
+    action: "Eject Slag",
+  },
 };
 
 /**

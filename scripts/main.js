@@ -1,6 +1,7 @@
 import { initAdjacentDamageHooks } from "./actions/adjacent-damage.js";
 import { initDataSiphonHooks } from "./actions/data-siphon.js";
 import { initDimensionalEmblemHooks } from "./actions/dimensional-emblems.js";
+import { initEjectSlagHooks } from "./actions/eject-slag.js";
 import { initFoldSpaceHooks } from "./actions/fold-space.js";
 import { initHackSlashHooks } from "./actions/hack-slash.js";
 import { initMovementDamageHooks } from "./actions/movement-damage.js";
@@ -46,8 +47,9 @@ Hooks.once("ready", function () {
   initChatCardHooks();
   initDataSiphonHooks();
   initSystemCrusherHooks();
-  initSaveHooks();
+  // Questions replace the message's text, so this has to be before what adds to it
   initPromptHooks();
+  initSaveHooks();
   initMarkHooks();
   initApplyStatusesHooks();
   initEndCheckHooks();
@@ -59,6 +61,7 @@ Hooks.once("ready", function () {
   initTokenMoveHooks();
   initFoldSpaceHooks();
   initDimensionalEmblemHooks();
+  initEjectSlagHooks();
   initAdjacentDamageHooks();
   initStatusExpiryHooks();
   initSceneLimitHooks();

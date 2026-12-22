@@ -29,7 +29,7 @@ function isTakingTurn(actor) {
  * How many of an actor's turns have to end until the end of its next turn. The
  * turn that it is taking right now isn't its next one.
  */
-function countTurns(actor) {
+export function countTurns(actor) {
   return isTakingTurn(actor) ? 2 : 1;
 }
 

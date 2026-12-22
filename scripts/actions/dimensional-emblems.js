@@ -1,4 +1,4 @@
-import { createArea, findAreas, getAreaData, hasEntered } from "../areas.js";
+import { createArea, findAreas, getAreaData, onAreaEntered } from "../areas.js";
 import {
   addCardFlags,
   canUseCardButtons,
@@ -10,7 +10,7 @@ import {
 } from "../chat-cards.js";
 import { rollDamage } from "../damage-rolls.js";
 import { localize, localizeNotification } from "../i18n.js";
-import { isCorrection } from "../movement.js";
+
 import {
   chooseSpace,
   findTokensIn,
@@ -21,7 +21,7 @@ import {
   overlaps,
 } from "../placement.js";
 import { MODULE_ID, SCENE_END, isAutomationEnabled } from "../settings.js";
-import { isCharacter } from "../tokens.js";
+
 import { getInvadeKey } from "./invades.js";
 
 const KEY = "dimensionalEmblems";
@@ -157,12 +157,7 @@ async function requestDelete(message, index) {
 }
 
 /** Rolls the heat for the constructs that a character passed through, and removes them. */
-async function triggerEmblems(token, movement) {
-  const entered = findAreas(KEY, [token.parent]).filter((region) =>
-    hasEntered(token, movement, region),
-  );
-  if (entered.length === 0) return;
-
+async function triggerEmblems(token, entered) {
   const { attackerUuid } = getAreaData(entered[0]);
   for (const region of entered) await region.delete();
   const heat = entered.length * HEAT;
@@ -245,20 +240,7 @@ export function initDimensionalEmblemHooks() {
     const { key, messageId } = getAreaData(region) ?? {};
     if (key === KEY) await refreshCard(messageId);
   });
-  Hooks.on("moveToken", async (token, movement, operation) => {
-    // Only one client should do this, and only GMs can delete regions
-    if (!game.users.activeGM?.isSelf) return;
-    if (!token.actor || !isCharacter(token.actor)) return;
-    if (isCorrection(movement, operation)) return;
-    try {
-      await triggerEmblems(token, movement);
-    } catch (error) {
-      console.error(
-        "Lancer Tech Attack Automation | Dimensional Emblems failed:",
-        error,
-      );
-    }
-  });
+  onAreaEntered(KEY, triggerEmblems);
   Hooks.on(SCENE_END, async () => {
     for (const region of findAreas(KEY)) await region.delete();
   });
