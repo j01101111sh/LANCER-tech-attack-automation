@@ -1,4 +1,4 @@
-const MODULE_ID = "lancer-tech-attack-automation";
+import { MODULE_ID } from "../settings.js";
 
 /**
  * Whether two token dispositions are hostile to each other. Neutral and secret

@@ -1,10 +1,12 @@
 import { initDataSiphonHooks } from "./actions/data-siphon.js";
+import { registerSettings } from "./settings.js";
 import { registerTechAttackSteps } from "./tech-attack-flow.js";
 
 /* ------------------------------------ */
 /* Initialize Module                    */
 /* ------------------------------------ */
 Hooks.once("init", async function () {
+  registerSettings();
   console.log("LANCER Tech Attack Automation | Module initialized");
 });
 

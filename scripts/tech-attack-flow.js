@@ -5,9 +5,10 @@ import {
 } from "./actions/data-siphon.js";
 import { applyEjectPowerCores } from "./actions/eject-power-cores.js";
 import { applyFragmentSignal } from "./actions/fragment-signal.js";
+import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 
-const BEFORE_CARD = "lancer-tech-attack-automation.beforeTechAttackCard";
-const AFTER_CARD = "lancer-tech-attack-automation.afterTechAttackCard";
+const BEFORE_CARD = `${MODULE_ID}.beforeTechAttackCard`;
+const AFTER_CARD = `${MODULE_ID}.afterTechAttackCard`;
 
 /**
  * Adds this module's steps to Lancer's tech attack, right before and after it
@@ -17,10 +18,11 @@ const AFTER_CARD = "lancer-tech-attack-automation.afterTechAttackCard";
 export function registerTechAttackSteps(flowSteps, flows) {
   flowSteps.set(BEFORE_CARD, async (state) => {
     try {
-      applyBalanceControlLockout(state);
-      applyEjectPowerCores(state);
-      applyFragmentSignal(state);
-      prepareDataSiphonAttack(state);
+      if (isAutomationEnabled("balanceControlLockout"))
+        applyBalanceControlLockout(state);
+      if (isAutomationEnabled("ejectPowerCores")) applyEjectPowerCores(state);
+      if (isAutomationEnabled("fragmentSignal")) applyFragmentSignal(state);
+      if (isAutomationEnabled("dataSiphon")) prepareDataSiphonAttack(state);
     } catch (error) {
       // An error here would stop the attack before its card is printed
       console.error(

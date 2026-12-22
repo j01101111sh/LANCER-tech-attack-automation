@@ -15,6 +15,17 @@ This module automates several common Invade options and tech actions, reducing t
 
 Gear and statuses are recognized by their Lancer IDs, so you can rename them and give attacks custom titles.
 
+## Settings
+
+Each automation has its own setting, so you can turn off the ones your table prefers to handle by hand. They are in **Game Settings > Configure Settings**, under this module's name. All of them are on by default, only the GM can change them, and changes apply to new attacks without a reload.
+
+| Setting                     | When it's off                                                            |
+| --------------------------- | ------------------------------------------------------------------------ |
+| **Fragment Signal**         | Basic invades don't get a description.                                   |
+| **Eject Power Cores**       | Jammed stays plain text in the effect.                                   |
+| **Balance Control Lockout** | Prone and Immobilized stay plain text in the effect.                     |
+| **Data Siphon**             | Tech attacks don't get the scan button. Buttons on earlier attacks stay. |
+
 ## Usage
 
 Once the module is active, the automated scripts hook directly into the Lancer system's attack resolution flow.
