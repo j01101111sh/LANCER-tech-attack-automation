@@ -27,6 +27,7 @@ const STATUSES = [
   { _id: "id-jammed", name: "Jammed", system: { lid: "jammed" } },
   { _id: "id-prone", name: "Prone", system: { lid: "prone" } },
   { _id: "id-slowed", name: "Slowed", system: { lid: "slow" } },
+  { _id: "id-stunned", name: "Stunned", system: { lid: "stunned" } },
 ];
 
 /** The parts of Lancer's flows that let modules add steps to them. */

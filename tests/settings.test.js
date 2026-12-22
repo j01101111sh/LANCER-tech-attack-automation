@@ -49,6 +49,27 @@ const AUTOMATIONS = {
     },
     isAutomated: (message) => message.content.includes("@UUID"),
   },
+  terrify: {
+    attack: {
+      item: { system: { lid: "ms_hunter_logic_suite" } },
+      data: { invade: true, action: { name: "Terrify" }, effect: "Impaired" },
+    },
+    isAutomated: (message) => message.content.includes("@UUID"),
+  },
+  logicBomb: {
+    attack: {
+      item: { system: { lid: "ms_viral_logic_suite" } },
+      data: { invade: true, action: { name: "Logic Bomb" }, effect: "Slowed" },
+    },
+    isAutomated: (message) => message.content.includes("@UUID"),
+  },
+  smite: {
+    attack: {
+      item: { system: { lid: "ms_smite" } },
+      data: { invade: true, action: { name: "Smite" }, effect: "Stunned" },
+    },
+    isAutomated: (message) => message.content.includes("@UUID"),
+  },
   systemCrusher: {
     attack: {
       item: CHOMOLUNGMA,

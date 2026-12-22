@@ -35,6 +35,8 @@ function invade(target, item, action, { hit = true } = {}) {
 const crush = (target, options) =>
   invade(target, CHOMOLUNGMA, "System Crusher", options);
 const eject = (target) => invade(target, SYSTEM_UPGRADE, "Eject Power Cores");
+const smite = (target) =>
+  invade(target, { system: { lid: "ms_smite" } }, "Smite");
 const lockOut = (target) =>
   invade(target, CHOMOLUNGMA, "Balance Control Lockout");
 
@@ -59,6 +61,7 @@ beforeEach(() => {
 for (const [name, use] of [
   ["System Crusher", crush],
   ["Eject Power Cores", eject],
+  ["Smite", smite],
 ]) {
   test(`${name} warns when it is used on the same target again`, async () => {
     assertWarned(await use(target), false);

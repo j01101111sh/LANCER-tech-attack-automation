@@ -10,6 +10,7 @@ export const STATUS_LIDS = {
   jammed: ["jammed"],
   prone: ["prone"],
   slowed: ["slow", "slowed"],
+  stunned: ["stunned"],
 };
 
 /** Finds a status in the world's compendium. */
@@ -40,7 +41,7 @@ export function hasStatus(actor, lids) {
  * @param {string} label - The text of the link.
  * @returns {string|null} The link, or null if the world doesn't have the status.
  */
-export function getStatusLink(lids, label) {
+function getStatusLink(lids, label) {
   const entry = findStatus(lids);
   if (!entry) {
     console.warn(

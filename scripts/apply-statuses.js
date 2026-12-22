@@ -15,7 +15,8 @@ const QUERY_TIMEOUT = 10_000;
 const LASTING_STATUSES = [STATUS_LIDS.prone];
 
 /**
- * The invades that have an Apply button. `getStatuses` returns the statuses that
+ * The invades that have an Apply button, by their key in `INVADES`. Invades that
+ * let targets save against their statuses don't have one. `getStatuses` returns the statuses that
  * a target gets, which can depend on the ones it already has.
  */
 const EFFECTS = {
@@ -34,18 +35,23 @@ const EFFECTS = {
     label: "Apply Impaired and Slowed",
     getStatuses: () => [STATUS_LIDS.impaired, STATUS_LIDS.slowed],
   },
+  terrify: {
+    label: "Apply Impaired",
+    getStatuses: () => [STATUS_LIDS.impaired],
+  },
 };
 
 /** IDs of the messages whose statuses this client is changing right now. */
 const inProgress = new Set();
 
 /**
- * Adds the Apply button to the card that is about to be printed.
+ * Adds the Apply button to the card that is about to be printed, if the invade
+ * has one.
  * @param {object} state - The state of the tech attack.
- * @param {string} effect - A key of `EFFECTS`.
+ * @param {string} effect - The invade's key.
  */
 export function offerStatuses({ actor }, effect) {
-  if (!isAutomationEnabled("applyStatuses")) return;
+  if (!EFFECTS[effect] || !isAutomationEnabled("applyStatuses")) return;
   addCardFlags(actor, { statusEffect: effect });
 }
 

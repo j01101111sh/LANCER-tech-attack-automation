@@ -1,6 +1,7 @@
 import { addCardFlags } from "../chat-cards.js";
 import { rollDamage } from "../damage-rolls.js";
 import { MODULE_ID } from "../settings.js";
+import { getInvadeKey } from "./invades.js";
 
 const SET_HEAT = `${MODULE_ID}.setSystemCrusherHeat`;
 
@@ -17,13 +18,8 @@ export const SYSTEM_CRUSHER_FLAGS = { systemCrusher: true };
 let clickedAttackerUuid = null;
 
 /** Whether a tech attack is System Crusher (Chomolungma). */
-export function isSystemCrusher({ item, data }) {
-  // The action has no ID of its own, so its name tells it apart from other
-  // actions on the frame
-  return (
-    item?.system.lid === "mf_chomolungma" &&
-    data.action?.name === "System Crusher"
-  );
+export function isSystemCrusher(state) {
+  return getInvadeKey(state) === "systemCrusher";
 }
 
 /** Marks the card of System Crusher, so its Roll Damage button deals 4 heat. */
