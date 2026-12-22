@@ -1,5 +1,6 @@
 import { initAdjacentDamageHooks } from "./actions/adjacent-damage.js";
 import { initDataSiphonHooks } from "./actions/data-siphon.js";
+import { initFoldSpaceHooks } from "./actions/fold-space.js";
 import { initHackSlashHooks } from "./actions/hack-slash.js";
 import { initMovementDamageHooks } from "./actions/movement-damage.js";
 import { initPurifyingCodeHooks } from "./actions/purifying-code.js";
@@ -55,6 +56,7 @@ Hooks.once("ready", function () {
   initPurifyingCodeHooks();
   initSearHooks();
   initTokenMoveHooks();
+  initFoldSpaceHooks();
   initAdjacentDamageHooks();
   initStatusExpiryHooks();
   initSceneLimitHooks();

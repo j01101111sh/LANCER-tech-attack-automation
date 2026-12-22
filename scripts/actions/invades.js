@@ -141,6 +141,10 @@ const INVADES = {
     action: "Celestial Shackles",
     statuses: {},
   },
+  foldSpace: {
+    lid: "ms_metafold_carver",
+    action: "Fold Space",
+  },
 };
 
 /**

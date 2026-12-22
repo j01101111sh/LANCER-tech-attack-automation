@@ -32,6 +32,7 @@ const AUTOMATIONS = [
   "summon",
   "puppetSystem",
   "celestialShackles",
+  "foldSpace",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",

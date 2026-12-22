@@ -97,6 +97,10 @@
         "name": "Celestial Shackles",
         "hint": "Recuerda el espacio del objetivo impactado por Celestial Shackles, con botones para teletransportarlo de vuelta y para la salvación contra el efecto."
       },
+      "foldSpace": {
+        "name": "Fold Space",
+        "hint": "Añade a Fold Space un botón que oculta al objetivo hasta el inicio de su siguiente turno."
+      },
       "rollSaves": {
         "name": "Tirar salvaciones",
         "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
@@ -352,6 +356,15 @@
       "stillThere": "{name} no ha salido del espacio marcado.",
       "hint": "¿Teletransportar a {name} de vuelta al espacio marcado? Esto termina el efecto.",
       "occupied": "El espacio marcado no está libre. ¿Teletransportar a {name} lo más cerca posible? Esto termina el efecto."
+    },
+    "foldSpace": {
+      "button": "Ocultar al objetivo",
+      "hidden": "Oculto hasta su siguiente turno",
+      "returned": "El objetivo ha vuelto",
+      "bringBack": "Traer de vuelta ahora",
+      "gmNeeded": "Debe haber un DJ en línea para ocultar al objetivo.",
+      "alreadyHidden": "{name} ya está oculto.",
+      "taken": "{name} ha vuelto, pero su espacio no está libre: {names}. Mueve a {name} al espacio libre que elija su jugador, lo más cerca posible."
     }
   }
 }

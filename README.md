@@ -61,6 +61,10 @@ The statuses in the effects of these invades become links that you can drag onto
   - Spaces with other tokens are left out. Terrain and elevation aren't checked, so that is up to you.
   - A GM must be online when a player moves tokens they don't own. Afterwards, the GM gets a button that moves the tokens back. It doesn't undo damage.
   - This needs a scene with a grid.
+- **Fold Space** 🎯: Adds a button that hides the target's token until the start of its next turn.
+  - Its combatant stays in the combat tracker, so its turn can be started as usual. If its space was taken in the meantime, a message asks its player to move it to the closest free one.
+  - The GM can bring it back early with a button on the attack card. It also returns when the scene ends: when a combat ends, or when the GM uses **Reset Limits**.
+  - Only GMs can hide tokens, so one must be online.
 - **1/scene limits** 🎯: Warns when an invade is used on a character again after its limit for the scene is used up. Nothing is blocked.
   - Eject Power Cores and System Crusher are limited to one hit on each character. Balance Control Lockout is only limited when it would Immobilize a character again.
   - Smite only counts targets that failed their save. If the saves setting is off, it counts every hit.
@@ -139,6 +143,7 @@ Each automation has its own setting, so you can turn off the ones your table pre
 | **Summon**                   | It has no button to pull the characters.                                           |
 | **Puppet System**            | It has no button to move the target.                                               |
 | **Celestial Shackles**       | No space is remembered, and there are no buttons for the teleport and the save.    |
+| **Fold Space**               | It has no button to hide the target.                                               |
 | **Roll saves**               | Logic Bomb and Smite have no buttons for saves, and no Apply button.               |
 | **Apply statuses button**    | Statuses are only applied by dragging them.                                        |
 | **Expire statuses**          | Statuses and lasting effects stay until they are removed by hand.                  |

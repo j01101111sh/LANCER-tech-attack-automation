@@ -122,6 +122,14 @@ const AUTOMATIONS = {
     "ms_h0r_os_system_upgrade_iii",
     "Celestial Shackles",
   ),
+  foldSpace: {
+    attack: {
+      item: { system: { lid: "ms_metafold_carver" } },
+      data: { invade: true, action: { name: "Fold Space" } },
+    },
+    isAutomated: (message) =>
+      message.getFlag(MODULE_ID, "foldSpace") === "ready",
+  },
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },
