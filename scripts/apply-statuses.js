@@ -4,7 +4,8 @@ import {
   getHitTargetUuids,
   runButton,
 } from "./chat-cards.js";
-import { localize } from "./i18n.js";
+import { localize, localizeNotification } from "./i18n.js";
+import { createMark, getMarkTitle, isMark } from "./marks.js";
 import { allowsSave, getFailedSavers, hasSaves } from "./saves.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 import { extendExpiry, startExpiry } from "./status-expiry.js";
@@ -55,17 +56,27 @@ const EFFECTS = {
   },
 };
 
+/**
+ * Finds what the Apply button does for an invade. Invades with a mark aren't in
+ * `EFFECTS`, because they all work the same way.
+ */
+function getEffect(key) {
+  return EFFECTS[key] ?? (isMark(key) ? { isMark: true } : undefined);
+}
+
 /** IDs of the messages whose statuses this client is changing right now. */
 const inProgress = new Set();
 
 /**
  * Adds the Apply button to the card that is about to be printed, if the invade
- * has one.
+ * has one. Marks don't depend on the button's setting, because they are applied
+ * without a click and can't be dragged.
  * @param {object} state - The state of the tech attack.
  * @param {string} effect - The invade's key.
  */
 export function offerStatuses({ actor }, effect) {
-  if (!EFFECTS[effect] || !isAutomationEnabled("applyStatuses")) return;
+  if (!getEffect(effect)) return;
+  if (!isMark(effect) && !isAutomationEnabled("applyStatuses")) return;
   // Without the saves, there is no telling who gets the status
   if (allowsSave(effect) && !isAutomationEnabled("rollSaves")) return;
   addCardFlags(actor, { statusEffect: effect });
@@ -101,13 +112,21 @@ async function getPendingTokens(message) {
   return tokens.filter((token) => token?.actor);
 }
 
+/** Puts an invade's own effect on a target until the end of its next turn. */
+async function applyMark(actor, key, message) {
+  const mark = await createMark(actor, key, message);
+  await startExpiry(actor, mark);
+  return mark.id;
+}
+
 /**
  * Applies an attack's statuses to the targets that get them. The current user must own
  * those targets.
  * @returns {Promise<Text[]>} Warnings for the user who clicked the button.
  */
 async function applyStatuses(message) {
-  const effect = EFFECTS[message.getFlag(MODULE_ID, "statusEffect")];
+  const key = message.getFlag(MODULE_ID, "statusEffect");
+  const effect = getEffect(key);
   if (!effect || inProgress.has(message.id)) return [];
   if (getPendingUuids(message).length === 0) return [];
 
@@ -122,7 +141,10 @@ async function applyStatuses(message) {
       const effectIds = [];
       let failed = false;
       try {
-        for (const lids of effect.getStatuses(token.actor)) {
+        if (effect.isMark)
+          effectIds.push(await applyMark(token.actor, key, message));
+        const statuses = effect.getStatuses?.(token.actor) ?? [];
+        for (const lids of statuses) {
           const statusId = getStatusId(lids);
           // This only returns an active effect if it added one
           const added = await token.actor.toggleStatusEffect(statusId, {
@@ -222,9 +244,43 @@ async function requestStatuses(message) {
   );
 }
 
+/** Applies the mark of an invade as soon as its card shows that it hit. */
+async function applyMarkOnHit(message) {
+  const key = message.getFlag(MODULE_ID, "statusEffect");
+  if (!isMark(key) || getPendingUuids(message).length === 0) return;
+
+  // If this fails, the button on the card can still be used
+  const title = getMarkTitle(key);
+  try {
+    for (const warning of await requestStatuses(message))
+      ui.notifications.warn(localizeNotification(title, warning));
+  } catch (error) {
+    console.error("Lancer Tech Attack Automation | Marking failed:", error);
+    ui.notifications.error(
+      localizeNotification(title, { key: "notifications.error" }),
+    );
+  }
+}
+
+/** The texts of the Apply button, before and after it was used. */
+function getLabels(key) {
+  if (isMark(key)) {
+    const data = { invade: getMarkTitle(key) };
+    return {
+      apply: localize("marks.apply", data),
+      applied: localize("marks.applied", data),
+    };
+  }
+  return {
+    apply: localize(EFFECTS[key].label),
+    applied: localize("applyStatuses.applied"),
+  };
+}
+
 function addStatusButtons(message, html) {
-  const effect = EFFECTS[message.getFlag(MODULE_ID, "statusEffect")];
-  if (!effect || !canUseCardButtons(message)) return;
+  const key = message.getFlag(MODULE_ID, "statusEffect");
+  if (!getEffect(key) || !canUseCardButtons(message)) return;
+  const labels = getLabels(key);
 
   const canApply = getPendingUuids(message).length > 0;
   const canUndo = !!getAppliedEffects(message) && game.user.isGM;
@@ -236,8 +292,8 @@ function addStatusButtons(message, html) {
         <button class="apply-statuses-btn flow-button lancer-button" ${canApply ? "" : "disabled"}>
             ${
               canApply
-                ? `<i class="fas fa-bolt"></i> ${localize(effect.label)}`
-                : `<i class="fas fa-check"></i> ${localize("applyStatuses.applied")}`
+                ? `<i class="fas fa-bolt"></i> ${labels.apply}`
+                : `<i class="fas fa-check"></i> ${labels.applied}`
             }
         </button>
         ${
@@ -278,4 +334,7 @@ export function initApplyStatusesHooks() {
   };
 
   Hooks.on("renderChatMessageHTML", addStatusButtons);
+  Hooks.on("createChatMessage", (message, options, userId) => {
+    if (userId === game.user.id) applyMarkOnHit(message);
+  });
 }

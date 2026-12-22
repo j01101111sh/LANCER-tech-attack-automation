@@ -54,6 +54,14 @@ The statuses in the effects of these invades become links that you can drag onto
   - Uses are counted for each target, no matter who the attacker was. Each hit is recorded on its attack card, so deleting a card takes back its use.
   - The records are cleared when a combat ends. The GM can also clear them at any time with **Reset Limits** in this module's settings.
 
+### Lasting effects
+
+These invades put an effect of their own on the target when they hit 🎯. It has an icon on the token, and its name says which invade and attacker it comes from.
+
+- **Shrike Code:** Until the end of its next turn, the target takes 2 heat whenever it makes a basic, weapon or tech attack. Lancer's damage card for the heat appears after the attack window is confirmed, before the attack is rolled. Click that card to apply the heat.
+
+A GM must be online when a player hits a target they don't own. If there is none, a button on the attack card applies the effect later. The GM can undo it there too, and it can be removed by hand like any other effect. Effects that last until the end of the target's next turn follow the same rules as [Expire statuses](#after-a-hit).
+
 ### Data Siphon
 
 Adds a button that scans the targets to tech attacks made by characters with the Data Siphon trait of the Chomolungma. It works whether or not the attack hit, but you have to select targets before you attack.
@@ -81,9 +89,10 @@ Each automation has its own setting, so you can turn off the ones your table pre
 | **Terrify**                  | Impaired stays plain text in the effect, and there is no Apply button.             |
 | **Logic Bomb**               | Slowed stays plain text in the effect, and there are no saves or Apply button.     |
 | **Smite**                    | Stunned stays plain text in the effect, and there are no saves or Apply button.    |
+| **Shrike Code**              | The target isn't marked, and takes no heat when it attacks.                        |
 | **Roll saves**               | Logic Bomb and Smite have no buttons for saves, and no Apply button.               |
 | **Apply statuses button**    | Statuses are only applied by dragging them.                                        |
-| **Expire statuses**          | Statuses stay until they are removed by hand.                                      |
+| **Expire statuses**          | Statuses and lasting effects stay until they are removed by hand.                  |
 | **Track 1/scene limits**     | Uses aren't recorded, and there are no warnings.                                   |
 | **Data Siphon**              | Tech attacks don't get the scan button.                                            |
 | **Roll invade heat**         | Heat is only rolled with the Roll Damage button on the attack card.                |

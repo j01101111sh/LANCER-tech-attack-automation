@@ -134,18 +134,39 @@ class StatRollFlowMock extends FlowMock {
   }
 }
 
+/** Waits until the async hooks that were started have finished. */
+export const settle = () => new Promise((resolve) => setImmediate(resolve));
+
 /**
- * Runs Lancer's tech attack flow with this module's steps in it, and returns
- * the chat message it prints. Lancer's own steps are reduced to a card with the
- * attack's title and effect.
+ * Runs one of Lancer's attack flows with this module's steps in it, and returns
+ * the chat message it prints, if it does. Lancer's own steps are reduced to the
+ * attack window, the roll, and a card with the attack's title and effect. Rolls
+ * are added to `game.attackRolls`, with the number of damage cards before them.
  */
-export async function techAttack({ actor, item = null, data = {} }) {
+async function runAttack(
+  name,
+  { actor, item = null, data = {}, canceled = false },
+) {
   const flowSteps = new Map();
-  const flow = class TechAttackFlow extends FlowMock {
-    static steps = ["showAttackHUD", "printTechAttackCard"];
-  };
   const flows = new Map([
-    ["TechAttackFlow", flow],
+    [
+      "BasicAttackFlow",
+      class BasicAttackFlow extends FlowMock {
+        static steps = ["showAttackHUD", "rollAttacks"];
+      },
+    ],
+    [
+      "WeaponAttackFlow",
+      class WeaponAttackFlow extends FlowMock {
+        static steps = ["showAttackHUD", "rollAttacks"];
+      },
+    ],
+    [
+      "TechAttackFlow",
+      class TechAttackFlow extends FlowMock {
+        static steps = ["showAttackHUD", "rollAttacks", "printTechAttackCard"];
+      },
+    ],
     ["DamageRollFlow", createDamageRollFlow(flowSteps)],
     ["StatRollFlow", StatRollFlowMock],
   ]);
@@ -153,7 +174,11 @@ export async function techAttack({ actor, item = null, data = {} }) {
   registerTechAttackSteps(flowSteps, flows);
 
   // Lancer's window for the attack roll
-  flowSteps.set("showAttackHUD", async () => true);
+  flowSteps.set("showAttackHUD", async () => !canceled);
+  flowSteps.set("rollAttacks", async () => {
+    game.attackRolls.push({ damageCards: game.damageCards.length });
+    return true;
+  });
 
   let message;
   flowSteps.set("printTechAttackCard", async (state) => {
@@ -183,10 +208,33 @@ export async function techAttack({ actor, item = null, data = {} }) {
       ...data,
     },
   };
-  for (const step of flow.steps) {
+  for (const step of flows.get(name).steps) {
     if (!(await flowSteps.get(step)(state))) break;
   }
+  await settle();
   return message;
+}
+
+export const techAttack = (attack) => runAttack("TechAttackFlow", attack);
+export const basicAttack = (attack) => runAttack("BasicAttackFlow", attack);
+export const weaponAttack = (attack) => runAttack("WeaponAttackFlow", attack);
+
+/** Uses an invade of an item or talent on a token. */
+export function invade(
+  target,
+  { lid, action, hit = true, actor = addActor(), ...data },
+) {
+  return techAttack({
+    actor,
+    item: { name: action, system: { lid } },
+    data: {
+      invade: true,
+      action: { name: action },
+      effect: "Effect",
+      hit_results: [{ target, hit }],
+      ...data,
+    },
+  });
 }
 
 /** Renders a message and returns its element. */
@@ -200,7 +248,7 @@ export function render(message, content = "") {
 /** Clicks a button and waits for its async handler to finish. */
 export async function click(button) {
   button.click();
-  await new Promise((resolve) => setImmediate(resolve));
+  await settle();
 }
 
 /** Clicks Lancer's own "Roll Damage" button on an attack's card. */
@@ -353,6 +401,7 @@ export function createMessage(source, userId = game.user.id) {
   const message = new MessageMock(source);
   game.messages.set(message.id, message);
   Hooks.callAll("preCreateChatMessage", message, source, {}, userId);
+  Hooks.callAll("createChatMessage", message, {}, userId);
   return message;
 }
 
@@ -371,6 +420,7 @@ export function addActor({
     uuid: `Actor.${id}`,
     items,
     system: { save },
+    effects: [],
     isOwner,
     is_npc: () => isNpc,
     getActiveTokens: () => [],
@@ -421,17 +471,15 @@ export function addTarget({
     if (!isOwner && !game.user.isGM)
       throw new Error("User lacks permission to update the actor");
   };
-  const addEffect = (status) => {
-    const flags = {};
+  const addEffect = ({ flags = {}, ...data }) => {
     const effect = {
+      ...data,
       id: `effect-${nextEffectId++}`,
-      name: status,
-      status,
-      statuses: new Set([status]),
-      getFlag: (scope, key) => flags[`${scope}.${key}`],
+      statuses: new Set(data.statuses),
+      getFlag: (scope, key) => flags[scope]?.[key],
       async setFlag(scope, key, value) {
         checkPermission();
-        flags[`${scope}.${key}`] = value;
+        flags[scope] = { ...flags[scope], [key]: value };
       },
       async delete() {
         checkPermission();
@@ -441,7 +489,8 @@ export function addTarget({
     effects.set(effect.id, effect);
     return effect;
   };
-  statuses.forEach(addEffect);
+  const addStatus = (id) => addEffect({ name: id, statuses: [id] });
+  statuses.forEach(addStatus);
 
   const token = {
     id,
@@ -476,16 +525,21 @@ export function addTarget({
       is_npc: () => isNpc,
       isOwner,
       effects,
+      getActiveTokens: () => (canvas.tokens.has(id) ? [token] : []),
+      async createEmbeddedDocuments(type, data) {
+        checkPermission();
+        return data.map(addEffect);
+      },
       // Returns the effect if it is new, like Foundry does
       async toggleStatusEffect(statusId, { active }) {
         checkPermission();
         if (!active) throw new Error("Not simulated");
-        return this.statuses.has(statusId) || addEffect(statusId);
+        return this.statuses.has(statusId) || addStatus(statusId);
       },
     }),
   };
   Object.defineProperty(token.actor, "statuses", {
-    get: () => new Set([...effects.values()].map((e) => e.status)),
+    get: () => new Set([...effects.values()].flatMap((e) => [...e.statuses])),
   });
   token.document.actor = token.actor;
   token.document.object = token;
@@ -600,6 +654,7 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
       user,
       damageWindows: 0,
       damageCards: [],
+      attackRolls: [],
       statRolls: [],
       statCards: [],
       settings: new SettingsMock(),

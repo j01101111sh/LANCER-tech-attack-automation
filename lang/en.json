@@ -33,17 +33,21 @@
         "name": "Smite",
         "hint": "Link the Stunned status in the effect of Smite."
       },
+      "shrikeCode": {
+        "name": "Shrike Code",
+        "hint": "Mark the target of Shrike Code when it hits, and post 2 heat for it whenever it attacks."
+      },
       "rollSaves": {
         "name": "Roll saves",
         "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
       },
       "applyStatuses": {
         "name": "Apply statuses button",
-        "hint": "Add a button that applies the statuses of the invades above to the targets that were hit. An invade whose own setting is off doesn't get the button. Logic Bomb and Smite only get it while Roll saves is on, for characters that failed."
+        "hint": "Add a button that applies the statuses of the invades above to the targets that were hit. An invade whose own setting is off doesn't get the button. Logic Bomb and Smite only get it while Roll saves is on, for characters that failed. Invades that mark the target don't depend on this setting."
       },
       "expireStatuses": {
         "name": "Expire statuses",
-        "hint": "Remove the statuses that the button above applied at the end of the target's next turn. Slowed from Logic Bomb ends when the target ends a turn away from other characters. Prone stays until it is removed by hand."
+        "hint": "Remove the statuses that the button above applied at the end of the target's next turn, and marks that last as long. Slowed from Logic Bomb ends when the target ends a turn away from other characters. Prone stays until it is removed by hand."
       },
       "sceneLimits": {
         "name": "Track 1/scene limits",
@@ -91,10 +95,22 @@
     },
     "saves": {
       "stats": {
-        "hull": { "name": "Hull", "short": "HULL" },
-        "agi": { "name": "Agility", "short": "AGI" },
-        "sys": { "name": "Systems", "short": "SYS" },
-        "eng": { "name": "Engineering", "short": "ENG" }
+        "hull": {
+          "name": "Hull",
+          "short": "HULL"
+        },
+        "agi": {
+          "name": "Agility",
+          "short": "AGI"
+        },
+        "sys": {
+          "name": "Systems",
+          "short": "SYS"
+        },
+        "eng": {
+          "name": "Engineering",
+          "short": "ENG"
+        }
       },
       "choose": "Choose Who Has to Save",
       "windowTitle": "{invade}: Characters in the Burst",
@@ -150,6 +166,15 @@
       "noTargets": "None of the targets are on the current scene.",
       "notNpc": "{name} can't be scanned because it isn't an NPC.",
       "scanFailed": "The scan of {name} failed. See the console for details."
+    },
+    "marks": {
+      "name": "{invade} ({name})",
+      "apply": "Apply {invade}",
+      "applied": "{invade} Applied",
+      "shrikeCode": "Until the end of its next turn, this character first takes 2 heat whenever it attacks."
+    },
+    "shrikeCode": {
+      "noToken": "{name} takes 2 heat before this attack, but it has no token on the current scene. Add the heat by hand."
     }
   }
 }

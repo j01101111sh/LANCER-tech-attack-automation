@@ -14,6 +14,15 @@ const CHOMOLUNGMA = {
   system: { lid: "mf_chomolungma" },
 };
 
+/** An invade that puts a mark on its target. */
+const marks = (key, lid, name) => ({
+  attack: {
+    item: { system: { lid } },
+    data: { invade: true, action: { name } },
+  },
+  isAutomated: (message) => message.getFlag(MODULE_ID, "statusEffect") === key,
+});
+
 /** An attack for each automation, and a check for whether it was automated. */
 const AUTOMATIONS = {
   fragmentSignal: {
@@ -70,6 +79,7 @@ const AUTOMATIONS = {
     },
     isAutomated: (message) => message.content.includes("@UUID"),
   },
+  shrikeCode: marks("shrikeCode", "ms_neurospike", "Shrike Code"),
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },

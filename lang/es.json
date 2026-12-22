@@ -33,17 +33,21 @@
         "name": "Smite",
         "hint": "Enlaza el estado Stunned en el efecto de Smite."
       },
+      "shrikeCode": {
+        "name": "Shrike Code",
+        "hint": "Marca al objetivo de Shrike Code cuando impacta y publica 2 de calor para él cada vez que ataca."
+      },
       "rollSaves": {
         "name": "Tirar salvaciones",
         "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
       },
       "applyStatuses": {
         "name": "Botón para aplicar estados",
-        "hint": "Añade un botón que aplica los estados de las invasiones anteriores a los objetivos impactados. Una invasión con su propio ajuste desactivado no recibe el botón. Logic Bomb y Smite solo lo reciben mientras «Tirar salvaciones» está activado, para los personajes que han fallado."
+        "hint": "Añade un botón que aplica los estados de las invasiones anteriores a los objetivos impactados. Una invasión con su propio ajuste desactivado no recibe el botón. Logic Bomb y Smite solo lo reciben mientras «Tirar salvaciones» está activado, para los personajes que han fallado. Las invasiones que marcan al objetivo no dependen de este ajuste."
       },
       "expireStatuses": {
         "name": "Retirar estados al terminar",
-        "hint": "Retira los estados aplicados con el botón anterior al final del siguiente turno del objetivo. El Slowed de Logic Bomb termina cuando el objetivo acaba un turno lejos de otros personajes. Prone se mantiene hasta que se retira a mano."
+        "hint": "Retira los estados aplicados con el botón anterior al final del siguiente turno del objetivo, y también las marcas que duran lo mismo. El Slowed de Logic Bomb termina cuando el objetivo acaba un turno lejos de otros personajes. Prone se mantiene hasta que se retira a mano."
       },
       "sceneLimits": {
         "name": "Controlar los límites de 1/escena",
@@ -91,10 +95,22 @@
     },
     "saves": {
       "stats": {
-        "hull": { "name": "Casco", "short": "HULL" },
-        "agi": { "name": "Agilidad", "short": "AGI" },
-        "sys": { "name": "Sistemas", "short": "SYS" },
-        "eng": { "name": "Ingeniería", "short": "ENG" }
+        "hull": {
+          "name": "Casco",
+          "short": "HULL"
+        },
+        "agi": {
+          "name": "Agilidad",
+          "short": "AGI"
+        },
+        "sys": {
+          "name": "Sistemas",
+          "short": "SYS"
+        },
+        "eng": {
+          "name": "Ingeniería",
+          "short": "ENG"
+        }
       },
       "choose": "Elegir quién hace la salvación",
       "windowTitle": "{invade}: personajes en el área",
@@ -150,6 +166,15 @@
       "noTargets": "Ninguno de los objetivos está en la escena actual.",
       "notNpc": "No se puede escanear a {name} porque no es un PNJ.",
       "scanFailed": "El escaneo de {name} ha fallado. Consulta la consola para ver los detalles."
+    },
+    "marks": {
+      "name": "{invade} ({name})",
+      "apply": "Aplicar {invade}",
+      "applied": "{invade} aplicado",
+      "shrikeCode": "Hasta el final de su siguiente turno, este personaje recibe primero 2 de calor cada vez que ataca."
+    },
+    "shrikeCode": {
+      "noToken": "{name} recibe 2 de calor antes de este ataque, pero no tiene ningún token en la escena actual. Añade el calor a mano."
     }
   }
 }
