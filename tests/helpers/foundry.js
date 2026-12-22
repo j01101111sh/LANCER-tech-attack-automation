@@ -1,5 +1,6 @@
 import { JSDOM } from "jsdom";
 import { initChatCardHooks } from "../../scripts/chat-cards.js";
+import { registerSceneLimitSettings } from "../../scripts/scene-limits.js";
 import { registerSettings } from "../../scripts/settings.js";
 import { registerTechAttackSteps } from "../../scripts/tech-attack-flow.js";
 
@@ -94,7 +95,7 @@ function createDamageRollFlow(flowSteps) {
 export async function techAttack({ actor, item = null, data = {} }) {
   const flowSteps = new Map();
   const flow = class TechAttackFlow extends FlowMock {
-    static steps = ["printTechAttackCard"];
+    static steps = ["showAttackHUD", "printTechAttackCard"];
   };
   const flows = new Map([
     ["TechAttackFlow", flow],
@@ -102,6 +103,9 @@ export async function techAttack({ actor, item = null, data = {} }) {
   ]);
   game.flows = flows;
   registerTechAttackSteps(flowSteps, flows);
+
+  // Lancer's window for the attack roll
+  flowSteps.set("showAttackHUD", async () => true);
 
   let message;
   flowSteps.set("printTechAttackCard", async (state) => {
@@ -218,10 +222,15 @@ class HooksMock {
 
 class SettingsMock {
   configs = new Map();
+  menus = new Map();
   #values = new Map();
 
   register(scope, key, config) {
     this.configs.set(`${scope}.${key}`, config);
+  }
+
+  registerMenu(scope, key, config) {
+    this.menus.set(`${scope}.${key}`, config);
   }
 
   get(scope, key) {
@@ -535,9 +544,14 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
       journal: [],
       packs: new Map([["world.status-items", { index }]]),
     },
-    // Tests set the response to the window by replacing `input`
+    // Tests set the response to the window by replacing its method
     foundry: {
-      applications: { api: { DialogV2: { input: async () => null } } },
+      applications: {
+        api: {
+          ApplicationV2: class {},
+          DialogV2: { input: async () => null, confirm: async () => null },
+        },
+      },
     },
     canvas: {
       tokens: Object.defineProperty(new Map(), "placeables", {
@@ -554,11 +568,13 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
     ui: {
       notifications: {
         list: notifications,
+        info: notify("info"),
         warn: notify("warn"),
         error: notify("error"),
       },
     },
   });
   registerSettings();
+  registerSceneLimitSettings();
   initChatCardHooks();
 }

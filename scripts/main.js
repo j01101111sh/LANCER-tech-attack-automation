@@ -3,6 +3,10 @@ import { initDataSiphonHooks } from "./actions/data-siphon.js";
 import { initSystemCrusherHooks } from "./actions/system-crusher.js";
 import { initApplyStatusesHooks } from "./apply-statuses.js";
 import { initChatCardHooks } from "./chat-cards.js";
+import {
+  initSceneLimitHooks,
+  registerSceneLimitSettings,
+} from "./scene-limits.js";
 import { registerSettings } from "./settings.js";
 import { initStatusExpiryHooks } from "./status-expiry.js";
 import { registerTechAttackSteps } from "./tech-attack-flow.js";
@@ -12,6 +16,7 @@ import { registerTechAttackSteps } from "./tech-attack-flow.js";
 /* ------------------------------------ */
 Hooks.once("init", async function () {
   registerSettings();
+  registerSceneLimitSettings();
   console.log("LANCER Tech Attack Automation | Module initialized");
 });
 
@@ -32,4 +37,5 @@ Hooks.once("ready", function () {
   initApplyStatusesHooks();
   initAdjacentDamageHooks();
   initStatusExpiryHooks();
+  initSceneLimitHooks();
 });

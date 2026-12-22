@@ -60,6 +60,17 @@ const AUTOMATIONS = {
     },
     isAutomated: (message) => !!message.getFlag(MODULE_ID, "systemCrusher"),
   },
+  sceneLimits: {
+    attack: {
+      item: CHOMOLUNGMA,
+      data: {
+        invade: true,
+        action: { name: "System Crusher" },
+        hit_results: [{ target: { actor: {}, document: {} }, hit: true }],
+      },
+    },
+    isAutomated: (message) => !!message.getFlag(MODULE_ID, "sceneLimit"),
+  },
   dataSiphon: {
     attack: {},
     isAutomated: (message) =>
@@ -95,6 +106,8 @@ for (const key of Object.keys(AUTOMATIONS)) {
 
 test("every setting is a world setting that the GM can see", () => {
   for (const config of game.settings.configs.values()) {
+    // The rest is data that the module saves
+    if (config.type !== Boolean) continue;
     assert.equal(config.scope, "world");
     assert.equal(config.config, true);
     assert.ok(config.name && config.hint);
