@@ -1,4 +1,4 @@
-import { runButton } from "./chat-cards.js";
+import { createButton, runButton } from "./chat-cards.js";
 import { localize } from "./i18n.js";
 import { MODULE_ID } from "./settings.js";
 
@@ -84,14 +84,12 @@ function addPrompt(message, html) {
   const container = document.createElement("div");
   container.className = "lancer prompt-container";
   for (const entry of answers) {
-    const button = document.createElement("button");
-    button.className = `prompt-${entry.id}-btn flow-button lancer-button`;
-    button.innerHTML = `<i class="fas ${entry.icon}"></i> `;
-    button.append(entry.label);
-    button.addEventListener("click", (event) =>
-      runButton(event, getTitle(prompt.data), () => answer(message, entry)),
+    const { id, icon, label } = entry;
+    container.append(
+      createButton(`prompt-${id}-btn`, icon, label, (event) =>
+        runButton(event, getTitle(prompt.data), () => answer(message, entry)),
+      ),
     );
-    container.append(button);
   }
   content.append(container);
 }

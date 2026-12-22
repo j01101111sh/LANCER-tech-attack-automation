@@ -1,11 +1,14 @@
 import {
   addCardFlags,
   canUseCardButtons,
+  createButton,
+  createSection,
   getHitTargetUuids,
   runButton,
 } from "./chat-cards.js";
 import { localize } from "./i18n.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
+import { getStatName, rollStat } from "./stat-rolls.js";
 import {
   areHostile,
   findNearbyTokens,
@@ -17,19 +20,11 @@ import {
 const RECORD_QUERY = `${MODULE_ID}.recordSave`;
 const QUERY_TIMEOUT = 10_000;
 
-/** The texts for the stats to save with, by the stat's key in Lancer's data. */
-const STATS = {
-  hull: { name: "saves.stats.hull.name", short: "saves.stats.hull.short" },
-  agi: { name: "saves.stats.agi.name", short: "saves.stats.agi.short" },
-  sys: { name: "saves.stats.sys.name", short: "saves.stats.sys.short" },
-  eng: { name: "saves.stats.eng.name", short: "saves.stats.eng.short" },
-};
-
 /**
  * The invades that characters can save against, by their key in `INVADES`.
  *
  * - `title`: The key of the invade's name, for windows, rolls and notifications.
- * - `stat`: The stat to save with, a key of `STATS`.
+ * - `stat`: The stat to save with, as in `scripts/stat-rolls.js`.
  * - `burst`: Set if the attacker chooses who has to save, among the characters
  *   this many spaces from the target. Otherwise, the targets that were hit do.
  */
@@ -37,13 +32,6 @@ const SAVES = {
   logicBomb: { title: "settings.logicBomb.name", stat: "sys", burst: 2 },
   smite: { title: "settings.smite.name", stat: "sys" },
 };
-
-/** Lancer's stat roll. Set while Lancer initializes. */
-let StatRollFlow = null;
-
-export function registerSaveRolls(flows) {
-  StatRollFlow = flows.get("StatRollFlow");
-}
 
 /** Whether characters can save against an invade. */
 export function allowsSave(key) {
@@ -158,20 +146,9 @@ async function rollSave(message, { id, uuid }) {
   const canEdit = message.canUserModify(game.user, "update");
   if (!canEdit && !game.users.activeGM) return [{ key: "saves.gmNeeded" }];
 
-  const flow = new StatRollFlow(token.actor, {
-    title: localize("saves.rollTitle", {
-      invade: localize(title),
-      stat: localize(STATS[stat].short),
-    }),
-    path: `system.${stat}`,
-  });
-  // This is false if the user closes Lancer's window for the roll
-  if (!(await flow.begin())) return [];
-  const succeeded = flow.state.data.result.roll.total >= target;
-
-  // Don't give away the result while Dice So Nice still shows the dice
-  const card = game.dice3d && game.messages.contents.at(-1);
-  if (card) await game.dice3d.waitFor3DAnimationByMessageID(card.id);
+  const total = await rollStat(token.actor, { title: localize(title), stat });
+  if (total === null) return [];
+  const succeeded = total >= target;
 
   if (canEdit) return recordSave(message, id, succeeded);
   const gm = game.users.activeGM;
@@ -181,15 +158,6 @@ async function rollSave(message, { id, uuid }) {
     { messageId: message.id, id, succeeded },
     { timeout: QUERY_TIMEOUT },
   );
-}
-
-function createButton(className, icon, label, onClick) {
-  const button = document.createElement("button");
-  button.className = `${className} flow-button lancer-button`;
-  button.innerHTML = `<i class="fas ${icon}"></i> `;
-  button.append(label);
-  button.addEventListener("click", onClick);
-  return button;
 }
 
 /** Shows a character's result, or a button for whoever can roll its save. */
@@ -210,7 +178,7 @@ function createSaverRow(message, saver) {
       createButton(
         "roll-save-btn",
         "fa-dice-d20",
-        localize("saves.roll", { stat: localize(STATS[stat].name), target }),
+        localize("saves.roll", { stat: getStatName(stat), target }),
         (event) =>
           runButton(event, localize(title), () => rollSave(message, saver)),
       ),
@@ -222,10 +190,7 @@ function addSaves(message, html) {
   if (!hasSaves(message)) return;
   const { title, burst } = SAVES[message.getFlag(MODULE_ID, "save").key];
 
-  const container = document.createElement("div");
-  container.className = "lancer saves-container";
-  container.style.cssText =
-    "margin-top: 5px; border-top: 1px solid var(--color-border-dark); padding-top: 5px;";
+  const container = createSection("saves-container");
 
   // The list can be corrected until someone rolls
   const hasResults = Object.keys(getResults(message)).length > 0;

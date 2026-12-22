@@ -5,6 +5,7 @@ import { initStalkPreyHooks } from "./actions/stalk-prey.js";
 import { initSystemCrusherHooks } from "./actions/system-crusher.js";
 import { initApplyStatusesHooks } from "./apply-statuses.js";
 import { initChatCardHooks } from "./chat-cards.js";
+import { initEndCheckHooks } from "./end-checks.js";
 import { initMarkHooks } from "./marks.js";
 import { initPromptHooks } from "./prompts.js";
 import { initSaveHooks } from "./saves.js";
@@ -43,6 +44,7 @@ Hooks.once("ready", function () {
   initPromptHooks();
   initMarkHooks();
   initApplyStatusesHooks();
+  initEndCheckHooks();
   initStalkPreyHooks();
   initMovementDamageHooks();
   initAdjacentDamageHooks();

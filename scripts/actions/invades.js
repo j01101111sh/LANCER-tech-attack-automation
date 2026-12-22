@@ -91,6 +91,11 @@ const INVADES = {
     action: "Molten Puncture",
     statuses: {},
   },
+  jamCockpit: {
+    lid: "t_hacker",
+    action: "Jam Cockpit",
+    statuses: {},
+  },
 };
 
 /**
