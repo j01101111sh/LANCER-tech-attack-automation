@@ -81,6 +81,10 @@
         "name": "Beckon",
         "hint": "Añade a Beckon un botón que tira el daño al atacante e intercambia los dos tokens."
       },
+      "ophidianTrek": {
+        "name": "Ophidian Trek",
+        "hint": "Añade a Ophidian Trek un botón que tira la distancia y teletransporta al objetivo hacia el atacante."
+      },
       "rollSaves": {
         "name": "Tirar salvaciones",
         "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
@@ -296,14 +300,22 @@
       "gmNeeded": "Debe haber un DJ en línea para mover estos tokens.",
       "gridNeeded": "Esto solo funciona en escenas con cuadrícula. Mueve los tokens a mano.",
       "tokenGone": "Un token ya no existe.",
-      "moveFailed": "No se ha podido mover a {name}."
+      "moveFailed": "No se ha podido mover a {name}.",
+      "noAttacker": "El atacante no tiene ningún token en la escena actual."
     },
     "beckon": {
       "button": "Intercambiar posiciones",
-      "noToken": "El atacante no tiene ningún token en la escena actual.",
       "notMech": "La acción falla porque {name} no es un mech.",
       "tooSmall": "La acción falla porque {name} es más pequeño que el atacante.",
       "hint": "¿Mover a ambos personajes a los espacios resaltados? El atacante recibe {damage} de daño de energía PA. Los personajes solo se pueden intercambiar a espacios en los que podrían estar o moverse normalmente, así que comprueba el terreno y la elevación."
+    },
+    "ophidianTrek": {
+      "button": "Teletransportar al objetivo",
+      "flavor": "Ophidian Trek: espacios que se teletransporta {name}",
+      "rolled": "El resultado es {distance}.",
+      "alreadyClose": "{name} ya está lo más cerca posible.",
+      "hint": "¿Teletransportar al objetivo al espacio resaltado? El teletransporte falla si hay un personaje, un objeto o terreno en él.",
+      "blocked": "El teletransporte falla si termina directamente hacia el atacante, porque el espacio no está libre: {names}. Cancela o elige otro espacio a la misma distancia si tu mesa lo permite."
     }
   }
 }

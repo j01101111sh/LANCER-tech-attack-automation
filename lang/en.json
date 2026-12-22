@@ -81,6 +81,10 @@
         "name": "Beckon",
         "hint": "Add a button to Beckon that rolls the damage to the attacker and swaps the two tokens."
       },
+      "ophidianTrek": {
+        "name": "Ophidian Trek",
+        "hint": "Add a button to Ophidian Trek that rolls the distance and teleports the target toward the attacker."
+      },
       "rollSaves": {
         "name": "Roll saves",
         "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
@@ -296,14 +300,22 @@
       "gmNeeded": "A GM must be online to move these tokens.",
       "gridNeeded": "This only works on scenes with a grid. Move the tokens by hand.",
       "tokenGone": "A token no longer exists.",
-      "moveFailed": "Couldn't move {name}."
+      "moveFailed": "Couldn't move {name}.",
+      "noAttacker": "The attacker has no token on the current scene."
     },
     "beckon": {
       "button": "Swap Places",
-      "noToken": "The attacker has no token on the current scene.",
       "notMech": "The action fails, because {name} isn't a mech.",
       "tooSmall": "The action fails, because {name} is smaller than the attacker.",
       "hint": "Move both characters to the highlighted spaces? The attacker takes {damage} AP energy damage. Characters can only be swapped to spaces where they could normally stand or move, so check terrain and elevation."
+    },
+    "ophidianTrek": {
+      "button": "Teleport the Target",
+      "flavor": "Ophidian Trek: spaces that {name} is teleported",
+      "rolled": "The roll is {distance}.",
+      "alreadyClose": "{name} is already as close as possible.",
+      "hint": "Teleport the target to the highlighted space? The teleport fails if a character, an object or terrain is in it.",
+      "blocked": "The teleport fails if it ends directly toward the attacker, because the space isn't free: {names}. Cancel, or choose another space at the same distance if your table allows it."
     }
   }
 }

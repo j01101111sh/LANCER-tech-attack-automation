@@ -110,6 +110,7 @@ const AUTOMATIONS = {
     isAutomated: (message) => !!message.getFlag(MODULE_ID, "sear"),
   },
   beckon: moves("beckon", "ms_beckoner", "Beckon"),
+  ophidianTrek: moves("ophidianTrek", "ms_metafold_carver", "Ophidian Trek"),
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },

@@ -32,7 +32,7 @@ function findProblem(attacker, target) {
 export async function planBeckon(message, [target]) {
   const actor = game.actors.get(message.speaker.actor);
   const attacker = getActiveToken(actor)?.document;
-  if (!attacker) return { warnings: [{ key: "beckon.noToken" }] };
+  if (!attacker) return { warnings: [{ key: "tokenMoves.noAttacker" }] };
   const problem = findProblem(attacker, target);
   if (problem) return { warnings: [problem] };
 

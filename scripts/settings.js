@@ -25,6 +25,7 @@ const AUTOMATIONS = [
   "flawMinus",
   "sear",
   "beckon",
+  "ophidianTrek",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",

@@ -124,6 +124,10 @@ const INVADES = {
     lid: "ms_beckoner",
     action: "Beckon",
   },
+  ophidianTrek: {
+    lid: "ms_metafold_carver",
+    action: "Ophidian Trek",
+  },
 };
 
 /**
