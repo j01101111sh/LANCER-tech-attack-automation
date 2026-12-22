@@ -4,6 +4,7 @@ import {
   getHitTargetUuids,
   runButton,
 } from "./chat-cards.js";
+import { localize } from "./i18n.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 import {
   areHostile,
@@ -16,25 +17,25 @@ import {
 const RECORD_QUERY = `${MODULE_ID}.recordSave`;
 const QUERY_TIMEOUT = 10_000;
 
-/** The stats that characters can save with, by their key in Lancer's data. */
-const STAT_NAMES = {
-  hull: "Hull",
-  agi: "Agility",
-  sys: "Systems",
-  eng: "Engineering",
+/** The texts for the stats to save with, by the stat's key in Lancer's data. */
+const STATS = {
+  hull: { name: "saves.stats.hull.name", short: "saves.stats.hull.short" },
+  agi: { name: "saves.stats.agi.name", short: "saves.stats.agi.short" },
+  sys: { name: "saves.stats.sys.name", short: "saves.stats.sys.short" },
+  eng: { name: "saves.stats.eng.name", short: "saves.stats.eng.short" },
 };
 
 /**
  * The invades that characters can save against, by their key in `INVADES`.
  *
- * - `title`: The invade's name, for windows, rolls and notifications.
- * - `stat`: The stat to save with, a key of `STAT_NAMES`.
+ * - `title`: The key of the invade's name, for windows, rolls and notifications.
+ * - `stat`: The stat to save with, a key of `STATS`.
  * - `burst`: Set if the attacker chooses who has to save, among the characters
  *   this many spaces from the target. Otherwise, the targets that were hit do.
  */
 const SAVES = {
-  logicBomb: { title: "Logic Bomb", stat: "sys", burst: 2 },
-  smite: { title: "Smite", stat: "sys" },
+  logicBomb: { title: "settings.logicBomb.name", stat: "sys", burst: 2 },
+  smite: { title: "settings.smite.name", stat: "sys" },
 };
 
 /** Lancer's stat roll. Set while Lancer initializes. */
@@ -97,7 +98,7 @@ export function getFailedSavers(message) {
 /**
  * Lets the attacker choose who has to save. The target and hostile characters
  * are preselected.
- * @returns {Promise<string[]>} Warnings for the user who clicked the button.
+ * @returns {Promise<Text[]>} Warnings for the user who clicked the button.
  */
 async function chooseSavers(message) {
   const { title, burst } = SAVES[message.getFlag(MODULE_ID, "save").key];
@@ -105,15 +106,15 @@ async function chooseSavers(message) {
   const targets = getHitTargetUuids(message)
     .map((uuid) => fromUuidSync(uuid))
     .filter((target) => target?.object);
-  if (targets.length === 0) return ["The target isn't on the current scene."];
+  if (targets.length === 0) return [{ key: "notifications.targetNotOnScene" }];
 
   const disposition = getAttackerDisposition(
     game.actors.get(message.speaker.actor),
   );
   const tokens = await pickTokens(findNearbyTokens(targets, burst), {
-    title: `${title}: Characters in the Burst`,
-    hint: "Choose who has to save. Elevation isn't checked.",
-    ok: { label: "Ask for Saves", icon: "fas fa-shield-halved" },
+    title: localize("saves.windowTitle", { invade: localize(title) }),
+    hint: localize("saves.windowHint"),
+    ok: { label: localize("saves.confirm"), icon: "fas fa-shield-halved" },
     isPreselected: ({ token, isTarget }) =>
       isTarget ||
       (isCharacter(token.actor) &&
@@ -123,7 +124,7 @@ async function chooseSavers(message) {
 
   // Someone could have chosen and rolled while the window was open
   if (Object.keys(getResults(message)).length > 0)
-    return ["A character has already saved, so the list can't change."];
+    return [{ key: "saves.listLocked" }];
   await message.setFlag(
     MODULE_ID,
     "savers",
@@ -134,9 +135,9 @@ async function chooseSavers(message) {
 
 /** Saves a result on the attack's card. The current user must be able to edit it. */
 async function recordSave(message, id, succeeded) {
-  if (id in getResults(message)) return ["This save was already rolled."];
+  if (id in getResults(message)) return [{ key: "saves.alreadyRolled" }];
   if (!getSavers(message).some((saver) => saver.id === id))
-    return ["This character doesn't have to save anymore."];
+    return [{ key: "saves.notNeeded" }];
 
   // Foundry merges this with the results of the other characters
   await message.setFlag(MODULE_ID, "saveResults", { [id]: succeeded });
@@ -146,20 +147,22 @@ async function recordSave(message, id, succeeded) {
 /**
  * Rolls a character's save, and saves the result on the attack's card. If the
  * user can't edit that card, the GM's client does.
- * @returns {Promise<string[]>} Warnings for the user who clicked the button.
+ * @returns {Promise<Text[]>} Warnings for the user who clicked the button.
  */
 async function rollSave(message, { id, uuid }) {
   const { key, target } = message.getFlag(MODULE_ID, "save");
   const { title, stat } = SAVES[key];
   const token = await fromUuid(uuid);
-  if (!token?.actor) return ["The character no longer exists."];
+  if (!token?.actor) return [{ key: "saves.characterGone" }];
 
   const canEdit = message.canUserModify(game.user, "update");
-  if (!canEdit && !game.users.activeGM)
-    return ["A GM must be online to save the result."];
+  if (!canEdit && !game.users.activeGM) return [{ key: "saves.gmNeeded" }];
 
   const flow = new StatRollFlow(token.actor, {
-    title: `${title} :: ${stat.toUpperCase()}`,
+    title: localize("saves.rollTitle", {
+      invade: localize(title),
+      stat: localize(STATS[stat].short),
+    }),
     path: `system.${stat}`,
   });
   // This is false if the user closes Lancer's window for the roll
@@ -172,7 +175,7 @@ async function rollSave(message, { id, uuid }) {
 
   if (canEdit) return recordSave(message, id, succeeded);
   const gm = game.users.activeGM;
-  if (!gm) return ["The result wasn't saved, because no GM is online."];
+  if (!gm) return [{ key: "saves.notRecorded" }];
   return gm.query(
     RECORD_QUERY,
     { messageId: message.id, id, succeeded },
@@ -197,16 +200,19 @@ function createSaverRow(message, saver) {
   row.className = "save-row";
 
   const succeeded = getResults(message)[saver.id];
-  const state = { true: "Saved", false: "Failed" }[succeeded] ?? "Has to save";
-  row.append(`${saver.name}: ${state}`);
+  const text =
+    { true: "saves.succeeded", false: "saves.failed" }[succeeded] ??
+    "saves.pending";
+  row.append(localize(text, { name: saver.name }));
 
   if (succeeded === undefined && fromUuidSync(saver.uuid)?.actor?.isOwner)
     row.append(
       createButton(
         "roll-save-btn",
         "fa-dice-d20",
-        `Roll ${STAT_NAMES[stat]} Save (${target}+)`,
-        (event) => runButton(event, title, () => rollSave(message, saver)),
+        localize("saves.roll", { stat: localize(STATS[stat].name), target }),
+        (event) =>
+          runButton(event, localize(title), () => rollSave(message, saver)),
       ),
     );
   return row;
@@ -228,8 +234,9 @@ function addSaves(message, html) {
       createButton(
         "choose-savers-btn",
         "fa-users",
-        "Choose Who Has to Save",
-        (event) => runButton(event, title, () => chooseSavers(message)),
+        localize("saves.choose"),
+        (event) =>
+          runButton(event, localize(title), () => chooseSavers(message)),
       ),
     );
   for (const saver of getSavers(message))
@@ -246,7 +253,7 @@ export function initSaveHooks() {
     const message = game.messages.get(messageId);
     return message
       ? recordSave(message, id, succeeded === true)
-      : ["The message no longer exists."];
+      : [{ key: "notifications.messageGone" }];
   };
 
   Hooks.on("renderChatMessageHTML", addSaves);

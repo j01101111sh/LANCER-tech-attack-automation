@@ -1,9 +1,21 @@
 import { offerStatuses } from "../apply-statuses.js";
+import { localize } from "../i18n.js";
 import { offerSaves } from "../saves.js";
 import { isAutomationEnabled } from "../settings.js";
-import { STATUS_LIDS, linkStatus } from "../statuses.js";
+import { STATUS_LIDS, getStatusLink, linkStatus } from "../statuses.js";
 
 const { immobilized, impaired, jammed, prone, slowed, stunned } = STATUS_LIDS;
+
+/** Describes Fragment Signal, which has no text in the Lancer data. */
+function getFragmentSignalEffect() {
+  const link = (lids, label) =>
+    `<strong>${getStatusLink(lids, label) ?? label}</strong>`;
+  const effect = localize("fragmentSignal.effect", {
+    impaired: link(impaired, localize("fragmentSignal.impaired")),
+    slowed: link(slowed, localize("fragmentSignal.slowed")),
+  });
+  return `<p><strong>${localize("settings.fragmentSignal.name")}</strong></p><p>${effect}</p>`;
+}
 
 /**
  * The invades that this module knows. The keys are also used for their settings,
@@ -13,14 +25,16 @@ const { immobilized, impaired, jammed, prone, slowed, stunned } = STATUS_LIDS;
  *   is for basic invades, which are made without an item.
  * - `action`: The name of the invade. Actions have no ID of their own, so this
  *   tells it apart from other actions on the item.
- * - `effect`: A description to add to invades that have none.
+ * - `getEffect`: Returns a description to add to invades that have none.
  * - `statuses`: The statuses to link in the effect, by how it mentions them.
+ *
+ * The names of actions and statuses have to match the text of the Lancer data, so
+ * they aren't translated.
  */
 const INVADES = {
   fragmentSignal: {
-    effect:
-      "<p><strong>Fragment Signal</strong></p><p>You feed false targeting data, phantom enemies, and rogue code into the target. They become <strong>Impaired</strong> and <strong>Slowed</strong> until the end of their next turn.</p>",
-    statuses: { Impaired: impaired, Slowed: slowed },
+    getEffect: getFragmentSignalEffect,
+    statuses: {},
   },
   ejectPowerCores: {
     lid: "ms_h0r_os_system_upgrade_i",
@@ -73,18 +87,18 @@ export function getInvadeKey({ item, data }) {
  */
 export function linkInvadeStatuses(state) {
   const key = getInvadeKey(state);
-  const { effect, statuses } = INVADES[key] ?? {};
+  const { getEffect, statuses } = INVADES[key] ?? {};
   if (!statuses || !isAutomationEnabled(key)) return;
 
   const { data } = state;
-  if (effect) {
+  if (getEffect) {
     if (data.effect) return;
 
     // There are no hit results if nothing was targeted, or if Lancer's attack
     // automation is off. The attack could still have hit then.
     const hits = data.hit_results ?? [];
     if (hits.length > 0 && !hits.some((h) => h.hit)) return;
-    data.effect = effect;
+    data.effect = getEffect();
   }
 
   for (const [label, lids] of Object.entries(statuses))

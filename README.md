@@ -92,6 +92,16 @@ Each automation has its own setting, so you can turn off the ones your table pre
 
 Turn the module on in your world, select your targets, and make tech attacks from the character sheet as usual. The links, buttons and damage cards appear in chat.
 
+## Translations
+
+All of the module's text is in [`lang/en.json`](lang/en.json). To translate it:
+
+1. Copy that file to one named after your language's code, such as `lang/de.json`.
+2. Translate the text on the right. Leave the keys on the left as they are, and also the names in curly brackets, such as `{name}`. They are replaced with other text, and you can move them around in the sentence.
+3. Add the file to `languages` in `module.json`, with the language's code, its name and the path of the file.
+
+Text that you leave out is shown in English. The effects of invades come from the Lancer data in your world, so they aren't part of this file. The module only recognizes invades and statuses in them if that data is in English.
+
 ## Development
 
 The tests run against a simulated Foundry, so they don't need a Foundry license or a running world. With Node 22 or later:

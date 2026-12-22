@@ -1,3 +1,4 @@
+import { localizeNotification } from "./i18n.js";
 import { MODULE_ID } from "./settings.js";
 
 /**
@@ -24,8 +25,9 @@ export function getHitTargetUuids(message) {
 
 /**
  * Runs a button's action once at a time, and shows its warnings.
- * @param {string} title - The start of each notification.
- * @param {Function} action - Returns a promise of the warnings to show.
+ * @param {string} title - The translated start of each notification.
+ * @param {Function} action - Returns a promise of the warnings to show, as
+ * `Text` objects.
  */
 export async function runButton(event, title, action) {
   event.preventDefault();
@@ -35,11 +37,11 @@ export async function runButton(event, title, action) {
 
   try {
     for (const warning of await action())
-      ui.notifications.warn(`${title}: ${warning}`);
+      ui.notifications.warn(localizeNotification(title, warning));
   } catch (error) {
     console.error(`Lancer Tech Attack Automation | ${title} failed:`, error);
     ui.notifications.error(
-      `${title}: Something went wrong. See the console for details.`,
+      localizeNotification(title, { key: "notifications.error" }),
     );
   } finally {
     // If it worked, the message has been rendered again with new buttons. This

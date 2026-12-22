@@ -1,6 +1,13 @@
 import { canUseCardButtons } from "../chat-cards.js";
+import { localize, localizeNotification } from "../i18n.js";
 import { MODULE_ID } from "../settings.js";
 import { areHostile, getAttackerDisposition } from "../tokens.js";
+
+/** Translates a notification about Data Siphon. */
+function getNotification(key, data) {
+  const title = localize("settings.dataSiphon.name");
+  return localizeNotification(title, { key, data });
+}
 
 /**
  * Adds a button to a scan card's header that pans to the scanned token and pings
@@ -12,17 +19,17 @@ function addPingButton(html, tokenId) {
 
   header.insertAdjacentHTML(
     "beforeend",
-    `<a class="ping-target-btn" title="Ping Target" style="cursor: pointer; margin-left: 8px;">
+    `<a class="ping-target-btn" style="cursor: pointer; margin-left: 8px;">
         <i class="fas fa-crosshairs"></i>
     </a>`,
   );
-  header.querySelector(".ping-target-btn").addEventListener("click", (ev) => {
+  const button = header.querySelector(".ping-target-btn");
+  button.title = localize("dataSiphon.ping");
+  button.addEventListener("click", (ev) => {
     ev.preventDefault();
     const token = canvas.tokens.get(tokenId);
     if (!token) {
-      ui.notifications.warn(
-        "Data Siphon: Target token is no longer on the current scene.",
-      );
+      ui.notifications.warn(getNotification("dataSiphon.targetGone"));
       return;
     }
     canvas.animatePan({
@@ -77,14 +84,12 @@ async function scanTargets(attacker, targetIds) {
   for (const id of targetIds) {
     const token = canvas.tokens.get(id);
     if (!token) {
-      ui.notifications.warn(
-        "Data Siphon: Target token is no longer on the current scene.",
-      );
+      ui.notifications.warn(getNotification("dataSiphon.targetGone"));
       continue;
     }
     if (!token.actor?.is_npc()) {
       ui.notifications.warn(
-        `Data Siphon: ${token.name} can't be scanned because it isn't an NPC.`,
+        getNotification("dataSiphon.notNpc", { name: token.name }),
       );
       continue;
     }
@@ -113,7 +118,7 @@ async function scanTargets(attacker, targetIds) {
       // One failed scan shouldn't stop the remaining targets
       console.error("Lancer Tech Attack Automation | Scan failed:", error);
       ui.notifications.error(
-        `Data Siphon: The scan of ${token.name} failed. See the console for details.`,
+        getNotification("dataSiphon.scanFailed", { name: token.name }),
       );
     } finally {
       Hooks.off("preCreateChatMessage", hookId);
@@ -207,8 +212,8 @@ export function initDataSiphonHooks() {
             <button class="data-siphon-btn flow-button lancer-button" ${used ? "disabled" : ""}>
                 ${
                   used
-                    ? '<i class="fas fa-check"></i> Data Siphon Used'
-                    : '<i class="fas fa-satellite-dish"></i> Execute Data Siphon'
+                    ? `<i class="fas fa-check"></i> ${localize("dataSiphon.used")}`
+                    : `<i class="fas fa-satellite-dish"></i> ${localize("dataSiphon.button")}`
                 }
             </button>
         </div>
@@ -231,9 +236,7 @@ export function initDataSiphonHooks() {
 
         // Leave the button usable if there is nothing to scan on this scene
         if (!targetIds.some((id) => canvas.tokens.get(id))) {
-          ui.notifications.warn(
-            "Data Siphon: None of the targets are on the current scene.",
-          );
+          ui.notifications.warn(getNotification("dataSiphon.noTargets"));
           btn.disabled = false;
           return;
         }
