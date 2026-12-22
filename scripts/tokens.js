@@ -6,6 +6,25 @@ export function isCharacter(actor) {
 }
 
 /**
+ * Finds the other characters adjacent to a token. Characters that are hidden or
+ * defeated don't count. This can only be measured on the scene that is shown, and
+ * throws an error for tokens on other scenes.
+ * @param {TokenDocument} token
+ * @returns {TokenDocument[]}
+ */
+export function findAdjacentCharacters(token) {
+  return token.parent.tokens.filter(
+    (other) =>
+      other !== token &&
+      other.actor &&
+      !other.hidden &&
+      isCharacter(other.actor) &&
+      !other.actor.statuses.has(CONFIG.specialStatusEffects.DEFEATED) &&
+      token.computeRange(other) <= 1,
+  );
+}
+
+/**
  * Whether two token dispositions are hostile to each other. Neutral and secret
  * tokens aren't hostile to anyone.
  */

@@ -70,6 +70,9 @@ These invades put an effect of their own on the target when they hit 🎯. It ha
   - Saves that this module rolls include the Difficulty. You can see it in Lancer's window.
   - For other rolls with a stat, whoever rolls gets a reminder to add it if the roll is a save, because Lancer rolls checks and saves the same way.
 - **Hack./Slash:** The effect explains that the target can't take or benefit from Quick or Full Tech actions. It ends when the target gets the Shut Down status, or succeeds on a Systems check as a quick action. The button for that check works like the one of Jam Cockpit. The target's player gets a warning before a tech attack, but can still make it. Other tech actions can't be detected.
+- **FLAW_plus:** At the end of the target's next turn, the GM gets a message that asks if the target takes the damage, which depends on what is adjacent to it. The message lists adjacent characters and suggests an answer. Terrain can't be detected, so the GM has the last word.
+  - Rolling the damage posts Lancer's damage card with 1d6+2 AP explosive damage. The effect ends either way.
+  - This happens even if **Expire statuses** is off. The GM has to be viewing the target's scene to get a suggestion and to roll the damage.
 
 A GM must be online when a player hits a target they don't own. If there is none, a button on the attack card applies the effect later. The GM can undo it there too, and it can be removed by hand like any other effect. Effects that last until the end of the target's next turn follow the same rules as [Expire statuses](#after-a-hit).
 
@@ -108,6 +111,7 @@ Each automation has its own setting, so you can turn off the ones your table pre
 | **Jam Cockpit**              | The target isn't marked, and there is no button for the check.                     |
 | **Disable Life Support**     | The target isn't marked, and its saves don't change.                               |
 | **Hack./Slash**              | The target isn't marked, and there are no warnings.                                |
+| **FLAW_plus**                | The target isn't marked, and takes no damage.                                      |
 | **Roll saves**               | Logic Bomb and Smite have no buttons for saves, and no Apply button.               |
 | **Apply statuses button**    | Statuses are only applied by dragging them.                                        |
 | **Expire statuses**          | Statuses and lasting effects stay until they are removed by hand.                  |

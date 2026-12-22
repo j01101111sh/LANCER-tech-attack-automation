@@ -21,6 +21,7 @@ const AUTOMATIONS = [
   "jamCockpit",
   "disableLifeSupport",
   "hackSlash",
+  "flawPlus",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",

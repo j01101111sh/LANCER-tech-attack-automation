@@ -1,6 +1,7 @@
 import { localize } from "./i18n.js";
+import { alwaysExpires } from "./marks.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
-import { isCharacter } from "./tokens.js";
+import { findAdjacentCharacters } from "./tokens.js";
 
 /**
  * The flag on an active effect that says how many more of its actor's turns have
@@ -31,21 +32,21 @@ function countTurns(actor) {
   return isTakingTurn(actor) ? 2 : 1;
 }
 
-/**
- * Whether no other character is adjacent to a token. Characters that are hidden
- * or defeated don't count. This can only be measured on the scene that is shown,
- * and throws an error for tokens on other scenes.
- */
+/** Whether no other character is adjacent to a token. */
 function isAlone(token) {
-  return !token.parent.tokens.some(
-    (other) =>
-      other !== token &&
-      other.actor &&
-      !other.hidden &&
-      isCharacter(other.actor) &&
-      !other.actor.statuses.has(CONFIG.specialStatusEffects.DEFEATED) &&
-      token.computeRange(other) <= 1,
-  );
+  return findAdjacentCharacters(token).length === 0;
+}
+
+/** The functions to call when an effect ended with its actor's turn. */
+const expiryCallbacks = [];
+
+/**
+ * Calls a function on the GM's client whenever an effect has just ended because its
+ * actor's turn did.
+ * @param {Function} callback - Gets the effect and the token of its actor.
+ */
+export function onExpiry(callback) {
+  expiryCallbacks.push(callback);
 }
 
 /**
@@ -87,6 +88,7 @@ async function endTurnForEffect(effect, token) {
   const staysUntilAlone = untilAlone && !isAlone(token);
   if (turnsLeft <= 1 && !staysUntilAlone) {
     await effect.delete();
+    for (const callback of expiryCallbacks) await callback(effect, token);
     return;
   }
   if (turnsLeft > 0) await effect.setFlag(MODULE_ID, TURNS_LEFT, turnsLeft - 1);
@@ -97,7 +99,9 @@ async function endTurnForEffect(effect, token) {
 /** Counts down a combatant's statuses, and removes the ones that expire. */
 async function endTurn({ actor, token }) {
   // Copied because removing effects changes the collection
+  const isEnabled = isAutomationEnabled("expireStatuses");
   for (const effect of [...actor.effects]) {
+    if (!isEnabled && !alwaysExpires(effect)) continue;
     try {
       await endTurnForEffect(effect, token);
     } catch (error) {
@@ -130,7 +134,6 @@ export function initStatusExpiryHooks() {
   Hooks.on("updateCombat", async (combat, changes, options) => {
     // Only one client should do this, and GMs can edit every actor
     if (!game.users.activeGM?.isSelf) return;
-    if (!isAutomationEnabled("expireStatuses")) return;
 
     const id = options[MODULE_ID]?.endedCombatantId;
     const combatant = combat.combatants.get(id);

@@ -106,6 +106,11 @@ const INVADES = {
     action: "Hack./Slash",
     statuses: {},
   },
+  flawPlus: {
+    lid: "ms_purifying_code",
+    action: "FLAW_plus",
+    statuses: {},
+  },
 };
 
 /**

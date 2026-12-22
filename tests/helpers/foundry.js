@@ -91,6 +91,7 @@ function createDamageRollFlow(flowSteps) {
       actorId: actor.id,
       title: data.title,
       damage: data.damage_hud_data.base.total.damage,
+      ...(data.ap && { ap: true }),
       targetIds: data.hit_results.map((result) => result.target.id),
     });
     return true;
@@ -99,9 +100,9 @@ function createDamageRollFlow(flowSteps) {
   return class DamageRollFlow extends FlowMock {
     static steps = ["setDamageTargets", "showDamageHUD", "printDamageCard"];
 
-    constructor(actor, { title, invade, damage, hit_results }) {
+    constructor(actor, { title, invade, ap, damage, hit_results }) {
       super();
-      const data = { title, invade, damage, hit_results, bonus_damage: [] };
+      const data = { title, invade, ap, damage, hit_results, bonus_damage: [] };
       this.state = { actor, item: null, data };
     }
 
@@ -729,12 +730,14 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
     },
     ChatMessage: {
       create: async (source) => createMessage(source),
+      getWhisperRecipients: () => [{ id: "gm" }],
       getSpeaker: ({ token }) => ({ actor: token.actor.id, token: token.id }),
     },
     fromUuid: async (uuid) => fromUuidSync(uuid),
     fromUuidSync: (uuid) =>
       [...canvas.tokens.values()]
         .flatMap(({ document, actor }) => [document, actor])
+        .concat([...game.actors.values()])
         .find((document) => document.uuid === uuid) ?? null,
     CONST: { TOKEN_DISPOSITIONS: DISPOSITIONS },
     game: {

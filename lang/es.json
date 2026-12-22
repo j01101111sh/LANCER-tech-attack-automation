@@ -65,6 +65,10 @@
         "name": "Hack./Slash",
         "hint": "Marca al objetivo de Hack./Slash cuando impacta, le avisa antes de los ataques tecnológicos y añade un botón para el chequeo de Sistemas que lo termina."
       },
+      "flawPlus": {
+        "name": "FLAW_plus",
+        "hint": "Marca al objetivo de FLAW_plus cuando impacta y pregunta al DJ por su daño al final del siguiente turno del objetivo."
+      },
       "rollSaves": {
         "name": "Tirar salvaciones",
         "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
@@ -211,7 +215,8 @@
       "disableLifeSupport": "Este personaje tiene +1 de dificultad en todas las salvaciones hasta que se reinicie su soporte vital con un chequeo de Sistemas superado como acción rápida.",
       "saveDifficulty": "{name} tiene +1 de dificultad en las salvaciones. Si esta tirada es una salvación, añádelo en la ventana.",
       "hackSlash": "Este personaje no puede realizar acciones tecnológicas rápidas ni completas, ni beneficiarse de ellas, hasta que quede en Shut Down o hasta que se reinicie su ordenador central con un chequeo de Sistemas superado como acción rápida.",
-      "noTechActions": "{name} no puede realizar acciones tecnológicas rápidas ni completas en este momento."
+      "noTechActions": "{name} no puede realizar acciones tecnológicas rápidas ni completas en este momento.",
+      "flawPlus": "Al final de su siguiente turno, este personaje recibe 1d6+2 de daño explosivo PA si no está adyacente a otro personaje o a una pieza de terreno de tamaño 1 o mayor. Después, el efecto termina."
     },
     "shrikeCode": {
       "noToken": "{name} recibe 2 de calor antes de este ataque, pero no tiene ningún token en la escena actual. Añade el calor a mano."
@@ -238,6 +243,17 @@
       "fullAction": "Acción completa: tirar chequeo de {stat} ({target}+)",
       "alreadyEnded": "El efecto ya ha terminado.",
       "quickAction": "Acción rápida: tirar chequeo de {stat} ({target}+)"
+    },
+    "purifyingCode": {
+      "plusRule": "{name} recibe 1d6+2 de daño explosivo PA si no está adyacente a otro personaje o a una pieza de terreno de tamaño 1 o mayor.",
+      "adjacent": "Personajes adyacentes: {names}.",
+      "nobody": "No se han encontrado personajes adyacentes. Comprueba el terreno.",
+      "unknown": "No se ha podido comprobar porque su escena no se está mostrando.",
+      "suggested": "{answer} (sugerido)",
+      "roll": "Tirar 1d6+2 de daño",
+      "rolled": "Daño tirado",
+      "skip": "Sin daño",
+      "skipped": "Sin daño"
     }
   }
 }
