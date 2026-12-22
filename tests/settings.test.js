@@ -112,6 +112,11 @@ const AUTOMATIONS = {
   beckon: moves("beckon", "ms_beckoner", "Beckon"),
   ophidianTrek: moves("ophidianTrek", "ms_metafold_carver", "Ophidian Trek"),
   summon: moves("summon", "ms_beckoner", "Summon"),
+  puppetSystem: moves(
+    "puppetSystem",
+    "ms_h0r_os_system_upgrade_i",
+    "Puppet System",
+  ),
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },

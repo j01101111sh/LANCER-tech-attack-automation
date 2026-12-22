@@ -598,6 +598,7 @@ export function addTarget({
   elevation = 0,
   size = 1,
   actorSize = size,
+  speed = 4,
   visible = true,
   hidden = false,
 }) {
@@ -691,6 +692,7 @@ export function addTarget({
       type,
       system: {
         size: actorSize,
+        speed,
         heat,
         type: deployableType,
         hp: { value: 10 },

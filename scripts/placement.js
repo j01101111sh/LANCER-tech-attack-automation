@@ -165,7 +165,7 @@ export function findClosest(positions, { x, y }) {
   );
 }
 
-/** Shows positions on the canvas, only for this user. The first one of a space wins. */
+/** Shows positions on the canvas, only for this user. */
 function highlight(grid, groups) {
   const layer = canvas.interface.grid;
   layer.addHighlightLayer(HIGHLIGHT_LAYER);
@@ -240,13 +240,17 @@ function createContent(entries, texts) {
   }
   const list = document.createElement("ul");
   list.style.listStyle = "none";
-  entries.forEach(({ token, position }, index) => {
+  entries.forEach(({ token, positions, position, describe }, index) => {
     const item = document.createElement("li");
     const swatch = document.createElement("i");
     swatch.className = position ? "fas fa-square" : "far fa-square";
     swatch.style.color = COLORS[index % COLORS.length];
-    const key = position ? "placement.entry" : "placement.noPlace";
-    item.append(swatch, ` ${localize(key, { name: token.name })}`);
+    const { name } = token;
+    const key = positions.length > 0 ? "placement.choose" : "placement.noPlace";
+    const text = position
+      ? (describe?.(position) ?? name)
+      : localize(key, { name });
+    item.append(swatch, ` ${text}`);
     list.append(item);
   });
   content.append(list);
@@ -255,8 +259,9 @@ function createContent(entries, texts) {
 
 /**
  * Shows where tokens would end up, and lets the user change that before confirming.
- * @param {{token: TokenDocument, positions: Position[], position: Position|null}[]}
- * entries - Each token with the positions it can go to, and the suggested one.
+ * @param {object[]} entries - Each `token` with the `positions` it can go to, and the
+ * suggested `position`, or null if the user has to choose. `describe` can return the
+ * text for a position. It is the token's name if left out.
  * @param {object} options
  * @param {string} options.title - The title of the window.
  * @param {string[]} options.texts - The texts above the list of tokens.
@@ -280,11 +285,17 @@ export async function confirmPlacement(entries, { title, texts }) {
         alpha: 0.6,
       }))
       .filter(({ positions }) => positions.length > 0);
+  const getCandidates = (entry) => ({
+    positions: getOptions(entry),
+    color: CANDIDATE_COLOR,
+    alpha: 0.4,
+  });
 
   try {
     for (;;) {
-      highlight(grid, getSuggestions());
-      const isComplete = current.every(({ position }) => position);
+      const undecided = current.filter(({ position }) => !position);
+      highlight(grid, [...getSuggestions(), ...undecided.map(getCandidates)]);
+      const isComplete = undecided.length === 0;
       const action = await foundry.applications.api.DialogV2.wait({
         window: { title },
         content: createContent(current, texts),
@@ -301,7 +312,9 @@ export async function confirmPlacement(entries, { title, texts }) {
             : []),
           {
             action: "change",
-            label: localize("placement.change"),
+            label: localize(
+              isComplete ? "placement.change" : "placement.chooseSpace",
+            ),
             icon: "fas fa-crosshairs",
           },
           {
@@ -332,12 +345,10 @@ export async function confirmPlacement(entries, { title, texts }) {
             );
       if (!token) continue;
       const entry = current.find((other) => other.token === token);
-      const positions = getOptions(entry);
-      highlight(grid, [
-        ...getSuggestions(),
-        { positions, color: CANDIDATE_COLOR, alpha: 0.4 },
-      ]);
-      entry.position = (await clickPosition(grid, positions)) ?? entry.position;
+      const candidates = getCandidates(entry);
+      highlight(grid, [...getSuggestions(), candidates]);
+      entry.position =
+        (await clickPosition(grid, candidates.positions)) ?? entry.position;
     }
   } finally {
     clearHighlight();

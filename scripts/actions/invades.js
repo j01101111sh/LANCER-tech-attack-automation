@@ -132,6 +132,10 @@ const INVADES = {
     lid: "ms_beckoner",
     action: "Summon",
   },
+  puppetSystem: {
+    lid: "ms_h0r_os_system_upgrade_i",
+    action: "Puppet System",
+  },
 };
 
 /**

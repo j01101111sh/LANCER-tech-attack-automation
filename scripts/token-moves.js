@@ -1,6 +1,7 @@
 import { getInvadeKey } from "./actions/invades.js";
 import { planBeckon } from "./actions/beckon.js";
 import { planOphidianTrek } from "./actions/ophidian-trek.js";
+import { planPuppetSystem } from "./actions/puppet-system.js";
 import { planSummon } from "./actions/summon.js";
 import {
   addCardFlags,
@@ -28,6 +29,7 @@ const TOKEN_MOVES = {
   beckon: { button: "beckon.button", plan: planBeckon },
   ophidianTrek: { button: "ophidianTrek.button", plan: planOphidianTrek },
   summon: { button: "summon.button", plan: planSummon },
+  puppetSystem: { button: "puppetSystem.button", plan: planPuppetSystem },
 };
 
 /**

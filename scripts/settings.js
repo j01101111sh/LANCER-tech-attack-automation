@@ -27,6 +27,7 @@ const AUTOMATIONS = [
   "beckon",
   "ophidianTrek",
   "summon",
+  "puppetSystem",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",
