@@ -89,6 +89,10 @@
         "name": "Summon",
         "hint": "Añade a Summon un botón que atrae junto al objetivo a los personajes cercanos."
       },
+      "puppetSystem": {
+        "name": "Puppet System",
+        "hint": "Añade a Puppet System un botón que muestra hasta dónde puede llegar el objetivo y lo mueve."
+      },
       "rollSaves": {
         "name": "Tirar salvaciones",
         "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
@@ -291,12 +295,13 @@
     "placement": {
       "click": "Haz clic en un espacio resaltado de la escena o pulsa Escape para volver.",
       "notAllowed": "El token no puede ir ahí. Haz clic en un espacio resaltado.",
-      "entry": "{name}",
       "noPlace": "{name}: no se ha encontrado un espacio libre",
       "move": "Mover",
       "change": "Elegir otro espacio",
       "cancel": "Cancelar",
-      "whichToken": "Elige de quién quieres cambiar el espacio."
+      "whichToken": "Elige de quién quieres cambiar el espacio.",
+      "choose": "{name}: elige un espacio",
+      "chooseSpace": "Elegir un espacio"
     },
     "tokenMoves": {
       "moved": "Tokens movidos",
@@ -327,6 +332,12 @@
       "pickHint": "Se atrae a todos los personajes a alcance 3 o menos del objetivo. Elige a quién se mueve.",
       "next": "Elegir espacios",
       "hint": "¿Atraer a estos personajes a los espacios resaltados cerca de {name}? Los obstáculos pueden detenerlos antes, así que cambia sus espacios si hace falta."
+    },
+    "puppetSystem": {
+      "button": "Mover al objetivo",
+      "noSpeed": "{name} no tiene Velocidad, así que no se puede mover.",
+      "distance": "{name}: {distance} de {speed} espacios",
+      "hint": "{name} tiene Velocidad {speed} y se mueve esa distancia en línea recta en la dirección que elijas. Elige un espacio más cercano si el terreno difícil o un obstáculo lo detiene antes. Provoca reacciones y puede quedar trabado de la forma habitual."
     }
   }
 }

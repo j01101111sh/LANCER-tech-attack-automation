@@ -89,6 +89,10 @@
         "name": "Summon",
         "hint": "Add a button to Summon that pulls the characters near the target next to it."
       },
+      "puppetSystem": {
+        "name": "Puppet System",
+        "hint": "Add a button to Puppet System that shows how far the target can go and moves it."
+      },
       "rollSaves": {
         "name": "Roll saves",
         "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
@@ -291,12 +295,13 @@
     "placement": {
       "click": "Click a highlighted space on the scene, or press Escape to go back.",
       "notAllowed": "The token can't go there. Click a highlighted space.",
-      "entry": "{name}",
       "noPlace": "{name}: no free space found",
       "move": "Move",
       "change": "Choose Another Space",
       "cancel": "Cancel",
-      "whichToken": "Choose whose space to change."
+      "whichToken": "Choose whose space to change.",
+      "choose": "{name}: choose a space",
+      "chooseSpace": "Choose a Space"
     },
     "tokenMoves": {
       "moved": "Tokens Moved",
@@ -327,6 +332,12 @@
       "pickHint": "All characters within range 3 of the target are pulled. Choose who is moved.",
       "next": "Choose Spaces",
       "hint": "Pull these characters to the highlighted spaces near {name}? Obstructions can stop them earlier, so change their spaces if needed."
+    },
+    "puppetSystem": {
+      "button": "Move the Target",
+      "noSpeed": "{name} has no Speed, so it can't be moved.",
+      "distance": "{name}: {distance} of {speed} spaces",
+      "hint": "{name} has Speed {speed}, and moves that far in a straight line in the direction you choose. Choose a closer space if difficult terrain or an obstruction stops it earlier. It provokes reactions and Engagement as normal."
     }
   }
 }
