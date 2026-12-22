@@ -6,7 +6,7 @@ import {
 } from "../chat-cards.js";
 import { rollDamage } from "../damage-rolls.js";
 import { MODULE_ID } from "../settings.js";
-import { isEjectPowerCores } from "./eject-power-cores.js";
+import { getInvadeKey } from "./invades.js";
 
 const TITLE = "Eject Power Cores";
 
@@ -15,7 +15,7 @@ const LISTED_RANGE = 3;
 
 /** Adds the button for adjacent characters to the card of Eject Power Cores. */
 export function offerAdjacentDamage(state) {
-  if (isEjectPowerCores(state))
+  if (getInvadeKey(state) === "ejectPowerCores")
     addCardFlags(state.actor, { adjacentDamage: true });
 }
 

@@ -1,11 +1,9 @@
 import { offerAdjacentDamage } from "./actions/adjacent-damage.js";
-import { applyBalanceControlLockout } from "./actions/balance-control-lockout.js";
 import {
   clearDataSiphonAttack,
   prepareDataSiphonAttack,
 } from "./actions/data-siphon.js";
-import { applyEjectPowerCores } from "./actions/eject-power-cores.js";
-import { applyFragmentSignal } from "./actions/fragment-signal.js";
+import { linkInvadeStatuses } from "./actions/invades.js";
 import {
   applySystemCrusher,
   registerSystemCrusherSteps,
@@ -38,12 +36,9 @@ export function registerTechAttackSteps(flowSteps, flows) {
   flowSteps.set(BEFORE_CARD, async (state) => {
     clearCardFlags();
     try {
-      if (isAutomationEnabled("balanceControlLockout"))
-        applyBalanceControlLockout(state);
-      if (isAutomationEnabled("ejectPowerCores")) applyEjectPowerCores(state);
+      linkInvadeStatuses(state);
       if (isAutomationEnabled("adjacentDamage")) offerAdjacentDamage(state);
       if (isAutomationEnabled("systemCrusher")) applySystemCrusher(state);
-      if (isAutomationEnabled("fragmentSignal")) applyFragmentSignal(state);
       // After the statuses are linked, because the warning can mention them too
       if (isAutomationEnabled("sceneLimits")) recordSceneLimit(state);
       if (isAutomationEnabled("dataSiphon")) prepareDataSiphonAttack(state);

@@ -117,6 +117,32 @@ test("Eject Power Cores applies Jammed", async () => {
   assert.deepEqual(statusesOf(target), ["jammed"]);
 });
 
+test("Terrify applies Impaired", async () => {
+  const target = addTarget({ id: "target", isOwner: true });
+  const message = await invade([[target, true]], {
+    item: { system: { lid: "ms_hunter_logic_suite" } },
+    action: "Terrify",
+  });
+
+  await click(getButton(message));
+
+  assert.deepEqual(statusesOf(target), ["impaired"]);
+});
+
+for (const [action, lid] of [
+  ["Logic Bomb", "ms_viral_logic_suite"],
+  ["Smite", "ms_smite"],
+]) {
+  test(`${action} has no button, because targets can save`, async () => {
+    const target = addTarget({ id: "target", isOwner: true });
+    const item = { system: { lid } };
+
+    const message = await invade([[target, true]], { item, action });
+
+    assert.equal(getButton(message), null);
+  });
+}
+
 test("Balance Control Lockout applies Prone, or Immobilized if already Prone", async () => {
   connectGM();
   const standing = addTarget({ id: "standing" });

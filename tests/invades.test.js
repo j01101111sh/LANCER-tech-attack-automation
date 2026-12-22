@@ -105,6 +105,40 @@ for (const [description, changes] of [
   });
 }
 
+for (const { lid, name, status, detail } of [
+  {
+    lid: "ms_hunter_logic_suite",
+    name: "Terrify",
+    status: "Impaired",
+    detail:
+      "Until the end of their next turn, they become Impaired and cannot make any voluntary movements that bring them closer to you.",
+  },
+  {
+    lid: "ms_viral_logic_suite",
+    name: "Logic Bomb",
+    status: "Slowed",
+    detail:
+      "All characters of your choice within burst 2 of your target must succeed on a Systems save or become Slowed.",
+  },
+  {
+    lid: "ms_smite",
+    name: "Smite",
+    status: "Stunned",
+    detail:
+      "Your target must succeed on a Systems save or become Stunned. Each character can only be Stunned by this effect once per scene.",
+  },
+]) {
+  test(`${name} links ${status} once`, async () => {
+    const content = await invade({
+      item: { name: "Renamed", system: { lid } },
+      action: { name, detail },
+    });
+
+    const link = statusLink(`id-${status.toLowerCase()}`, status);
+    assert.ok(content.includes(detail.replace(status, link)));
+  });
+}
+
 test("statuses are found by ID when they have been renamed", async () => {
   setupFoundry({
     statuses: [{ _id: "de", name: "Gestört", system: { lid: "jammed" } }],

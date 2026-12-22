@@ -25,9 +25,21 @@ const AUTOMATIONS = {
     name: "System Crusher",
     hint: "Raise the heat of System Crusher to 4, and offer its 4 burn when that heat takes the target over its Heat Cap.",
   },
+  terrify: {
+    name: "Terrify",
+    hint: "Link the Impaired status in the effect of Terrify.",
+  },
+  logicBomb: {
+    name: "Logic Bomb",
+    hint: "Link the Slowed status in the effect of Logic Bomb.",
+  },
+  smite: {
+    name: "Smite",
+    hint: "Link the Stunned status in the effect of Smite.",
+  },
   applyStatuses: {
     name: "Apply statuses button",
-    hint: "Add a button that applies the statuses of the invades above to the targets that were hit. An invade whose own setting is off doesn't get the button.",
+    hint: "Add a button that applies the statuses of the invades above to the targets that were hit. An invade whose own setting is off doesn't get the button, and neither do Logic Bomb and Smite, because their targets can save.",
   },
   expireStatuses: {
     name: "Expire statuses",
@@ -35,7 +47,7 @@ const AUTOMATIONS = {
   },
   sceneLimits: {
     name: "Track 1/scene limits",
-    hint: "Warn when Eject Power Cores, System Crusher or the Immobilized of Balance Control Lockout is used on the same character again in a scene. The attack can still be made.",
+    hint: "Warn when Eject Power Cores, System Crusher, Smite or the Immobilized of Balance Control Lockout is used on the same character again in a scene. The attack can still be made.",
   },
   dataSiphon: {
     name: "Data Siphon",

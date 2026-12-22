@@ -1,6 +1,4 @@
-import { isBalanceControlLockout } from "./actions/balance-control-lockout.js";
-import { isEjectPowerCores } from "./actions/eject-power-cores.js";
-import { isSystemCrusher } from "./actions/system-crusher.js";
+import { getInvadeKey } from "./actions/invades.js";
 import { addCardFlags } from "./chat-cards.js";
 import { MODULE_ID } from "./settings.js";
 import { STATUS_LIDS, hasStatus } from "./statuses.js";
@@ -12,34 +10,32 @@ import { STATUS_LIDS, hasStatus } from "./statuses.js";
 const SCENE_NUMBER = "sceneNumber";
 
 /**
- * The invades that can only be used once per scene on each character. `counts`
- * says if a hit on an actor uses up its limit, and is always true if left out.
- * `warning` follows the names of the targets that were already affected.
+ * The invades that can only be used once per scene on each character, by their key
+ * in `INVADES`. `counts` says if a hit on an actor uses up its limit, and is
+ * always true if left out. `warning` follows the names of the targets that were
+ * already affected.
  */
 const LIMITS = {
   balanceControlLockout: {
-    matches: isBalanceControlLockout,
     // Only Immobilizing is limited, which needs a target that is already Prone
     counts: (actor) => hasStatus(actor, STATUS_LIDS.prone),
     warning:
       "already Immobilized by Balance Control Lockout this scene. It can only Immobilize each character 1/scene.",
   },
   ejectPowerCores: {
-    matches: isEjectPowerCores,
     warning:
       "already hit by Eject Power Cores this scene. It can only be used 1/scene on each character.",
   },
   systemCrusher: {
-    matches: isSystemCrusher,
     warning:
       "already hit by System Crusher this scene. It can only be used 1/scene on each character.",
   },
+  smite: {
+    // Whether it Stunned depends on a save, which this module doesn't see
+    warning:
+      "already hit by Smite this scene. It can only Stun each character 1/scene.",
+  },
 };
-
-/** Finds the limit of a tech attack, as an entry of `LIMITS`. */
-function findLimit(state) {
-  return Object.entries(LIMITS).find(([, limit]) => limit.matches(state)) ?? [];
-}
 
 const getSceneNumber = () => game.settings.get(MODULE_ID, SCENE_NUMBER);
 
@@ -76,7 +72,8 @@ function getWarning(limit, tokens) {
 
 /** Warns the attacker before the roll, while the attack can still be canceled. */
 export function warnAboutSceneLimit(state) {
-  const [key, limit] = findLimit(state);
+  const key = getInvadeKey(state);
+  const limit = LIMITS[key];
   if (!limit) return;
 
   const { repeated } = findUses(key, limit, [...game.user.targets]);
@@ -88,7 +85,8 @@ export function warnAboutSceneLimit(state) {
  * adds a warning to it if the limit was already used up on any of them.
  */
 export function recordSceneLimit(state) {
-  const [key, limit] = findLimit(state);
+  const key = getInvadeKey(state);
+  const limit = LIMITS[key];
   if (!limit) return;
 
   const { actor, data } = state;
