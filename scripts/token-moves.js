@@ -1,5 +1,6 @@
 import { getInvadeKey } from "./actions/invades.js";
 import { planBeckon } from "./actions/beckon.js";
+import { planOphidianTrek } from "./actions/ophidian-trek.js";
 import {
   addCardFlags,
   canUseCardButtons,
@@ -24,6 +25,7 @@ const QUERY_TIMEOUT = 10_000;
  */
 const TOKEN_MOVES = {
   beckon: { button: "beckon.button", plan: planBeckon },
+  ophidianTrek: { button: "ophidianTrek.button", plan: planOphidianTrek },
 };
 
 /**

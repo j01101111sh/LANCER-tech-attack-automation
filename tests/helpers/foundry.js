@@ -554,6 +554,13 @@ const grid = {
         range(j - 1, 3).map((column) => ({ i: row, j: column })),
       )
       .filter((offset) => offset.i !== i || offset.j !== j),
+  getDirectPath: ([a, b]) => {
+    const steps = Math.max(Math.abs(a.i - b.i), Math.abs(a.j - b.j));
+    return range(0, steps + 1).map((step) => ({
+      i: Math.round(a.i + ((b.i - a.i) * step) / (steps || 1)),
+      j: Math.round(a.j + ((b.j - a.j) * step) / (steps || 1)),
+    }));
+  },
   measurePath: ([a, b]) => ({
     spaces: Math.max(Math.abs(a.i - b.i), Math.abs(a.j - b.j)),
   }),
@@ -824,6 +831,21 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
         },
       },
     },
+    // Tests set the totals of the next rolls
+    Roll: class {
+      constructor(formula) {
+        this.formula = formula;
+      }
+
+      async evaluate() {
+        this.total = game.rollTotals.shift();
+        return this;
+      }
+
+      async toMessage({ flavor }) {
+        createMessage({ flavor, content: `${this.formula}: ${this.total}` });
+      }
+    },
     ChatMessage: {
       create: async (source) => createMessage(source),
       getWhisperRecipients: () => [{ id: "gm" }],
@@ -843,6 +865,7 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
       damageWindows: 0,
       damageCards: [],
       attackRolls: [],
+      rollTotals: [],
       placementWindows: [],
       statRolls: [],
       statCards: [],

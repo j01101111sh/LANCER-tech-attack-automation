@@ -54,6 +54,7 @@ The statuses in the effects of these invades become links that you can drag onto
 - **Damage to the attacker** 🎯: Rolls the 1d6 AP energy damage that Smite and Sear deal to the attacker, and posts Lancer's damage card for it.
 - **Move tokens** 🎯: Adds a button to invades that move characters. It first shows where the tokens would end up, highlighted on the scene for you. You can choose another space before anything moves.
   - **Beckon:** Swaps the attacker with the target, and rolls the 1d6+2 AP energy damage to the attacker. You are told if it fails because the target isn't a mech or is smaller than the attacker. Lancer doesn't say which NPCs are mechs, so all of them are allowed.
+  - **Ophidian Trek:** Rolls 1d6+1 in chat, and teleports the target that many spaces directly toward the attacker, or next to it if that is closer. You are told that the teleport fails if a token is in the last space. Canceling keeps the roll for the next click.
   - Spaces with other tokens are left out. Terrain and elevation aren't checked, so that is up to you.
   - A GM must be online when a player moves tokens they don't own. Afterwards, the GM gets a button that moves the tokens back. It doesn't undo damage.
   - This needs a scene with a grid.
@@ -126,6 +127,7 @@ Each automation has its own setting, so you can turn off the ones your table pre
 | **FLAW_minus**               | The target isn't marked, and takes no damage.                                      |
 | **Sear**                     | It deals 2 heat like other invades, and no damage to the attacker.                 |
 | **Beckon**                   | It has no button to swap places, and rolls no damage to the attacker.              |
+| **Ophidian Trek**            | It has no button to teleport the target.                                           |
 | **Roll saves**               | Logic Bomb and Smite have no buttons for saves, and no Apply button.               |
 | **Apply statuses button**    | Statuses are only applied by dragging them.                                        |
 | **Expire statuses**          | Statuses and lasting effects stay until they are removed by hand.                  |
