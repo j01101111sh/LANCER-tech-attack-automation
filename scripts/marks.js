@@ -23,6 +23,9 @@ const MARK = "mark";
  * - `isUnique`: Set if each attacker can only have one marked target at a time.
  * - `endCheck`: Set if the target can end it with a check. It has the `stat` to roll,
  *   and the key of the button's text, which says what kind of `action` it takes.
+ * - `group`: Set if a character can only have one mark of this group at a time.
+ * - `alwaysExpires`: Set if something happens when it ends with the target's turn, so
+ *   it has to end even if the setting for expiring statuses is off.
  */
 const MARKS = {
   shrikeCode: {
@@ -66,6 +69,12 @@ const MARKS = {
     lasts: true,
     endCheck: { stat: "sys", action: "endChecks.quickAction" },
   },
+  flawPlus: {
+    img: "icons/svg/biohazard.svg",
+    description: "marks.flawPlus",
+    group: "purifyingCode",
+    alwaysExpires: true,
+  },
 };
 
 /** Whether an invade puts an effect of its own on the target. */
@@ -97,6 +106,11 @@ export async function chooseMarkData(key, message) {
 /** Whether a mark stays after the end of the target's next turn. */
 export function isLasting(key) {
   return !!MARKS[key].lasts;
+}
+
+/** Whether an effect is a mark that has to end by itself, whatever the settings. */
+export function alwaysExpires(effect) {
+  return !!MARKS[getMarkData(effect)?.key]?.alwaysExpires;
 }
 
 /** Finds the check that ends an invade's mark, if it has one. */
@@ -182,7 +196,7 @@ function describe(key, data) {
 }
 
 /**
- * Puts the mark of an invade on an actor. An older mark of the same invade is
+ * Puts the mark of an invade on an actor. An older mark of the same invade or group is
  * replaced, because they don't add up. The current user must own the actor, and the
  * ones from `findReplacedActors`.
  * @param {Actor} actor - The target of the invade.
@@ -191,13 +205,16 @@ function describe(key, data) {
  * @returns {Promise<ActiveEffect>}
  */
 export async function createMark(actor, key, message) {
-  const { img, description } = MARKS[key];
+  const { img, description, group } = MARKS[key];
   const data = message.getFlag(MODULE_ID, "markData") ?? {};
   const name =
     data.name ||
     message.speaker.alias ||
     game.actors.get(message.speaker.actor)?.name;
-  await findMark(actor, key)?.delete();
+  const replaced = Object.keys(MARKS).filter(
+    (other) => other === key || (group && MARKS[other].group === group),
+  );
+  for (const other of replaced) await findMark(actor, other)?.delete();
   for (const other of findReplacedActors(key, message))
     await findMark(other, key).delete();
   const [mark] = await actor.createEmbeddedDocuments("ActiveEffect", [

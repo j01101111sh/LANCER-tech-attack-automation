@@ -54,10 +54,12 @@ async function offerDamage(token, movement) {
     if (amount <= 0) continue;
     await postPrompt(PROMPT, {
       token,
-      text: {
-        key: PENALTIES[key].question,
-        data: { name: token.name, spaces, amount, max: MAX_DAMAGE },
-      },
+      texts: [
+        {
+          key: PENALTIES[key].question,
+          data: { name: token.name, spaces, amount, max: MAX_DAMAGE },
+        },
+      ],
       data: { key, tokenUuid: token.uuid, amount },
     });
   }

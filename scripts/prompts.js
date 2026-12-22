@@ -5,7 +5,7 @@ import { MODULE_ID } from "./settings.js";
 /**
  * Chat cards of this module that ask someone a question. The flags on them are:
  *
- * - `prompt`: The `kind` of question, its `text` and the `data` for its answers.
+ * - `prompt`: The `kind` of question, its `texts` and the `data` for its answers.
  * - `promptAnswer`: The ID of the answer that was chosen.
  */
 
@@ -34,14 +34,18 @@ export function registerPrompt(kind, options) {
  * @param {string} kind - A kind from `registerPrompt`.
  * @param {object} options
  * @param {TokenDocument} options.token - The token that the question is about.
- * @param {Text} options.text - The question.
+ * @param {Text[]} options.texts - The paragraphs of the question.
  * @param {object} options.data - Data for the answers, saved on the message.
+ * @param {boolean} [options.onlyGM] - Whether only GMs can see the question.
  */
-export async function postPrompt(kind, { token, text, data }) {
+export async function postPrompt(kind, { token, texts, data, onlyGM = false }) {
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ token }),
-    content: createText(text).outerHTML,
-    flags: { [MODULE_ID]: { prompt: { kind, text, data } } },
+    content: texts.map((text) => createText(text).outerHTML).join(""),
+    whisper: onlyGM
+      ? ChatMessage.getWhisperRecipients("GM").map(({ id }) => id)
+      : [],
+    flags: { [MODULE_ID]: { prompt: { kind, texts, data } } },
   });
 }
 
@@ -66,7 +70,7 @@ function addPrompt(message, html) {
   if (!prompt || !content) return;
 
   // The saved text is in the language of whoever created the message
-  content.replaceChildren(createText(prompt.text));
+  content.replaceChildren(...prompt.texts.map(createText));
   const { canAnswer, getAnswers, getTitle } = kinds.get(prompt.kind);
   const answers = getAnswers(prompt.data);
   const chosen = message.getFlag(MODULE_ID, "promptAnswer");

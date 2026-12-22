@@ -65,6 +65,10 @@
         "name": "Hack./Slash",
         "hint": "Mark the target of Hack./Slash when it hits, warn it before tech attacks, and add a button for the Systems check that ends it."
       },
+      "flawPlus": {
+        "name": "FLAW_plus",
+        "hint": "Mark the target of FLAW_plus when it hits, and ask the GM about its damage at the end of the target's next turn."
+      },
       "rollSaves": {
         "name": "Roll saves",
         "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
@@ -211,7 +215,8 @@
       "disableLifeSupport": "This character has +1 Difficulty on all saves until its life support is rebooted with a successful Systems check as a quick action.",
       "saveDifficulty": "{name} has +1 Difficulty on saves. If this roll is a save, add it in the window.",
       "hackSlash": "This character can't benefit from or take Quick or Full Tech actions until it is Shut Down, or until its core computer is rebooted with a successful Systems check as a quick action.",
-      "noTechActions": "{name} can't take Quick or Full Tech actions right now."
+      "noTechActions": "{name} can't take Quick or Full Tech actions right now.",
+      "flawPlus": "At the end of its next turn, this character takes 1d6+2 AP explosive damage if it isn't adjacent to another character or a piece of terrain of Size 1 or larger. The effect then ends."
     },
     "shrikeCode": {
       "noToken": "{name} takes 2 heat before this attack, but it has no token on the current scene. Add the heat by hand."
@@ -238,6 +243,17 @@
       "fullAction": "Full Action: Roll {stat} Check ({target}+)",
       "alreadyEnded": "The effect has already ended.",
       "quickAction": "Quick Action: Roll {stat} Check ({target}+)"
+    },
+    "purifyingCode": {
+      "plusRule": "{name} takes 1d6+2 AP explosive damage if it isn't adjacent to another character or a piece of terrain of Size 1 or larger.",
+      "adjacent": "Adjacent characters: {names}.",
+      "nobody": "No adjacent characters were found. Check for terrain.",
+      "unknown": "This couldn't be checked, because its scene isn't shown.",
+      "suggested": "{answer} (Suggested)",
+      "roll": "Roll 1d6+2 Damage",
+      "rolled": "Damage rolled",
+      "skip": "No Damage",
+      "skipped": "No damage"
     }
   }
 }

@@ -91,6 +91,7 @@ const AUTOMATIONS = {
     "Disable Life Support",
   ),
   hackSlash: marks("hackSlash", "t_hacker", "Hack./Slash"),
+  flawPlus: marks("flawPlus", "ms_purifying_code", "FLAW_plus"),
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },
