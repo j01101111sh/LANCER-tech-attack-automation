@@ -32,7 +32,7 @@ function render(message) {
   html.innerHTML = `<div class="message-content">
     <div class="lancer-header"></div>
   </div>`;
-  Hooks.callAll("renderChatMessage", message, [html], {});
+  Hooks.callAll("renderChatMessageHTML", message, html, {});
   return html;
 }
 

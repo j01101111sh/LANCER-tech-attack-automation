@@ -36,7 +36,7 @@ function canUseDataSiphon(message) {
  * it.
  */
 function addPingButton(html, tokenId) {
-  const header = (html[0] ?? html).querySelector(".lancer-header");
+  const header = html.querySelector(".lancer-header");
   if (!header) return;
 
   header.insertAdjacentHTML(
@@ -210,7 +210,7 @@ export function initDataSiphonHooks() {
   // ==========================================
   // 2. RENDER HOOK: Inject the Button & Listeners
   // ==========================================
-  Hooks.on("renderChatMessage", (message, html, data) => {
+  Hooks.on("renderChatMessageHTML", (message, html) => {
     const scannedTokenId = message.getFlag(MODULE_ID, "scannedTokenId");
     if (scannedTokenId) addPingButton(html, scannedTokenId);
 
@@ -235,16 +235,12 @@ export function initDataSiphonHooks() {
         </div>
     `;
 
-    const messageContent =
-      html[0]?.querySelector(".message-content") ||
-      html.querySelector(".message-content");
+    const messageContent = html.querySelector(".message-content");
     if (messageContent) {
       messageContent.insertAdjacentHTML("beforeend", buttonHtml);
     }
 
-    const btn =
-      html[0]?.querySelector(".data-siphon-btn") ||
-      html.querySelector(".data-siphon-btn");
+    const btn = html.querySelector(".data-siphon-btn");
     if (btn) {
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
