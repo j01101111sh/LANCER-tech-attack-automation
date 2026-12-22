@@ -19,6 +19,7 @@ import {
 import { registerSettings } from "./settings.js";
 import { initStatusExpiryHooks } from "./status-expiry.js";
 import { registerTechAttackSteps } from "./tech-attack-flow.js";
+import { initTokenMoveHooks } from "./token-moves.js";
 
 /* ------------------------------------ */
 /* Initialize Module                    */
@@ -53,6 +54,7 @@ Hooks.once("ready", function () {
   initHackSlashHooks();
   initPurifyingCodeHooks();
   initSearHooks();
+  initTokenMoveHooks();
   initAdjacentDamageHooks();
   initStatusExpiryHooks();
   initSceneLimitHooks();

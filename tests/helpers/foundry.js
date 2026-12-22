@@ -265,11 +265,42 @@ export async function moveToken(
   { action = "walk", method = "dragging", user = game.user } = {},
 ) {
   const { teleport } = CONFIG.Token.movement.actions[action];
-  const spaces = teleport ? 0 : Math.abs(position - token.position);
-  token.position = position;
+  const x = position * GRID_SIZE;
+  const spaces = teleport ? 0 : Math.abs(x - token.x) / GRID_SIZE;
+  token.x = x;
   const passed = { waypoints: [{ action }], spaces };
   Hooks.callAll("moveToken", token, { method, passed }, {}, user);
   await settle();
+}
+
+/** The first space that a token occupies, as its position and row. */
+export const placeOf = ({ document: { x, y } }) => [
+  x / GRID_SIZE,
+  y / GRID_SIZE,
+];
+
+/** Clicks the canvas in a space. */
+export async function clickSpace(position, row = 0) {
+  const { x, y } = grid.getCenterPoint({ i: row, j: position });
+  const board = document.getElementById("board");
+  const { MouseEvent } = document.defaultView;
+  const options = { bubbles: true, clientX: x, clientY: y };
+  board.dispatchEvent(new MouseEvent("pointerdown", options));
+  await settle();
+}
+
+/**
+ * Answers the windows that ask for a confirmation, one after the other. Each answer is
+ * the button's action. The windows' contents are added to `game.placementWindows`.
+ */
+export function answerPlacement(...answers) {
+  foundry.applications.api.DialogV2.wait = async ({ content, buttons }) => {
+    game.placementWindows.push({
+      text: content.textContent,
+      actions: buttons.map(({ action }) => action),
+    });
+    return answers.shift() ?? null;
+  };
 }
 
 /** The newest chat message. */
@@ -501,9 +532,38 @@ class CollectionMock extends Map {
   }
 }
 
+const GRID_SIZE = 100;
+const range = (start, count) =>
+  Array.from({ length: count }, (_, index) => start + index);
+
+/** A square grid where diagonals count as one space. */
+const grid = {
+  isGridless: false,
+  getOffset: ({ x, y }) => ({
+    i: Math.floor(y / GRID_SIZE),
+    j: Math.floor(x / GRID_SIZE),
+  }),
+  getTopLeftPoint: ({ i, j }) => ({ x: j * GRID_SIZE, y: i * GRID_SIZE }),
+  getCenterPoint: ({ i, j }) => ({
+    x: (j + 0.5) * GRID_SIZE,
+    y: (i + 0.5) * GRID_SIZE,
+  }),
+  getAdjacentOffsets: ({ i, j }) =>
+    range(i - 1, 3)
+      .flatMap((row) =>
+        range(j - 1, 3).map((column) => ({ i: row, j: column })),
+      )
+      .filter((offset) => offset.i !== i || offset.j !== j),
+  measurePath: ([a, b]) => ({
+    spaces: Math.max(Math.abs(a.i - b.i), Math.abs(a.j - b.j)),
+  }),
+};
+
 /** The scene that is shown. Its tokens are the ones on the canvas. */
 const scene = {
   id: "scene",
+  grid,
+  dimensions: { sceneRect: { x: 0, y: 0, width: 2000, height: 1000 } },
   get tokens() {
     return new CollectionMock(
       [...canvas.tokens.values()].map(({ id, document }) => [id, document]),
@@ -513,8 +573,8 @@ const scene = {
 
 /**
  * Adds an NPC token to the current scene, targeted by the current user. If it
- * has heat, `heatTaken` says how much of some heat it takes. The scene is a single
- * row of spaces, where `position` is the first one that the token occupies.
+ * has heat, `heatTaken` says how much of some heat it takes. `position` and `row` are
+ * the first space that the token occupies.
  */
 export function addTarget({
   id,
@@ -527,6 +587,8 @@ export function addTarget({
   type = isNpc ? "npc" : "mech",
   deployableType,
   position = 0,
+  row = 0,
+  elevation = 0,
   size = 1,
   actorSize = size,
   visible = true,
@@ -575,15 +637,45 @@ export function addTarget({
       name: id,
       uuid: `Scene.scene.Token.${id}`,
       disposition,
-      position,
-      size,
+      get position() {
+        return this.x / GRID_SIZE;
+      },
+      set position(value) {
+        this.x = value * GRID_SIZE;
+      },
+      x: position * GRID_SIZE,
+      y: row * GRID_SIZE,
+      width: size,
+      height: size,
+      elevation,
+      isOwner,
       hidden,
       parent: scene,
       actorLink: true,
+      getSnappedPosition: ({ x, y }) => ({ x, y }),
+      getOccupiedGridSpaceOffsets({ x = this.x, y = this.y } = {}) {
+        const { i, j } = grid.getOffset({ x, y });
+        return range(i, size).flatMap((rowIndex) =>
+          range(j, size).map((column) => ({ i: rowIndex, j: column })),
+        );
+      },
       computeRange(other) {
-        const [left, right] =
-          this.position < other.position ? [this, other] : [other, this];
-        return Math.max(0, right.position - (left.position + left.size - 1));
+        return Math.min(
+          ...this.getOccupiedGridSpaceOffsets().flatMap((a) =>
+            other
+              .getOccupiedGridSpaceOffsets()
+              .map((b) => grid.measurePath([a, b]).spaces),
+          ),
+        );
+      },
+      async move(waypoints, options) {
+        checkPermission();
+        for (const { x, y, elevation: height } of waypoints)
+          Object.assign(this, { x, y, elevation: height });
+        const passed = { waypoints, spaces: 0 };
+        const movement = { method: "api", passed };
+        Hooks.callAll("moveToken", this, movement, options, game.user);
+        return true;
       },
     },
     actor: Object.assign(new TargetActorMock(), {
@@ -705,7 +797,7 @@ export function startCombat(...tokens) {
 
 /** Replaces the Foundry globals with fresh mocks. */
 export function setupFoundry({ statuses = STATUSES } = {}) {
-  const { document } = new JSDOM().window;
+  const { document } = new JSDOM('<canvas id="board"></canvas>').window;
 
   const index = new Map(statuses.map((s) => [s._id, s]));
   index.find = (fn) => statuses.find(fn);
@@ -751,6 +843,7 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
       damageWindows: 0,
       damageCards: [],
       attackRolls: [],
+      placementWindows: [],
       statRolls: [],
       statCards: [],
       settings: new SettingsMock(),
@@ -777,6 +870,16 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
           return [...this.values()];
         },
       }),
+      scene,
+      interface: {
+        grid: {
+          addHighlightLayer() {},
+          clearHighlightLayer() {},
+          destroyHighlightLayer() {},
+          highlightPosition() {},
+        },
+      },
+      canvasCoordinatesFromClient: (point) => point,
       pings: [],
       animatePan() {},
       ping(point) {

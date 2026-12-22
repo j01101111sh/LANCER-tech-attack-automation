@@ -77,6 +77,10 @@
         "name": "Sear",
         "hint": "Add a button to Sear that rolls all of its heat, based on the characters near the target, and roll the damage to the attacker."
       },
+      "beckon": {
+        "name": "Beckon",
+        "hint": "Add a button to Beckon that rolls the damage to the attacker and swaps the two tokens."
+      },
       "rollSaves": {
         "name": "Roll saves",
         "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
@@ -275,6 +279,31 @@
       "windowTitle": "{invade}: Characters Near the Target",
       "windowHint": "Choose the characters of Size 1 or larger that are Engaged with or adjacent to the target. Each adds 2 heat to the invade's own 2, up to 6 more. Elevation isn't checked.",
       "confirm": "Roll Heat"
+    },
+    "placement": {
+      "click": "Click a highlighted space on the scene, or press Escape to go back.",
+      "notAllowed": "The token can't go there. Click a highlighted space.",
+      "entry": "{name}",
+      "noPlace": "{name}: no free space found",
+      "move": "Move",
+      "change": "Choose Another Space",
+      "cancel": "Cancel",
+      "whichToken": "Choose whose space to change."
+    },
+    "tokenMoves": {
+      "moved": "Tokens Moved",
+      "undo": "Undo Move",
+      "gmNeeded": "A GM must be online to move these tokens.",
+      "gridNeeded": "This only works on scenes with a grid. Move the tokens by hand.",
+      "tokenGone": "A token no longer exists.",
+      "moveFailed": "Couldn't move {name}."
+    },
+    "beckon": {
+      "button": "Swap Places",
+      "noToken": "The attacker has no token on the current scene.",
+      "notMech": "The action fails, because {name} isn't a mech.",
+      "tooSmall": "The action fails, because {name} is smaller than the attacker.",
+      "hint": "Move both characters to the highlighted spaces? The attacker takes {damage} AP energy damage. Characters can only be swapped to spaces where they could normally stand or move, so check terrain and elevation."
     }
   }
 }
