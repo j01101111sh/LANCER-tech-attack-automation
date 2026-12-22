@@ -89,6 +89,27 @@ function createDamageRollFlow(flowSteps) {
 }
 
 /**
+ * Lancer's stat roll, reduced to the total. Tests set the totals of the next rolls
+ * in `game.statRolls`, where null stands for closing the window. The rolls that
+ * were made are added to `game.statCards`.
+ */
+class StatRollFlowMock extends FlowMock {
+  constructor(actor, { title, path }) {
+    super();
+    this.state = { actor, data: { title, path } };
+  }
+
+  async begin() {
+    const total = game.statRolls.shift() ?? null;
+    if (total === null) return false;
+    const { actor, data } = this.state;
+    data.result = { roll: { total } };
+    game.statCards.push({ name: actor.name, ...data });
+    return true;
+  }
+}
+
+/**
  * Runs Lancer's tech attack flow with this module's steps in it, and returns
  * the chat message it prints. Lancer's own steps are reduced to a card with the
  * attack's title and effect.
@@ -101,6 +122,7 @@ export async function techAttack({ actor, item = null, data = {} }) {
   const flows = new Map([
     ["TechAttackFlow", flow],
     ["DamageRollFlow", createDamageRollFlow(flowSteps)],
+    ["StatRollFlow", StatRollFlowMock],
   ]);
   game.flows = flows;
   registerTechAttackSteps(flowSteps, flows);
@@ -316,12 +338,14 @@ export function addActor({
   isOwner = true,
   isNpc = false,
   disposition = DISPOSITIONS.FRIENDLY,
+  save = 10,
 } = {}) {
   const actor = {
     id,
     name: id,
     uuid: `Actor.${id}`,
     items,
+    system: { save },
     isOwner,
     is_npc: () => isNpc,
     getActiveTokens: () => [],
@@ -363,6 +387,7 @@ export function addTarget({
   position = 0,
   size = 1,
   visible = true,
+  hidden = false,
 }) {
   // Like Foundry's collections, this iterates over values instead of entries
   const effects = new Map();
@@ -405,6 +430,12 @@ export function addTarget({
       disposition,
       position,
       size,
+      hidden,
+      parent: {
+        get tokens() {
+          return [...canvas.tokens.values()].map((t) => t.document);
+        },
+      },
       computeRange(other) {
         const [left, right] =
           position < other.position ? [this, other] : [other, this];
@@ -471,7 +502,10 @@ export function connectGM() {
  */
 export function startCombat(...tokens) {
   const combatants = new Map(
-    tokens.map(({ id, actor }) => [id, { id, actor }]),
+    tokens.map(({ id, actor, document }) => [
+      id,
+      { id, actor, token: document },
+    ]),
   );
   const turns = [...combatants.values()];
   const combat = {
@@ -526,7 +560,10 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
   Object.assign(globalThis, {
     document,
     Hooks: new HooksMock(),
-    CONFIG: { queries: {} },
+    CONFIG: {
+      queries: {},
+      specialStatusEffects: { DEFEATED: "downandout" },
+    },
     fromUuid: async (uuid) => fromUuidSync(uuid),
     fromUuidSync: (uuid) =>
       [...canvas.tokens.values()].find((t) => t.document.uuid === uuid)
@@ -537,6 +574,8 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
       user,
       damageWindows: 0,
       damageCards: [],
+      statRolls: [],
+      statCards: [],
       settings: new SettingsMock(),
       users: { activeGM: null },
       actors: new Map(),

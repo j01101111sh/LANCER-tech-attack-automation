@@ -18,21 +18,28 @@ The statuses in the effects of these invades become links that you can drag onto
 - **Eject Power Cores:** Jammed. See also [Eject Power Cores damage](#after-a-hit).
 - **Balance Control Lockout:** Prone and Immobilized.
 - **Terrify:** Impaired. Its limit on movement isn't automated.
-- **Logic Bomb:** Slowed, for each character that fails its save.
-- **Smite:** Stunned, for when the target fails its save. The damage to the attacker isn't automated.
+- **Logic Bomb:** Slowed. See also [Saves](#after-a-hit).
+- **Smite:** Stunned. See also [Saves](#after-a-hit). The damage to the attacker isn't automated.
 
 **System Crusher** deals 4 heat instead of 2, both when it is rolled automatically and with the Roll Damage button. If applying that heat takes a target over its Heat Cap, another damage card offers the 4 burn. Resistance to heat and the multiplier picked on the card are taken into account. The burn isn't offered for targets that were already over their Heat Cap.
 
 ### After a hit
 
 - **Invade heat** 🎯: Rolls the heat of an invade when it hits, and posts Lancer's damage card for the targets that were hit. Click that card to apply the heat. The Roll Damage button stays on the attack card, for example to add bonus damage.
-- **Apply statuses** 🎯: Adds a button to Fragment Signal, Eject Power Cores, Balance Control Lockout and Terrify that applies their statuses to the targets that were hit.
+- **Saves** 🎯: Adds buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect.
+  - Smite asks the target that was hit. For Logic Bomb, the attacker first chooses who has to save, from a list of the characters within burst 2 of the target. The target and hostile characters are selected. The list can be changed until someone rolls.
+  - The list only has tokens that you can see, and doesn't take elevation into account.
+  - Whoever owns a character can roll its save, so the GM rolls for NPCs. This opens Lancer's own window, where you can add accuracy or difficulty. The number on the button is the attacker's save target.
+  - The attack card shows who saved and who failed. A GM must be online when a player saves against an attack that someone else made.
+- **Apply statuses** 🎯: Adds a button to the invades in the list above that applies their statuses to the targets that were hit.
+  - For Logic Bomb and Smite, the button appears once a character has failed its save, and only affects characters that failed. It can be used again if more of them fail later.
   - Balance Control Lockout applies Prone, or Immobilized to targets that are already Prone.
-  - The button appears for the GM and for whoever made the attack, as long as they own the attacker. It can be used once per attack.
+  - The button appears for the GM and for whoever made the attack, as long as they own the attacker. It can be used once per attack, or again when more characters fail a save.
   - A GM must be online when a player uses it on targets they don't own.
   - Afterwards, the GM gets an Undo button that removes the statuses it added and makes it usable again. Statuses that a target already had stay.
-- **Expire statuses:** Removes Impaired, Slowed, Jammed and Immobilized at the end of the target's next turn, if the Apply button added them.
+- **Expire statuses:** Removes Impaired, Slowed, Jammed, Immobilized and Stunned at the end of the target's next turn, if the Apply button added them.
   - Statuses applied during the target's own turn last until the end of its following turn.
+  - Slowed from Logic Bomb lasts until the target ends a turn that it isn't adjacent to any character. Hidden and defeated tokens don't count, and elevation isn't taken into account. This only works while the GM is viewing the target's scene. Otherwise the GM is asked to remove it by hand.
   - Prone stays, and so do statuses that were dragged on or came from another source.
   - This follows the turns in the combat tracker, and a GM must be online when the turn ends. Going back a turn doesn't count as ending it, and doesn't bring back statuses that already expired.
 - **Eject Power Cores damage** 🎯: Adds a button that deals 2 energy damage to the characters adjacent to a target that was hit.
@@ -42,7 +49,7 @@ The statuses in the effects of these invades become links that you can drag onto
   - Confirming the list posts Lancer's damage card. Click that card to apply the damage.
 - **1/scene limits** 🎯: Warns when an invade is used on a character again after its limit for the scene is used up. Nothing is blocked.
   - Eject Power Cores and System Crusher are limited to one hit on each character. Balance Control Lockout is only limited when it would Immobilize a character again.
-  - Smite warns after its first hit, whether or not it Stunned, because this module doesn't see the save.
+  - Smite only counts targets that failed their save. If the saves setting is off, it counts every hit.
   - The attacker gets the warning before the roll, and it is added to the attack card if the attack hits.
   - Uses are counted for each target, no matter who the attacker was. Each hit is recorded on its attack card, so deleting a card takes back its use.
   - The records are cleared when a combat ends. The GM can also clear them at any time with **Reset Limits** in this module's settings.
@@ -72,8 +79,9 @@ Each automation has its own setting, so you can turn off the ones your table pre
 | **Balance Control Lockout**  | Prone and Immobilized stay plain text in the effect, and there is no Apply button. |
 | **System Crusher**           | It deals 2 heat like other invades, and burn isn't offered.                        |
 | **Terrify**                  | Impaired stays plain text in the effect, and there is no Apply button.             |
-| **Logic Bomb**               | Slowed stays plain text in the effect.                                             |
-| **Smite**                    | Stunned stays plain text in the effect.                                            |
+| **Logic Bomb**               | Slowed stays plain text in the effect, and there are no saves or Apply button.     |
+| **Smite**                    | Stunned stays plain text in the effect, and there are no saves or Apply button.    |
+| **Roll saves**               | Logic Bomb and Smite have no buttons for saves, and no Apply button.               |
 | **Apply statuses button**    | Statuses are only applied by dragging them.                                        |
 | **Expire statuses**          | Statuses stay until they are removed by hand.                                      |
 | **Track 1/scene limits**     | Uses aren't recorded, and there are no warnings.                                   |

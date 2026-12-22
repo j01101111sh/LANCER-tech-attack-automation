@@ -3,6 +3,7 @@ import { initDataSiphonHooks } from "./actions/data-siphon.js";
 import { initSystemCrusherHooks } from "./actions/system-crusher.js";
 import { initApplyStatusesHooks } from "./apply-statuses.js";
 import { initChatCardHooks } from "./chat-cards.js";
+import { initSaveHooks } from "./saves.js";
 import {
   initSceneLimitHooks,
   registerSceneLimitSettings,
@@ -34,6 +35,7 @@ Hooks.once("ready", function () {
   initChatCardHooks();
   initDataSiphonHooks();
   initSystemCrusherHooks();
+  initSaveHooks();
   initApplyStatusesHooks();
   initAdjacentDamageHooks();
   initStatusExpiryHooks();

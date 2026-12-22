@@ -1,10 +1,18 @@
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
+import { isCharacter } from "./tokens.js";
 
 /**
  * The flag on an active effect that says how many more of its actor's turns have
- * to end before it expires. Only effects that this module added have it.
+ * to end before it expires. Only effects that this module added have this flag or
+ * the next one.
  */
 const TURNS_LEFT = "turnsLeft";
+
+/**
+ * The flag on an active effect that lasts until its actor ends a turn without
+ * being adjacent to any character.
+ */
+const UNTIL_ALONE = "untilAlone";
 
 /** Whether it is an actor's turn in any running combat. */
 function isTakingTurn(actor) {
@@ -22,34 +30,75 @@ function countTurns(actor) {
   return isTakingTurn(actor) ? 2 : 1;
 }
 
-/** Makes a status that was just added last until the end of its actor's next turn. */
-export async function startExpiry(actor, effect) {
-  await effect.setFlag(MODULE_ID, TURNS_LEFT, countTurns(actor));
+/**
+ * Whether no other character is adjacent to a token. Characters that are hidden
+ * or defeated don't count. This can only be measured on the scene that is shown,
+ * and throws an error for tokens on other scenes.
+ */
+function isAlone(token) {
+  return !token.parent.tokens.some(
+    (other) =>
+      other !== token &&
+      other.actor &&
+      !other.hidden &&
+      isCharacter(other.actor) &&
+      !other.actor.statuses.has(CONFIG.specialStatusEffects.DEFEATED) &&
+      token.computeRange(other) <= 1,
+  );
 }
 
 /**
- * Makes a status that an actor already had last until the end of its next turn,
- * if this module added it. Statuses from other sources are left alone.
+ * Makes a status that was just added end by itself.
+ * @param {boolean} [untilAlone] - Whether it lasts until its actor ends a turn
+ * away from other characters, instead of until the end of its next turn.
  */
-export async function extendExpiry(actor, statusId) {
+export async function startExpiry(actor, effect, untilAlone = false) {
+  if (untilAlone) await effect.setFlag(MODULE_ID, UNTIL_ALONE, true);
+  else await effect.setFlag(MODULE_ID, TURNS_LEFT, countTurns(actor));
+}
+
+/**
+ * Makes a status that an actor already had last at least as long as a new one
+ * would, if this module added it. Statuses from other sources are left alone.
+ */
+export async function extendExpiry(actor, statusId, untilAlone = false) {
   const turns = countTurns(actor);
   for (const effect of actor.effects) {
-    const turnsLeft = effect.getFlag(MODULE_ID, TURNS_LEFT);
-    if (effect.statuses.has(statusId) && turnsLeft < turns)
+    if (!effect.statuses.has(statusId)) continue;
+    const turnsLeft = effect.getFlag(MODULE_ID, TURNS_LEFT) ?? 0;
+    const wasUntilAlone = !!effect.getFlag(MODULE_ID, UNTIL_ALONE);
+    if (!turnsLeft && !wasUntilAlone) continue;
+
+    if (untilAlone && !wasUntilAlone)
+      await effect.setFlag(MODULE_ID, UNTIL_ALONE, true);
+    if (!untilAlone && turnsLeft < turns)
       await effect.setFlag(MODULE_ID, TURNS_LEFT, turns);
   }
 }
 
-/** Counts down an actor's statuses, and removes the ones that expire. */
-async function endTurn(actor) {
+/** Counts a turn that ended for one status, and removes it if it expires. */
+async function endTurnForEffect(effect, token) {
+  const turnsLeft = effect.getFlag(MODULE_ID, TURNS_LEFT) ?? 0;
+  const untilAlone = !!effect.getFlag(MODULE_ID, UNTIL_ALONE);
+  if (!turnsLeft && !untilAlone) return;
+
+  // If it has both, it ends when the longer one does
+  const staysUntilAlone = untilAlone && !isAlone(token);
+  if (turnsLeft <= 1 && !staysUntilAlone) {
+    await effect.delete();
+    return;
+  }
+  if (turnsLeft > 0) await effect.setFlag(MODULE_ID, TURNS_LEFT, turnsLeft - 1);
+  if (untilAlone && !staysUntilAlone)
+    await effect.setFlag(MODULE_ID, UNTIL_ALONE, false);
+}
+
+/** Counts down a combatant's statuses, and removes the ones that expire. */
+async function endTurn({ actor, token }) {
   // Copied because removing effects changes the collection
   for (const effect of [...actor.effects]) {
-    const turnsLeft = effect.getFlag(MODULE_ID, TURNS_LEFT);
-    if (!turnsLeft) continue;
     try {
-      if (turnsLeft > 1)
-        await effect.setFlag(MODULE_ID, TURNS_LEFT, turnsLeft - 1);
-      else await effect.delete();
+      await endTurnForEffect(effect, token);
     } catch (error) {
       // One failed status shouldn't stop the remaining ones
       console.error(
@@ -80,7 +129,7 @@ export function initStatusExpiryHooks() {
     if (!isAutomationEnabled("expireStatuses")) return;
 
     const id = options[MODULE_ID]?.endedCombatantId;
-    const actor = combat.combatants.get(id)?.actor;
-    if (actor) await endTurn(actor);
+    const combatant = combat.combatants.get(id);
+    if (combatant?.actor) await endTurn(combatant);
   });
 }

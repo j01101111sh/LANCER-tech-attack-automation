@@ -1,4 +1,5 @@
 import { offerStatuses } from "../apply-statuses.js";
+import { offerSaves } from "../saves.js";
 import { isAutomationEnabled } from "../settings.js";
 import { STATUS_LIDS, linkStatus } from "../statuses.js";
 
@@ -6,7 +7,7 @@ const { immobilized, impaired, jammed, prone, slowed, stunned } = STATUS_LIDS;
 
 /**
  * The invades that this module knows. The keys are also used for their settings,
- * and for what the Apply button and the 1/scene limits do with them.
+ * and for what the saves, the Apply button and the 1/scene limits do with them.
  *
  * - `lid`: The Lancer ID of the item that has the invade. Without it, the entry
  *   is for basic invades, which are made without an item.
@@ -66,7 +67,8 @@ export function getInvadeKey({ item, data }) {
 }
 
 /**
- * Links the statuses in the effect of an invade, and offers to apply them. An
+ * Links the statuses in the effect of an invade, and offers the saves against them
+ * and the button that applies them. An
  * invade without an effect gets its description first, if it has one here.
  */
 export function linkInvadeStatuses(state) {
@@ -87,5 +89,6 @@ export function linkInvadeStatuses(state) {
 
   for (const [label, lids] of Object.entries(statuses))
     data.effect = linkStatus(data.effect ?? "", lids, label);
+  offerSaves(state, key);
   offerStatuses(state, key);
 }

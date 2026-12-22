@@ -1,26 +1,6 @@
 import { canUseCardButtons } from "../chat-cards.js";
 import { MODULE_ID } from "../settings.js";
-
-/**
- * Whether two token dispositions are hostile to each other. Neutral and secret
- * tokens aren't hostile to anyone.
- */
-function areHostile(dispositionA, dispositionB) {
-  const { FRIENDLY, HOSTILE } = CONST.TOKEN_DISPOSITIONS;
-  return (
-    (dispositionA === FRIENDLY && dispositionB === HOSTILE) ||
-    (dispositionA === HOSTILE && dispositionB === FRIENDLY)
-  );
-}
-
-/**
- * Finds the attacker's disposition from its token on the scene, falling back to
- * the actor's default for when it has none.
- */
-function getAttackerDisposition(actor) {
-  const token = actor.token ?? actor.getActiveTokens()[0]?.document;
-  return (token ?? actor.prototypeToken).disposition;
-}
+import { areHostile, getAttackerDisposition } from "../tokens.js";
 
 /**
  * Adds a button to a scan card's header that pans to the scanned token and pings

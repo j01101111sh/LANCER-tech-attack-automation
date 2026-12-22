@@ -70,6 +70,19 @@ const AUTOMATIONS = {
     },
     isAutomated: (message) => message.content.includes("@UUID"),
   },
+  rollSaves: {
+    attack: {
+      item: { system: { lid: "ms_smite" } },
+      data: {
+        invade: true,
+        action: { name: "Smite" },
+        hit_results: [
+          { target: { actor: {}, document: { actor: {} } }, hit: true },
+        ],
+      },
+    },
+    isAutomated: (message) => !!message.getFlag(MODULE_ID, "save"),
+  },
   systemCrusher: {
     attack: {
       item: CHOMOLUNGMA,
@@ -121,7 +134,12 @@ for (const key of Object.keys(AUTOMATIONS)) {
     game.settings.set(MODULE_ID, key, false);
 
     for (const other of Object.keys(AUTOMATIONS))
-      assert.equal(await runsAutomation(other), other !== key, other);
+      // Smite's own setting also turns off its saves
+      assert.equal(
+        await runsAutomation(other),
+        other !== key && !(key === "smite" && other === "rollSaves"),
+        other,
+      );
   });
 }
 

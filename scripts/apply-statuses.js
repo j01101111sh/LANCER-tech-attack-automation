@@ -4,6 +4,7 @@ import {
   getHitTargetUuids,
   runButton,
 } from "./chat-cards.js";
+import { allowsSave, getFailedSavers, hasSaves } from "./saves.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 import { extendExpiry, startExpiry } from "./status-expiry.js";
 import { STATUS_LIDS, getStatusId, hasStatus } from "./statuses.js";
@@ -15,9 +16,11 @@ const QUERY_TIMEOUT = 10_000;
 const LASTING_STATUSES = [STATUS_LIDS.prone];
 
 /**
- * The invades that have an Apply button, by their key in `INVADES`. Invades that
- * let targets save against their statuses don't have one. `getStatuses` returns the statuses that
- * a target gets, which can depend on the ones it already has.
+ * The invades that have an Apply button, by their key in `INVADES`. If characters
+ * can save against one, the button is only for those that failed. `getStatuses`
+ * returns the statuses that a target gets, which can depend on the ones it already
+ * has. They last until the end of its next turn, or with `untilAlone`, until it
+ * ends a turn that it isn't adjacent to any character.
  */
 const EFFECTS = {
   balanceControlLockout: {
@@ -34,6 +37,15 @@ const EFFECTS = {
   fragmentSignal: {
     label: "Apply Impaired and Slowed",
     getStatuses: () => [STATUS_LIDS.impaired, STATUS_LIDS.slowed],
+  },
+  logicBomb: {
+    label: "Apply Slowed",
+    getStatuses: () => [STATUS_LIDS.slowed],
+    untilAlone: true,
+  },
+  smite: {
+    label: "Apply Stunned",
+    getStatuses: () => [STATUS_LIDS.stunned],
   },
   terrify: {
     label: "Apply Impaired",
@@ -52,18 +64,13 @@ const inProgress = new Set();
  */
 export function offerStatuses({ actor }, effect) {
   if (!EFFECTS[effect] || !isAutomationEnabled("applyStatuses")) return;
+  // Without the saves, there is no telling who gets the status
+  if (allowsSave(effect) && !isAutomationEnabled("rollSaves")) return;
   addCardFlags(actor, { statusEffect: effect });
 }
 
-async function getHitTokens(message) {
-  const tokens = await Promise.all(
-    getHitTargetUuids(message).map((uuid) => fromUuid(uuid)),
-  );
-  return tokens.filter((token) => token?.actor);
-}
-
 /**
- * What the Apply button did: the UUID of each token that got statuses, with the
+ * What the Apply button did: the UUID of each token that it was used on, with the
  * IDs of the active effects that were added to it. Statuses that a target
  * already had aren't included, so that undoing leaves them alone.
  * @returns {{uuid: string, effectIds: string[]}[]|undefined} Undefined if the
@@ -74,24 +81,44 @@ function getAppliedEffects(message) {
 }
 
 /**
- * Applies an attack's statuses to the targets it hit. The current user must own
+ * Finds the tokens that the Apply button is for. It can be used once, or if
+ * characters can save, again when more of them have failed.
+ */
+function getPendingUuids(message) {
+  const applied = getAppliedEffects(message);
+  if (!hasSaves(message)) return applied ? [] : getHitTargetUuids(message);
+  return getFailedSavers(message)
+    .map(({ uuid }) => uuid)
+    .filter((uuid) => !applied?.some((entry) => entry.uuid === uuid));
+}
+
+async function getPendingTokens(message) {
+  const tokens = await Promise.all(
+    getPendingUuids(message).map((uuid) => fromUuid(uuid)),
+  );
+  return tokens.filter((token) => token?.actor);
+}
+
+/**
+ * Applies an attack's statuses to the targets that get them. The current user must own
  * those targets.
  * @returns {Promise<string[]>} Warnings for the user who clicked the button.
  */
 async function applyStatuses(message) {
   const effect = EFFECTS[message.getFlag(MODULE_ID, "statusEffect")];
-  if (!effect || getAppliedEffects(message) || inProgress.has(message.id))
-    return [];
+  if (!effect || inProgress.has(message.id)) return [];
+  if (getPendingUuids(message).length === 0) return [];
 
   inProgress.add(message.id);
   try {
-    const tokens = await getHitTokens(message);
+    const tokens = await getPendingTokens(message);
     if (tokens.length === 0) return ["The targets no longer exist."];
 
     const warnings = [];
-    const appliedEffects = [];
+    const appliedEffects = [...(getAppliedEffects(message) ?? [])];
     for (const token of tokens) {
       const effectIds = [];
+      let failed = false;
       try {
         for (const lids of effect.getStatuses(token.actor)) {
           const statusId = getStatusId(lids);
@@ -102,8 +129,9 @@ async function applyStatuses(message) {
           if (added?.id) effectIds.push(added.id);
 
           if (LASTING_STATUSES.includes(lids)) continue;
-          if (added?.id) await startExpiry(token.actor, added);
-          else await extendExpiry(token.actor, statusId);
+          if (added?.id)
+            await startExpiry(token.actor, added, effect.untilAlone);
+          else await extendExpiry(token.actor, statusId, effect.untilAlone);
         }
       } catch (error) {
         // One failed target shouldn't stop the remaining ones
@@ -111,15 +139,16 @@ async function applyStatuses(message) {
           "Lancer Tech Attack Automation | Applying statuses failed:",
           error,
         );
+        failed = true;
         warnings.push(`Couldn't apply every status to ${token.name}.`);
       }
-      if (effectIds.length > 0)
+      if (!failed || effectIds.length > 0)
         appliedEffects.push({ uuid: token.uuid, effectIds });
     }
 
     // Saving the flag re-renders the message with the button disabled. Leave
     // the button usable if nothing could be applied.
-    if (warnings.length < tokens.length || appliedEffects.length > 0)
+    if (appliedEffects.length > 0)
       await message.setFlag(MODULE_ID, "appliedEffects", appliedEffects);
     return warnings;
   } finally {
@@ -168,11 +197,11 @@ async function undoStatuses(message) {
 }
 
 /**
- * Applies the statuses on this client if the user owns every target that was
- * hit. Otherwise, asks the GM's client to do it.
+ * Applies the statuses on this client if the user owns every target that gets
+ * them. Otherwise, asks the GM's client to do it.
  */
 async function requestStatuses(message) {
-  const tokens = await getHitTokens(message);
+  const tokens = await getPendingTokens(message);
   if (tokens.every((token) => token.actor.isOwner))
     return applyStatuses(message);
 
@@ -187,22 +216,24 @@ async function requestStatuses(message) {
 
 function addStatusButtons(message, html) {
   const effect = EFFECTS[message.getFlag(MODULE_ID, "statusEffect")];
-  if (!effect || getHitTargetUuids(message).length === 0) return;
-  if (!canUseCardButtons(message)) return;
+  if (!effect || !canUseCardButtons(message)) return;
 
-  const applied = !!getAppliedEffects(message);
+  const canApply = getPendingUuids(message).length > 0;
+  const canUndo = !!getAppliedEffects(message) && game.user.isGM;
+  // There is nothing to show if the attack missed, or if nobody failed a save
+  if (!canApply && !getAppliedEffects(message)) return;
   html.querySelector(".message-content")?.insertAdjacentHTML(
     "beforeend",
     `<div class="lancer apply-statuses-container" style="margin-top: 5px; border-top: 1px solid var(--color-border-dark); padding-top: 5px;">
-        <button class="apply-statuses-btn flow-button lancer-button" ${applied ? "disabled" : ""}>
+        <button class="apply-statuses-btn flow-button lancer-button" ${canApply ? "" : "disabled"}>
             ${
-              applied
-                ? '<i class="fas fa-check"></i> Statuses Applied'
-                : `<i class="fas fa-bolt"></i> ${effect.label}`
+              canApply
+                ? `<i class="fas fa-bolt"></i> ${effect.label}`
+                : '<i class="fas fa-check"></i> Statuses Applied'
             }
         </button>
         ${
-          applied && game.user.isGM
+          canUndo
             ? `<button class="undo-statuses-btn flow-button lancer-button" title="Remove the statuses that this card applied">
                 <i class="fas fa-undo"></i> Undo
             </button>`
