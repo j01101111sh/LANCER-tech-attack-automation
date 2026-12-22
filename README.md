@@ -10,7 +10,7 @@ This module automates several common Invade options and tech actions, reducing t
 
 - **Fragment Signal:** Adds a description for this invade option with drag-and-droppable statuses.
 - **Eject Power Cores:** Turns the Jammed conditions in the description to drag-and-droppable statuses to easily apply them on a hit.
-- **Data Siphon:** Automates the effects of the Data Siphon trait of the Chomolungma by adding a button to scan after every tech attack for attackers with the trait. It uses the Lancer system's built-in Scan, which only works on NPCs. Scan results are visible to everyone, whatever chat visibility setting the user has. If the system's scan output setting is journal only, the results go to a journal entry that everyone can open instead of chat.
+- **Data Siphon:** Automates the effects of the Data Siphon trait of the Chomolungma by adding a button to scan after every tech attack for attackers with the trait. The button only appears for the GM and for whoever made the attack, as long as they own the attacker. It can be used once per attack and only scans hostile targets. It uses the Lancer system's built-in Scan, which only works on NPCs. Scan results are visible to everyone, whatever chat visibility setting the user has. If the system's scan output setting is journal only, the results go to a journal entry that everyone can open instead of chat.
 - **Balance Control Lockout:** Turns the Prone and Immobilized conditions in the description to drag-and-droppable statuses to easily apply them on a hit.
 
 ## Usage

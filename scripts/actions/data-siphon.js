@@ -1,3 +1,36 @@
+const MODULE_ID = "lancer-tech-attack-automation";
+
+/**
+ * Whether two token dispositions are hostile to each other. Neutral and secret
+ * tokens aren't hostile to anyone.
+ */
+function areHostile(dispositionA, dispositionB) {
+  const { FRIENDLY, HOSTILE } = CONST.TOKEN_DISPOSITIONS;
+  return (
+    (dispositionA === FRIENDLY && dispositionB === HOSTILE) ||
+    (dispositionA === HOSTILE && dispositionB === FRIENDLY)
+  );
+}
+
+/**
+ * Finds the attacker's disposition from its token on the scene, falling back to
+ * the actor's default for when it has none.
+ */
+function getAttackerDisposition(actor, speaker) {
+  const token = canvas.tokens?.get(speaker.token) ?? actor.getActiveTokens()[0];
+  return (token?.document ?? actor.prototypeToken).disposition;
+}
+
+/**
+ * Whether the current user may use the Data Siphon button on a message. They must
+ * own the attacker, and be able to update the message so its use can be saved.
+ * GMs can always do both.
+ */
+function canUseDataSiphon(message) {
+  const attacker = game.actors.get(message.speaker?.actor);
+  return !!attacker?.isOwner && message.canUserModify(game.user, "update");
+}
+
 /**
  * Runs Lancer's built-in Scan on each target, one at a time. The resulting chat
  * cards are visible to everyone.
@@ -76,24 +109,28 @@ export function initDataSiphonHooks() {
     );
     if (!hasDataSiphon) return;
 
-    const targetIds = Array.from(game.user.targets).map((t) => t.id);
+    // The trait only applies to tech attacks against hostile characters
+    const disposition = getAttackerDisposition(actor, message.speaker);
+    const targetIds = Array.from(game.user.targets)
+      .filter((t) => areHostile(disposition, t.document.disposition))
+      .map((t) => t.id);
     if (targetIds.length === 0) {
       console.warn(
-        "Lancer Tech Attack Automation | No targets selected, aborting.",
+        "Lancer Tech Attack Automation | No hostile targets selected, aborting.",
       );
       return;
     }
 
     message.updateSource({
       flags: {
-        "lancer-tech-attack-automation": {
+        [MODULE_ID]: {
           dataSiphonTargetIds: targetIds,
         },
       },
     });
     console.log(
       "Lancer Tech Attack Automation | Flag set successfully:",
-      message._source.flags["lancer-tech-attack-automation"],
+      message._source.flags[MODULE_ID],
     );
   });
 
@@ -104,16 +141,20 @@ export function initDataSiphonHooks() {
     // -----------------------------------------------------
     // Logic for Execute Data Siphon Button
     // -----------------------------------------------------
-    const targetIds = message.getFlag(
-      "lancer-tech-attack-automation",
-      "dataSiphonTargetIds",
-    );
+    const targetIds = message.getFlag(MODULE_ID, "dataSiphonTargetIds");
     if (!targetIds || targetIds.length === 0) return;
+    if (!canUseDataSiphon(message)) return;
+
+    const used = message.getFlag(MODULE_ID, "dataSiphonUsed");
 
     const buttonHtml = `
         <div class="lancer data-siphon-container" style="margin-top: 5px; border-top: 1px solid var(--color-border-dark); padding-top: 5px;">
-            <button class="data-siphon-btn flow-button lancer-button">
-                <i class="fas fa-satellite-dish"></i> Execute Data Siphon
+            <button class="data-siphon-btn flow-button lancer-button" ${used ? "disabled" : ""}>
+                ${
+                  used
+                    ? '<i class="fas fa-check"></i> Data Siphon Used'
+                    : '<i class="fas fa-satellite-dish"></i> Execute Data Siphon'
+                }
             </button>
         </div>
     `;
@@ -133,20 +174,22 @@ export function initDataSiphonHooks() {
         ev.preventDefault();
         const btn = ev.currentTarget;
 
-        if (btn.disabled) return;
+        if (btn.disabled || message.getFlag(MODULE_ID, "dataSiphonUsed"))
+          return;
         btn.disabled = true;
-        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Scanning...`;
 
-        const attacker = game.actors.get(message.speaker?.actor);
-        if (!attacker) {
+        // Leave the button usable if there is nothing to scan on this scene
+        if (!targetIds.some((id) => canvas.tokens.get(id))) {
           ui.notifications.warn(
-            "Data Siphon: The attacking actor no longer exists.",
+            "Data Siphon: None of the targets are on the current scene.",
           );
-        } else {
-          await scanTargets(attacker, targetIds);
+          btn.disabled = false;
+          return;
         }
 
-        btn.innerHTML = `<i class="fas fa-check"></i> Scan Complete`;
+        // Saving the flag re-renders the message with the button disabled
+        await message.setFlag(MODULE_ID, "dataSiphonUsed", true);
+        await scanTargets(game.actors.get(message.speaker.actor), targetIds);
       });
     }
   });
