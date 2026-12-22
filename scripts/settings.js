@@ -23,6 +23,7 @@ const AUTOMATIONS = [
   "hackSlash",
   "flawPlus",
   "flawMinus",
+  "sear",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",

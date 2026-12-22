@@ -116,6 +116,10 @@ const INVADES = {
     action: "FLAW_minus",
     statuses: {},
   },
+  sear: {
+    lid: "ms_smite",
+    action: "Sear",
+  },
 };
 
 /**

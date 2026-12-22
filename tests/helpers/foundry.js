@@ -451,7 +451,9 @@ export function addActor({
   isNpc = false,
   disposition = DISPOSITIONS.FRIENDLY,
   save = 10,
+  hasToken = true,
 } = {}) {
+  const token = { id, name: id, document: { id, disposition } };
   const actor = {
     id,
     name: id,
@@ -461,7 +463,7 @@ export function addActor({
     effects: [],
     isOwner,
     is_npc: () => isNpc,
-    getActiveTokens: () => [],
+    getActiveTokens: () => (hasToken ? [token] : []),
     prototypeToken: { disposition },
     scannedTokenIds: [],
     async beginScanFlow(token) {
@@ -526,6 +528,7 @@ export function addTarget({
   deployableType,
   position = 0,
   size = 1,
+  actorSize = size,
   visible = true,
   hidden = false,
 }) {
@@ -588,6 +591,7 @@ export function addTarget({
       name: id,
       type,
       system: {
+        size: actorSize,
         heat,
         type: deployableType,
         hp: { value: 10 },
