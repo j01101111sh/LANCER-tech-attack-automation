@@ -4,7 +4,7 @@
   "description": "Automatically handles actions resulting from tech attacks.",
   "version": "#{VERSION}#",
   "compatibility": {
-    "minimum": "12",
+    "minimum": "13",
     "maximum": "13",
     "verified": "13"
   },
@@ -24,12 +24,10 @@
       {
         "id": "lancer",
         "type": "system",
-        "compatibility": [
-          {
-            "minimum": "2.11.0",
-            "verified": "2.11.2"
-          }
-        ]
+        "compatibility": {
+          "minimum": "3.0.0",
+          "verified": "3.1.3"
+        }
       }
     ]
   }

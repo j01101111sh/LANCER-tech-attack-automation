@@ -2,7 +2,7 @@
 
 A Foundry VTT module designed to streamline and automate standard Tech Attacks and electronic warfare actions for the [Lancer TTRPG system](https://github.com/Eranziel/foundryvtt-lancer).
 
-⚠️ **Compatibility Notice:** This module will work with **Foundry VTT Version 12 or 13** - in line with the current compatibility of the Lancer game system - but it has not been updated to take advantage of v13 enhancements yet.
+⚠️ **Compatibility Notice:** This module requires **Foundry VTT Version 13** and **Lancer system 3.0.0 or later**. Foundry VTT Version 12 is no longer supported.
 
 ## Features
 
