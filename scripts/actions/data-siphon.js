@@ -64,6 +64,39 @@ function addPingButton(html, tokenId) {
 }
 
 /**
+ * Stops Lancer's Scan from opening the journal entry it writes. The entry is
+ * still created or updated, and one that is already open still refreshes.
+ * @returns {Function} Call this after the scan to restore normal behavior.
+ */
+function keepScanJournalClosed() {
+  const sheets = [];
+  const blockOpening = (entry) => {
+    const sheet = entry.sheet;
+    if (!sheet) return;
+    const render = sheet.render;
+    sheet.render = function (...args) {
+      return this.rendered ? render.apply(this, args) : this;
+    };
+    sheets.push(sheet);
+  };
+
+  // The scan updates an entry in this folder, or creates a new one
+  game.journal
+    .filter((entry) => entry.folder?.name === "SCAN Database")
+    .forEach(blockOpening);
+  const hookId = Hooks.on("createJournalEntry", (entry, options, userId) => {
+    if (userId === game.user.id && entry.name.startsWith("SCAN:"))
+      blockOpening(entry);
+  });
+
+  return () => {
+    Hooks.off("createJournalEntry", hookId);
+    // Removing the override uncovers the class's own render method
+    for (const sheet of sheets) delete sheet.render;
+  };
+}
+
+/**
  * Runs Lancer's built-in Scan on each target, one at a time. The resulting chat
  * cards are visible to everyone.
  * @param {Actor} attacker - The actor performing the scan.
@@ -102,6 +135,7 @@ async function scanTargets(attacker, targetIds) {
       });
     });
 
+    const restoreJournals = keepScanJournalClosed();
     try {
       await attacker.beginScanFlow(token);
     } catch (error) {
@@ -112,6 +146,7 @@ async function scanTargets(attacker, targetIds) {
       );
     } finally {
       Hooks.off("preCreateChatMessage", hookId);
+      restoreJournals();
     }
   }
 }
