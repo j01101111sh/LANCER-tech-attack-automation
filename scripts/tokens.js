@@ -31,6 +31,15 @@ export function getActiveToken(actor) {
   return actor.token?.object ?? actor.getActiveTokens()[0];
 }
 
+/** Lists every actor in the world, including those of unlinked tokens. */
+export function getAllActors() {
+  const unlinked = game.scenes
+    .map((scene) => scene.tokens.filter((t) => !t.actorLink && t.actor))
+    .flat()
+    .map((token) => token.actor);
+  return [...game.actors.values(), ...unlinked];
+}
+
 /**
  * Finds the tokens near some targets, closest first. The targets themselves are
  * included, with a range of 0. Tokens that the user can't see aren't.

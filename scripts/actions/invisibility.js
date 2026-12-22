@@ -3,7 +3,7 @@ import { findMark, getMarkData, getMarkTitle } from "../marks.js";
 import { isAutomationEnabled } from "../settings.js";
 
 /** The marks that make their target treat one character as Invisible. */
-const INVISIBILITY_MARKS = ["mirage"];
+const INVISIBILITY_MARKS = ["mirage", "stalkPrey"];
 
 /**
  * Reminds the user before the roll that the attacker treats one of its targets as
@@ -14,7 +14,8 @@ export function warnAboutInvisibility({ actor }) {
     const mark = isAutomationEnabled(key) && findMark(actor, key);
     if (!mark) continue;
 
-    const { invisibleUuid } = getMarkData(mark);
+    // Without a chosen character, it is the attacker who used the invade
+    const { attackerUuid, invisibleUuid = attackerUuid } = getMarkData(mark);
     for (const target of game.user.targets)
       if (target.actor?.uuid === invisibleUuid)
         ui.notifications.warn(

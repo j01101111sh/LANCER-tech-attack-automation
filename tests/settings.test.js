@@ -81,6 +81,7 @@ const AUTOMATIONS = {
   },
   shrikeCode: marks("shrikeCode", "ms_neurospike", "Shrike Code"),
   mirage: marks("mirage", "ms_neurospike", "Mirage"),
+  stalkPrey: marks("stalkPrey", "ms_hunter_logic_suite", "Stalk Prey"),
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },

@@ -76,6 +76,11 @@ const INVADES = {
     action: "Mirage",
     statuses: {},
   },
+  stalkPrey: {
+    lid: "ms_hunter_logic_suite",
+    action: "Stalk Prey",
+    statuses: {},
+  },
 };
 
 /**

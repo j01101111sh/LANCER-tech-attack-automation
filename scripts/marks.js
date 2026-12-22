@@ -1,6 +1,10 @@
 import { chooseMirageCharacter } from "./actions/mirage.js";
-import { localize } from "./i18n.js";
+import { localize, localizeNotification } from "./i18n.js";
 import { MODULE_ID } from "./settings.js";
+import { getAllActors } from "./tokens.js";
+
+const REMOVE_QUERY = `${MODULE_ID}.removeMark`;
+const QUERY_TIMEOUT = 10_000;
 
 /** The flag on an active effect that this module added for an invade. */
 const MARK = "mark";
@@ -15,6 +19,8 @@ const MARK = "mark";
  * - `choose`: Set if the attacker has to choose something before the target is
  *   marked. Returns `data` to save on the mark, with the `name` to show in its
  *   name instead of the attacker's.
+ * - `lasts`: Set if it doesn't end with the target's next turn.
+ * - `isUnique`: Set if each attacker can only have one marked target at a time.
  */
 const MARKS = {
   shrikeCode: {
@@ -25,6 +31,12 @@ const MARKS = {
     img: "icons/svg/invisible.svg",
     description: "marks.mirage",
     choose: chooseMirageCharacter,
+  },
+  stalkPrey: {
+    img: "icons/svg/blind.svg",
+    description: "marks.stalkPrey",
+    lasts: true,
+    isUnique: true,
   },
 };
 
@@ -54,7 +66,15 @@ export async function chooseMarkData(key, message) {
   return null;
 }
 
-/** The data on a mark: the invade's `key`, and what the attacker chose for it. */
+/** Whether a mark stays after the end of the target's next turn. */
+export function isLasting(key) {
+  return !!MARKS[key].lasts;
+}
+
+/**
+ * The data on a mark: the invade's `key`, the `attackerUuid`, and what the attacker
+ * chose for it.
+ */
 export function getMarkData(mark) {
   return mark.getFlag(MODULE_ID, MARK);
 }
@@ -66,6 +86,56 @@ export function findMark(actor, key) {
   );
 }
 
+const getAttackerUuid = (message) =>
+  message.getFlag("lancer", "attackData.attackerUuid");
+
+/**
+ * Finds the other actors whose mark ends when an attack marks a new target.
+ * @param {string} key - The invade's key.
+ * @param {ChatMessage} message - The card of the attack.
+ * @returns {Actor[]}
+ */
+export function findReplacedActors(key, message) {
+  if (!MARKS[key]?.isUnique) return [];
+  const attackerUuid = getAttackerUuid(message);
+  return getAllActors().filter((actor) => {
+    const mark = findMark(actor, key);
+    return mark && getMarkData(mark).attackerUuid === attackerUuid;
+  });
+}
+
+/**
+ * Removes the mark of an invade from an actor. If the current user doesn't own the
+ * actor, the GM's client does it.
+ */
+export async function removeMark(actor, key) {
+  if (actor.isOwner) {
+    await findMark(actor, key)?.delete();
+    return;
+  }
+  const gm = game.users.activeGM;
+  if (gm)
+    await gm.query(
+      REMOVE_QUERY,
+      { actorUuid: actor.uuid, key },
+      { timeout: QUERY_TIMEOUT },
+    );
+  else
+    ui.notifications.warn(
+      localizeNotification(getMarkTitle(key), {
+        key: "marks.removeByHand",
+        data: { name: actor.name },
+      }),
+    );
+}
+
+export function initMarkHooks() {
+  CONFIG.queries[REMOVE_QUERY] = async ({ actorUuid, key }) => {
+    const actor = await fromUuid(actorUuid);
+    if (actor) await findMark(actor, key)?.delete();
+  };
+}
+
 /** Creates the description of a mark. Names are added as text and not as HTML. */
 function describe(key, data) {
   const paragraph = document.createElement("p");
@@ -75,7 +145,8 @@ function describe(key, data) {
 
 /**
  * Puts the mark of an invade on an actor. An older mark of the same invade is
- * replaced, because they don't add up. The current user must own the actor.
+ * replaced, because they don't add up. The current user must own the actor, and the
+ * ones from `findReplacedActors`.
  * @param {Actor} actor - The target of the invade.
  * @param {string} key - The invade's key.
  * @param {ChatMessage} message - The card of the attack.
@@ -89,6 +160,8 @@ export async function createMark(actor, key, message) {
     message.speaker.alias ||
     game.actors.get(message.speaker.actor)?.name;
   await findMark(actor, key)?.delete();
+  for (const other of findReplacedActors(key, message))
+    await findMark(other, key).delete();
   const [mark] = await actor.createEmbeddedDocuments("ActiveEffect", [
     {
       name: localize("marks.name", { invade: getMarkTitle(key), name }),
@@ -96,7 +169,11 @@ export async function createMark(actor, key, message) {
       description: describe(description, { name }),
       // Foundry only shows the icon on the token if the effect has a status
       statuses: [`${MODULE_ID}.${key}`],
-      flags: { [MODULE_ID]: { [MARK]: { ...data, key } } },
+      flags: {
+        [MODULE_ID]: {
+          [MARK]: { ...data, key, attackerUuid: getAttackerUuid(message) },
+        },
+      },
     },
   ]);
   return mark;

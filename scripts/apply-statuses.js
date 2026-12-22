@@ -8,7 +8,9 @@ import { localize, localizeNotification } from "./i18n.js";
 import {
   chooseMarkData,
   createMark,
+  findReplacedActors,
   getMarkTitle,
+  isLasting,
   isMark,
   needsChoice,
 } from "./marks.js";
@@ -118,10 +120,10 @@ async function getPendingTokens(message) {
   return tokens.filter((token) => token?.actor);
 }
 
-/** Puts an invade's own effect on a target until the end of its next turn. */
+/** Puts an invade's own effect on a target. Most end with its next turn. */
 async function applyMark(actor, key, message) {
   const mark = await createMark(actor, key, message);
-  await startExpiry(actor, mark);
+  if (!isLasting(key)) await startExpiry(actor, mark);
   return mark.id;
 }
 
@@ -233,12 +235,14 @@ async function undoStatuses(message) {
 }
 
 /**
- * Applies the statuses on this client if the user owns every target that gets
- * them. Otherwise, asks the GM's client to do it.
+ * Applies the statuses on this client if the user owns every target that gets or
+ * loses them. Otherwise, asks the GM's client to do it.
  */
 async function requestStatuses(message) {
-  const tokens = await getPendingTokens(message);
-  if (tokens.every((token) => token.actor.isOwner))
+  const actors = (await getPendingTokens(message)).map((token) => token.actor);
+  const key = message.getFlag(MODULE_ID, "statusEffect");
+  const replaced = findReplacedActors(key, message);
+  if ([...actors, ...replaced].every((actor) => actor.isOwner))
     return applyStatuses(message);
 
   const gm = game.users.activeGM;

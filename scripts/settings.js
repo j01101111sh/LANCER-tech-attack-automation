@@ -15,6 +15,7 @@ const AUTOMATIONS = [
   "smite",
   "shrikeCode",
   "mirage",
+  "stalkPrey",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",

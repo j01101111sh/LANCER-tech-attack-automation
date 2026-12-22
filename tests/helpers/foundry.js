@@ -436,13 +436,40 @@ export function addActor({
 
 let nextEffectId = 1;
 
-/** Lancer's method for applying damage, reduced to heat. */
+/** Lancer's method for applying damage, without armor. */
 class TargetActorMock {
   async damageCalc(damage) {
     for (const { type, val } of damage)
-      if (type === "Heat") this.system.heat.value += this.heatTaken(+val);
+      if (type === "Heat" && this.system.heat)
+        this.system.heat.value += this.heatTaken(+val);
+      else this.system.hp.value -= +val;
   }
 }
+
+/** Like Foundry's collections, this iterates over values instead of entries. */
+class CollectionMock extends Map {
+  [Symbol.iterator]() {
+    return this.values();
+  }
+
+  filter(fn) {
+    return [...this].filter(fn);
+  }
+
+  some(fn) {
+    return [...this].some(fn);
+  }
+}
+
+/** The scene that is shown. Its tokens are the ones on the canvas. */
+const scene = {
+  id: "scene",
+  get tokens() {
+    return new CollectionMock(
+      [...canvas.tokens.values()].map(({ id, document }) => [id, document]),
+    );
+  },
+};
 
 /**
  * Adds an NPC token to the current scene, targeted by the current user. If it
@@ -464,9 +491,7 @@ export function addTarget({
   visible = true,
   hidden = false,
 }) {
-  // Like Foundry's collections, this iterates over values instead of entries
-  const effects = new Map();
-  effects[Symbol.iterator] = () => effects.values();
+  const effects = new CollectionMock();
   const checkPermission = () => {
     if (!isOwner && !game.user.isGM)
       throw new Error("User lacks permission to update the actor");
@@ -505,11 +530,8 @@ export function addTarget({
       position,
       size,
       hidden,
-      parent: {
-        get tokens() {
-          return [...canvas.tokens.values()].map((t) => t.document);
-        },
-      },
+      parent: scene,
+      actorLink: true,
       computeRange(other) {
         const [left, right] =
           position < other.position ? [this, other] : [other, this];
@@ -520,7 +542,12 @@ export function addTarget({
       id,
       name: id,
       type,
-      system: { heat, type: deployableType },
+      system: {
+        heat,
+        type: deployableType,
+        hp: { value: 10 },
+        overshield: { value: 0 },
+      },
       heatTaken,
       uuid: `Scene.scene.Token.${id}.Actor.${id}`,
       is_npc: () => isNpc,
@@ -647,8 +674,9 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
     },
     fromUuid: async (uuid) => fromUuidSync(uuid),
     fromUuidSync: (uuid) =>
-      [...canvas.tokens.values()].find((t) => t.document.uuid === uuid)
-        ?.document ?? null,
+      [...canvas.tokens.values()]
+        .flatMap(({ document, actor }) => [document, actor])
+        .find((document) => document.uuid === uuid) ?? null,
     CONST: { TOKEN_DISPOSITIONS: DISPOSITIONS },
     game: {
       system: { id: "lancer" },
@@ -664,6 +692,7 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
       actors: new Map(),
       messages: new Map(),
       combats: [],
+      scenes: [scene],
       journal: [],
       packs: new Map([["world.status-items", { index }]]),
     },
