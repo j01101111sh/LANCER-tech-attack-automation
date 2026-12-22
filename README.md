@@ -59,6 +59,7 @@ The statuses in the effects of these invades become links that you can drag onto
 These invades put an effect of their own on the target when they hit 🎯. It has an icon on the token, and its name says which invade and attacker it comes from.
 
 - **Shrike Code:** Until the end of its next turn, the target takes 2 heat whenever it makes a basic, weapon or tech attack. Lancer's damage card for the heat appears after the attack window is confirmed, before the attack is rolled. Click that card to apply the heat.
+- **Mirage:** Until the end of its next turn, the target treats one character as Invisible. The attacker chooses that character with a button on the attack card: itself, or an ally that is on the current scene. When the target attacks that character, its player gets a reminder to roll for the 50% chance to miss, before the attack window opens. Nobody gets Lancer's own Invisible status, because that would count for everyone.
 
 A GM must be online when a player hits a target they don't own. If there is none, a button on the attack card applies the effect later. The GM can undo it there too, and it can be removed by hand like any other effect. Effects that last until the end of the target's next turn follow the same rules as [Expire statuses](#after-a-hit).
 
@@ -90,6 +91,7 @@ Each automation has its own setting, so you can turn off the ones your table pre
 | **Logic Bomb**               | Slowed stays plain text in the effect, and there are no saves or Apply button.     |
 | **Smite**                    | Stunned stays plain text in the effect, and there are no saves or Apply button.    |
 | **Shrike Code**              | The target isn't marked, and takes no heat when it attacks.                        |
+| **Mirage**                   | There is no button to choose a character, and no reminder.                         |
 | **Roll saves**               | Logic Bomb and Smite have no buttons for saves, and no Apply button.               |
 | **Apply statuses button**    | Statuses are only applied by dragging them.                                        |
 | **Expire statuses**          | Statuses and lasting effects stay until they are removed by hand.                  |

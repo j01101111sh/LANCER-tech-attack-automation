@@ -71,6 +71,11 @@ const INVADES = {
     action: "Shrike Code",
     statuses: {},
   },
+  mirage: {
+    lid: "ms_neurospike",
+    action: "Mirage",
+    statuses: {},
+  },
 };
 
 /**

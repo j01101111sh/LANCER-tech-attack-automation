@@ -517,6 +517,7 @@ export function addTarget({
       },
     },
     actor: Object.assign(new TargetActorMock(), {
+      id,
       name: id,
       type,
       system: { heat, type: deployableType },
@@ -541,6 +542,7 @@ export function addTarget({
   Object.defineProperty(token.actor, "statuses", {
     get: () => new Set([...effects.values()].flatMap((e) => [...e.statuses])),
   });
+  if (!game.actors.has(id)) game.actors.set(id, token.actor);
   token.document.actor = token.actor;
   token.document.object = token;
   canvas.tokens.set(id, token);

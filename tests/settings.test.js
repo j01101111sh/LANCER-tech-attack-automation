@@ -80,6 +80,7 @@ const AUTOMATIONS = {
     isAutomated: (message) => message.content.includes("@UUID"),
   },
   shrikeCode: marks("shrikeCode", "ms_neurospike", "Shrike Code"),
+  mirage: marks("mirage", "ms_neurospike", "Mirage"),
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },

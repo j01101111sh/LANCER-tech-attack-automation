@@ -59,6 +59,56 @@ function describeRange({ range, isTarget }) {
   return localize("tokenList.spacesAway", { count: Math.ceil(range) });
 }
 
+/** Creates the text above a list and an entry of the list. */
+function createIntro(hint) {
+  const intro = document.createElement("p");
+  intro.textContent = hint;
+  return intro;
+}
+
+function createEntry({ type, name, value, checked, text }) {
+  const label = document.createElement("label");
+  label.className = "checkbox";
+  label.style.display = "block";
+  const input = document.createElement("input");
+  input.type = type;
+  input.name = name;
+  if (value) input.setAttribute("value", value);
+  // This is the attribute because Foundry may copy the HTML of the list
+  input.toggleAttribute("checked", checked);
+  label.append(input, ` ${text}`);
+  return label;
+}
+
+/**
+ * Asks the user to choose one token from a list. The first one starts selected.
+ * @param {Token[]} tokens
+ * @param {object} options - The same as for `pickTokens`.
+ * @returns {Promise<Token|null>} Null if the user closes the window.
+ */
+export async function pickToken(tokens, { title, hint, ok }) {
+  const content = document.createElement("div");
+  content.append(
+    createIntro(hint),
+    ...tokens.map(({ id, name }, index) =>
+      createEntry({
+        type: "radio",
+        name: "token",
+        value: id,
+        checked: index === 0,
+        text: name,
+      }),
+    ),
+  );
+  const picked = await foundry.applications.api.DialogV2.input({
+    window: { title },
+    content,
+    ok,
+    rejectClose: false,
+  });
+  return tokens.find(({ id }) => id === picked?.token) ?? null;
+}
+
 /**
  * Asks the user to choose from a list of nearby tokens.
  * @param {object[]} nearby - The result of `findNearbyTokens`.
@@ -71,26 +121,20 @@ function describeRange({ range, isTarget }) {
  */
 export async function pickTokens(nearby, { title, hint, ok, isPreselected }) {
   const content = document.createElement("div");
-  const intro = document.createElement("p");
-  intro.textContent = hint;
-  content.append(intro);
-  for (const entry of nearby) {
-    const { token } = entry;
-    const label = document.createElement("label");
-    label.className = "checkbox";
-    label.style.display = "block";
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.name = token.id;
-    // This is the attribute because Foundry may copy the HTML of the list
-    input.toggleAttribute("checked", isPreselected(entry));
-    const text = localize("tokenList.entry", {
-      name: token.name,
-      range: describeRange(entry),
-    });
-    label.append(input, ` ${text}`);
-    content.append(label);
-  }
+  content.append(
+    createIntro(hint),
+    ...nearby.map((entry) =>
+      createEntry({
+        type: "checkbox",
+        name: entry.token.id,
+        checked: isPreselected(entry),
+        text: localize("tokenList.entry", {
+          name: entry.token.name,
+          range: describeRange(entry),
+        }),
+      }),
+    ),
+  );
 
   const picked = await foundry.applications.api.DialogV2.input({
     window: { title },

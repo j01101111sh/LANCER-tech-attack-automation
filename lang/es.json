@@ -37,6 +37,10 @@
         "name": "Shrike Code",
         "hint": "Marca al objetivo de Shrike Code cuando impacta y publica 2 de calor para él cada vez que ataca."
       },
+      "mirage": {
+        "name": "Mirage",
+        "hint": "Añade un botón que elige a quién trata el objetivo de Mirage como Invisible y se lo recuerda cuando ataca a ese personaje."
+      },
       "rollSaves": {
         "name": "Tirar salvaciones",
         "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
@@ -171,10 +175,18 @@
       "name": "{invade} ({name})",
       "apply": "Aplicar {invade}",
       "applied": "{invade} aplicado",
-      "shrikeCode": "Hasta el final de su siguiente turno, este personaje recibe primero 2 de calor cada vez que ataca."
+      "shrikeCode": "Hasta el final de su siguiente turno, este personaje recibe primero 2 de calor cada vez que ataca.",
+      "choose": "Elegir personaje para {invade}",
+      "mirage": "Hasta el final de su siguiente turno, este personaje trata a {name} como Invisible.",
+      "invisible": "{attacker} trata a {name} como Invisible. Tira por la probabilidad del 50 % de que el ataque falle."
     },
     "shrikeCode": {
       "noToken": "{name} recibe 2 de calor antes de este ataque, pero no tiene ningún token en la escena actual. Añade el calor a mano."
+    },
+    "mirage": {
+      "windowHint": "Elige a tu propio personaje o a un aliado. El objetivo trata a ese personaje como Invisible.",
+      "confirm": "Elegir",
+      "nobody": "No hay ningún personaje que elegir en la escena actual."
     }
   }
 }
