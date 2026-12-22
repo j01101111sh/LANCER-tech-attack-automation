@@ -1,4 +1,5 @@
 import { JSDOM } from "jsdom";
+import { registerSettings } from "../../scripts/settings.js";
 import { registerTechAttackSteps } from "../../scripts/tech-attack-flow.js";
 
 /**
@@ -96,6 +97,25 @@ class HooksMock {
       if (handler.once) this.off(name, handler.id);
       handler.fn(...args);
     }
+  }
+}
+
+class SettingsMock {
+  configs = new Map();
+  #values = new Map();
+
+  register(scope, key, config) {
+    this.configs.set(`${scope}.${key}`, config);
+  }
+
+  get(scope, key) {
+    const id = `${scope}.${key}`;
+    if (!this.configs.has(id)) throw new Error(`${id} is not registered`);
+    return this.#values.get(id) ?? this.configs.get(id).default;
+  }
+
+  set(scope, key, value) {
+    this.#values.set(`${scope}.${key}`, value);
   }
 }
 
@@ -216,6 +236,7 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
     game: {
       system: { id: "lancer" },
       user,
+      settings: new SettingsMock(),
       actors: new Map(),
       journal: [],
       packs: new Map([["world.status-items", { index }]]),
@@ -236,4 +257,5 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
       },
     },
   });
+  registerSettings();
 }

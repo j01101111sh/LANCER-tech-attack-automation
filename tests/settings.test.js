@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import { beforeEach, test } from "node:test";
+import { initDataSiphonHooks } from "../scripts/actions/data-siphon.js";
+import { MODULE_ID } from "../scripts/settings.js";
+import {
+  addActor,
+  addTarget,
+  setupFoundry,
+  techAttack,
+} from "./helpers/foundry.js";
+
+const CHOMOLUNGMA = {
+  name: "Chomolungma",
+  system: { lid: "mf_chomolungma" },
+};
+
+/** An attack for each automation, and a check for whether it was automated. */
+const AUTOMATIONS = {
+  fragmentSignal: {
+    attack: { data: { invade: true } },
+    isAutomated: (message) => message.content.includes("Fragment Signal"),
+  },
+  ejectPowerCores: {
+    attack: {
+      item: { system: { lid: "ms_h0r_os_system_upgrade_i" } },
+      data: {
+        invade: true,
+        action: { name: "Eject Power Cores" },
+        effect: "Your target becomes Jammed.",
+      },
+    },
+    isAutomated: (message) => message.content.includes("@UUID"),
+  },
+  balanceControlLockout: {
+    attack: {
+      item: CHOMOLUNGMA,
+      data: {
+        invade: true,
+        action: { name: "Balance Control Lockout" },
+        effect: "Knock them Prone.",
+      },
+    },
+    isAutomated: (message) => message.content.includes("@UUID"),
+  },
+  dataSiphon: {
+    attack: {},
+    isAutomated: (message) =>
+      message.getFlag(MODULE_ID, "dataSiphonTargetIds") !== undefined,
+  },
+};
+
+/** Makes the attack for an automation, and returns whether it was automated. */
+async function runsAutomation(key) {
+  const { attack, isAutomated } = AUTOMATIONS[key];
+  const actor = addActor({ items: [CHOMOLUNGMA] });
+  return isAutomated(await techAttack({ actor, ...attack }));
+}
+
+beforeEach(() => {
+  setupFoundry();
+  initDataSiphonHooks();
+  addTarget({ id: "enemy" });
+});
+
+for (const key of Object.keys(AUTOMATIONS)) {
+  test(`${key} is on by default`, async () => {
+    assert.equal(await runsAutomation(key), true);
+  });
+
+  test(`turning off ${key} leaves the other automations on`, async () => {
+    game.settings.set(MODULE_ID, key, false);
+
+    for (const other of Object.keys(AUTOMATIONS))
+      assert.equal(await runsAutomation(other), other !== key, other);
+  });
+}
+
+test("every setting is a world setting that the GM can see", () => {
+  for (const config of game.settings.configs.values()) {
+    assert.equal(config.scope, "world");
+    assert.equal(config.config, true);
+    assert.ok(config.name && config.hint);
+  }
+});
