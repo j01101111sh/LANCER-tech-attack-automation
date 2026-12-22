@@ -5,6 +5,7 @@ import {
 } from "./actions/data-siphon.js";
 import { applyEjectPowerCores } from "./actions/eject-power-cores.js";
 import { applyFragmentSignal } from "./actions/fragment-signal.js";
+import { registerInvadeHeatFlow, rollInvadeHeat } from "./invade-heat.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 
 const BEFORE_CARD = `${MODULE_ID}.beforeTechAttackCard`;
@@ -32,10 +33,18 @@ export function registerTechAttackSteps(flowSteps, flows) {
     }
     return true;
   });
-  flowSteps.set(AFTER_CARD, async () => {
+  flowSteps.set(AFTER_CARD, async (state) => {
     clearDataSiphonAttack();
+    try {
+      if (isAutomationEnabled("invadeHeat")) await rollInvadeHeat(state);
+    } catch (error) {
+      // The attack itself is done, so don't report it as failed
+      console.error("Lancer Tech Attack Automation | Heat roll failed:", error);
+    }
     return true;
   });
+
+  registerInvadeHeatFlow(flowSteps, flows);
 
   const techAttack = flows.get("TechAttackFlow");
   techAttack.insertStepBefore("printTechAttackCard", BEFORE_CARD);

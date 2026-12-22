@@ -28,6 +28,41 @@ const STATUSES = [
 ];
 
 /**
+ * Lancer's damage roll, reduced to opening the damage window and printing a card
+ * with the rolled damage. Windows are counted in `game.damageWindows`, and cards
+ * are added to `game.damageCards`.
+ */
+function createDamageRollFlow(flowSteps) {
+  flowSteps.set("showDamageHUD", async () => {
+    game.damageWindows += 1;
+    return true;
+  });
+  flowSteps.set("printDamageCard", async ({ actor, data }) => {
+    game.damageCards.push({
+      actorId: actor.id,
+      title: data.title,
+      damage: data.damage_hud_data.base.total.damage,
+      targetIds: data.hit_results.map((result) => result.target.id),
+    });
+    return true;
+  });
+
+  return class DamageRollFlow {
+    static steps = ["showDamageHUD", "printDamageCard"];
+
+    constructor(actor, data) {
+      this.state = { actor, item: null, data: { bonus_damage: [], ...data } };
+    }
+
+    async begin() {
+      for (const step of this.constructor.steps)
+        if (!(await flowSteps.get(step)(this.state))) return false;
+      return true;
+    }
+  };
+}
+
+/**
  * Runs Lancer's tech attack flow with this module's steps in it, and returns
  * the chat message it prints. Lancer's own steps are reduced to a card with the
  * attack's title and effect.
@@ -43,7 +78,11 @@ export async function techAttack({ actor, item = null, data = {} }) {
       this.steps.splice(this.steps.indexOf(key) + 1, 0, newKey);
     },
   };
-  registerTechAttackSteps(flowSteps, new Map([["TechAttackFlow", flow]]));
+  const flows = new Map([
+    ["TechAttackFlow", flow],
+    ["DamageRollFlow", createDamageRollFlow(flowSteps)],
+  ]);
+  registerTechAttackSteps(flowSteps, flows);
 
   let message;
   flowSteps.set("printTechAttackCard", async (state) => {
@@ -61,7 +100,13 @@ export async function techAttack({ actor, item = null, data = {} }) {
   const state = {
     actor,
     item,
-    data: { title: "TECH ATTACK", effect: "", invade: false, ...data },
+    data: {
+      title: "TECH ATTACK",
+      effect: "",
+      invade: false,
+      hit_results: [],
+      ...data,
+    },
   };
   for (const step of flow.steps) {
     if (!(await flowSteps.get(step)(state))) break;
@@ -185,6 +230,7 @@ export function addActor({
 } = {}) {
   const actor = {
     id,
+    name: id,
     uuid: `Actor.${id}`,
     items,
     isOwner,
@@ -236,6 +282,8 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
     game: {
       system: { id: "lancer" },
       user,
+      damageWindows: 0,
+      damageCards: [],
       settings: new SettingsMock(),
       actors: new Map(),
       journal: [],
