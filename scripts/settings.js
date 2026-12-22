@@ -13,6 +13,10 @@ const AUTOMATIONS = {
     name: "Eject Power Cores",
     hint: "Link the Jammed status in the effect of Eject Power Cores.",
   },
+  adjacentDamage: {
+    name: "Eject Power Cores damage",
+    hint: "Add a button to Eject Power Cores that deals 2 energy damage to the characters adjacent to the target.",
+  },
   balanceControlLockout: {
     name: "Balance Control Lockout",
     hint: "Link the Prone and Immobilized statuses in the effect of Balance Control Lockout.",

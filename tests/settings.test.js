@@ -31,6 +31,13 @@ const AUTOMATIONS = {
     },
     isAutomated: (message) => message.content.includes("@UUID"),
   },
+  adjacentDamage: {
+    attack: {
+      item: { system: { lid: "ms_h0r_os_system_upgrade_i" } },
+      data: { invade: true, action: { name: "Eject Power Cores" } },
+    },
+    isAutomated: (message) => !!message.getFlag(MODULE_ID, "adjacentDamage"),
+  },
   balanceControlLockout: {
     attack: {
       item: CHOMOLUNGMA,

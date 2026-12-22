@@ -10,6 +10,7 @@ This module automates several common Invade options and tech actions, reducing t
 
 - **Fragment Signal:** Adds a description for this invade option with drag-and-droppable statuses, unless the attack missed every target.
 - **Eject Power Cores:** Turns the Jammed conditions in the description to drag-and-droppable statuses to easily apply them on a hit.
+- **Eject Power Cores damage:** Adds a button that deals 2 energy damage to the characters adjacent to a target that was hit. It first shows a list where you choose who takes the damage. Adjacent characters are selected, and tokens up to 3 spaces away are listed in case you need them. Mines and other deployables have to be selected by hand, but drones count as characters. Confirming the list posts Lancer's damage card, and clicking that card applies the damage. The list only has tokens that you can see, and doesn't take elevation into account. Like the Apply button, it needs targets to be selected and Lancer's attack automation to be on.
 - **Data Siphon:** Automates the effects of the Data Siphon trait of the Chomolungma by adding a button to scan after every tech attack for attackers with the trait. The button only appears for the GM and for whoever made the attack, as long as they own the attacker. It can be used once per attack and only scans hostile targets. It uses the Lancer system's built-in Scan, which only works on NPCs. Scan results are visible to everyone, whatever chat visibility setting the user has. If the system's scan output setting is journal only, the results go to a journal entry that everyone can open instead of chat. Journal entries are saved without opening. A crosshair on each scan card pans to the scanned token and pings it.
 - **Balance Control Lockout:** Turns the Prone and Immobilized conditions in the description to drag-and-droppable statuses to easily apply them on a hit.
 - **System Crusher:** Raises the heat of this invade to 4, both when it is rolled automatically and with the Roll Damage button. If applying that heat takes a target over its Heat Cap, another damage card offers the 4 burn. Resistance to heat and the multiplier picked on the card are taken into account. The burn isn't offered for targets that were already over their Heat Cap.
@@ -23,16 +24,17 @@ Gear and statuses are recognized by their Lancer IDs, so you can rename them and
 
 Each automation has its own setting, so you can turn off the ones your table prefers to handle by hand. They are in **Game Settings > Configure Settings**, under this module's name. All of them are on by default, only the GM can change them, and changes apply to new attacks without a reload.
 
-| Setting                     | When it's off                                                                |
-| --------------------------- | ---------------------------------------------------------------------------- |
-| **Fragment Signal**         | Basic invades don't get a description.                                       |
-| **Eject Power Cores**       | Jammed stays plain text in the effect.                                       |
-| **Balance Control Lockout** | Prone and Immobilized stay plain text in the effect.                         |
-| **System Crusher**          | It deals 2 heat like other invades, and burn isn't offered.                  |
-| **Apply statuses button**   | Statuses are only applied by dragging them. Buttons on earlier attacks stay. |
-| **Expire statuses**         | Statuses stay until they are removed by hand.                                |
-| **Data Siphon**             | Tech attacks don't get the scan button. Buttons on earlier attacks stay.     |
-| **Roll invade heat**        | Heat is only rolled with the Roll Damage button on the attack card.          |
+| Setting                      | When it's off                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------- |
+| **Fragment Signal**          | Basic invades don't get a description.                                                   |
+| **Eject Power Cores**        | Jammed stays plain text in the effect.                                                   |
+| **Eject Power Cores damage** | It has no button for the damage to adjacent characters. Buttons on earlier attacks stay. |
+| **Balance Control Lockout**  | Prone and Immobilized stay plain text in the effect.                                     |
+| **System Crusher**           | It deals 2 heat like other invades, and burn isn't offered.                              |
+| **Apply statuses button**    | Statuses are only applied by dragging them. Buttons on earlier attacks stay.             |
+| **Expire statuses**          | Statuses stay until they are removed by hand.                                            |
+| **Data Siphon**              | Tech attacks don't get the scan button. Buttons on earlier attacks stay.                 |
+| **Roll invade heat**         | Heat is only rolled with the Roll Damage button on the attack card.                      |
 
 ## Usage
 

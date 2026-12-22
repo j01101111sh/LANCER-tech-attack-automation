@@ -1,3 +1,4 @@
+import { initAdjacentDamageHooks } from "./actions/adjacent-damage.js";
 import { initDataSiphonHooks } from "./actions/data-siphon.js";
 import { initSystemCrusherHooks } from "./actions/system-crusher.js";
 import { initApplyStatusesHooks } from "./apply-statuses.js";
@@ -29,5 +30,6 @@ Hooks.once("ready", function () {
   initDataSiphonHooks();
   initSystemCrusherHooks();
   initApplyStatusesHooks();
+  initAdjacentDamageHooks();
   initStatusExpiryHooks();
 });
