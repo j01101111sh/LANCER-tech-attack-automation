@@ -81,6 +81,11 @@ const INVADES = {
     action: "Stalk Prey",
     statuses: {},
   },
+  banish: {
+    lid: "ms_viral_logic_suite",
+    action: "Banish",
+    statuses: {},
+  },
 };
 
 /**

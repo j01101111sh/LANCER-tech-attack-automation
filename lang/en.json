@@ -45,6 +45,10 @@
         "name": "Stalk Prey",
         "hint": "Mark the target of Stalk Prey when it hits, remind it when it attacks the attacker, and remove the mark when it damages the attacker."
       },
+      "banish": {
+        "name": "Banish",
+        "hint": "Mark the target of Banish when it hits, and offer the heat when it moves."
+      },
       "rollSaves": {
         "name": "Roll saves",
         "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
@@ -184,7 +188,8 @@
       "mirage": "Until the end of its next turn, this character treats {name} as Invisible.",
       "invisible": "{attacker} treats {name} as Invisible. Roll for the 50% chance that the attack misses.",
       "stalkPrey": "This character treats {name} as Invisible until it damages {name}. Remove this by hand if the damage didn't come from one of Lancer's damage cards.",
-      "removeByHand": "The effect on {name} has ended, but no GM is online to remove it."
+      "removeByHand": "The effect on {name} has ended, but no GM is online to remove it.",
+      "banish": "Until the end of its next turn, this character takes 2 heat for every space it voluntarily moves, up to 6 heat."
     },
     "shrikeCode": {
       "noToken": "{name} takes 2 heat before this attack, but it has no token on the current scene. Add the heat by hand."
@@ -193,6 +198,14 @@
       "windowHint": "Choose yourself or an allied character. The target treats that character as Invisible.",
       "confirm": "Choose",
       "nobody": "There is no character to choose on the current scene."
+    },
+    "movementDamage": {
+      "heatQuestion": "{name} moved {spaces} space(s). If that was voluntary, it takes {amount} heat. The maximum is {max} in total.",
+      "rollHeat": "Roll {amount} Heat",
+      "rolledHeat": "Heat rolled",
+      "skip": "Skip, It Was Involuntary",
+      "skipped": "Skipped",
+      "maximum": "This character already took the maximum."
     }
   }
 }

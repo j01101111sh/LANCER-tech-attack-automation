@@ -38,6 +38,10 @@ const MARKS = {
     lasts: true,
     isUnique: true,
   },
+  banish: {
+    img: "icons/svg/walk.svg",
+    description: "marks.banish",
+  },
 };
 
 /** Whether an invade puts an effect of its own on the target. */
@@ -88,6 +92,11 @@ export function findMark(actor, key) {
 
 const getAttackerUuid = (message) =>
   message.getFlag("lancer", "attackData.attackerUuid");
+
+/** Saves more data on a mark. The current user must own its actor. */
+export async function updateMarkData(mark, changes) {
+  await mark.setFlag(MODULE_ID, MARK, { ...getMarkData(mark), ...changes });
+}
 
 /**
  * Finds the other actors whose mark ends when an attack marks a new target.

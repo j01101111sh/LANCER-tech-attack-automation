@@ -16,6 +16,7 @@ const AUTOMATIONS = [
   "shrikeCode",
   "mirage",
   "stalkPrey",
+  "banish",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",
