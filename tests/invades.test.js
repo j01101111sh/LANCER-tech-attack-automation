@@ -1,60 +1,143 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { initBalanceControlLockoutHooks } from "../scripts/actions/balance-control-lockout.js";
-import { initEjectPowerCoresHooks } from "../scripts/actions/eject-power-cores.js";
-import { initFragmentSignalHooks } from "../scripts/actions/fragment-signal.js";
-import { createMessage, setupFoundry, statusLink } from "./helpers/foundry.js";
+import {
+  addActor,
+  setupFoundry,
+  statusLink,
+  techAttack,
+} from "./helpers/foundry.js";
 
-const EJECT_POWER_CORES =
-  "INVADE :: Eject Power Cores Your target becomes Jammed until the end of their next turn.";
-const BALANCE_CONTROL_LOCKOUT =
-  "INVADE :: Balance Control Lockout Push your target 2 spaces and knock them Prone. If they are already Prone, they become Immobilized.";
+const SYSTEM_UPGRADE = {
+  name: "H0R_OS System Upgrade I",
+  system: { lid: "ms_h0r_os_system_upgrade_i" },
+};
+const CHOMOLUNGMA = {
+  name: "Chomolungma",
+  system: { lid: "mf_chomolungma" },
+};
+const EJECT_POWER_CORES = {
+  name: "Eject Power Cores",
+  detail: "Your target becomes Jammed until the end of their next turn.",
+};
+const BALANCE_CONTROL_LOCKOUT = {
+  name: "Balance Control Lockout",
+  detail:
+    "Push your target 2 spaces and knock them Prone. If they are already Prone, they become Immobilized.",
+};
 
-beforeEach(() => {
-  setupFoundry();
-  initBalanceControlLockoutHooks();
-  initEjectPowerCoresHooks();
-  initFragmentSignalHooks();
+/** Makes an invade and returns the content of its chat message. */
+async function invade({ item, action, title = action?.name ?? "TECH ATTACK" }) {
+  const message = await techAttack({
+    actor: addActor(),
+    item,
+    data: { title, invade: true, action, effect: action?.detail ?? "" },
+  });
+  return message.content;
+}
+
+beforeEach(() => setupFoundry());
+
+for (const title of ["TECH ATTACK", "My custom title"]) {
+  test(`Fragment Signal is added to a basic invade titled "${title}"`, async () => {
+    const content = await invade({ title });
+
+    assert.ok(content.includes("Fragment Signal"));
+    assert.ok(content.includes(statusLink("id-impaired", "Impaired")));
+    assert.ok(content.includes(statusLink("id-slowed", "Slowed")));
+  });
+}
+
+test("Fragment Signal links Slowed under its older ID", async () => {
+  setupFoundry({
+    statuses: [{ _id: "old", name: "Slowed", system: { lid: "slowed" } }],
+  });
+
+  assert.ok((await invade({})).includes(statusLink("old", "Slowed")));
 });
 
-test("Fragment Signal is added to a basic invade with both statuses linked", () => {
-  const { content } = createMessage({ content: "INVADE :: TECH ATTACK" });
+test("Fragment Signal uses bold text when the world has no statuses", async () => {
+  setupFoundry({ statuses: [] });
 
-  assert.ok(content.startsWith("INVADE :: TECH ATTACK"));
-  assert.ok(content.includes("Fragment Signal"));
-  assert.ok(content.includes(statusLink("id-impaired", "Impaired")));
-  assert.ok(content.includes(statusLink("id-slowed", "Slowed")));
+  const content = await invade({});
+
+  assert.ok(content.includes("<strong>Impaired</strong>"));
+  assert.ok(content.includes("<strong>Slowed</strong>"));
 });
 
-test("Eject Power Cores links Jammed", () => {
-  const { content } = createMessage({ content: EJECT_POWER_CORES });
+test("Fragment Signal isn't added to a tech attack that isn't an invade", async () => {
+  const { content } = await techAttack({ actor: addActor() });
 
-  assert.equal(
-    content,
-    EJECT_POWER_CORES.replace("Jammed", statusLink("id-jammed", "Jammed")),
-  );
+  assert.ok(!content.includes("Fragment Signal"));
 });
 
-test("Balance Control Lockout links Prone and Immobilized once each", () => {
-  const { content } = createMessage({ content: BALANCE_CONTROL_LOCKOUT });
+for (const [description, changes] of [
+  ["", {}],
+  [" with a custom title", { title: "My custom title" }],
+  [" on a renamed item", { item: { ...SYSTEM_UPGRADE, name: "Renamed" } }],
+]) {
+  test(`Eject Power Cores links Jammed${description}`, async () => {
+    const content = await invade({
+      item: SYSTEM_UPGRADE,
+      action: EJECT_POWER_CORES,
+      ...changes,
+    });
 
-  assert.equal(
-    content,
-    BALANCE_CONTROL_LOCKOUT.replace(
-      "Prone",
-      statusLink("id-prone", "Prone"),
-    ).replace("Immobilized", statusLink("id-immobilized", "Immobilized")),
-  );
+    assert.ok(content.includes(statusLink("id-jammed", "Jammed")));
+  });
+}
+
+for (const [description, changes] of [
+  ["", {}],
+  [" with a custom title", { title: "My custom title" }],
+  [" on a renamed frame", { item: { ...CHOMOLUNGMA, name: "Renamed" } }],
+]) {
+  test(`Balance Control Lockout links Prone and Immobilized once each${description}`, async () => {
+    const content = await invade({
+      item: CHOMOLUNGMA,
+      action: BALANCE_CONTROL_LOCKOUT,
+      ...changes,
+    });
+
+    const expected = BALANCE_CONTROL_LOCKOUT.detail
+      .replace("Prone", statusLink("id-prone", "Prone"))
+      .replace("Immobilized", statusLink("id-immobilized", "Immobilized"));
+    assert.ok(content.includes(expected));
+  });
+}
+
+test("statuses are found by ID when they have been renamed", async () => {
+  setupFoundry({
+    statuses: [{ _id: "de", name: "Gestört", system: { lid: "jammed" } }],
+  });
+
+  const content = await invade({
+    item: SYSTEM_UPGRADE,
+    action: EJECT_POWER_CORES,
+  });
+
+  assert.ok(content.includes(statusLink("de", "Jammed")));
 });
 
-test("other messages are left alone", () => {
-  const content = "INVADE :: Something Else The target is Jammed and Prone.";
+test("the effect is unchanged when the world has no statuses", async () => {
+  setupFoundry({ statuses: [] });
 
-  assert.equal(createMessage({ content }).content, content);
+  const content = await invade({
+    item: SYSTEM_UPGRADE,
+    action: EJECT_POWER_CORES,
+  });
+
+  assert.ok(content.includes(EJECT_POWER_CORES.detail));
 });
 
-test("messages from other users are left alone", () => {
-  const message = createMessage({ content: EJECT_POWER_CORES }, "someone-else");
+test("other invades are left alone", async () => {
+  const action = { name: "Something Else", detail: "They become Jammed." };
 
-  assert.equal(message.content, EJECT_POWER_CORES);
+  for (const item of [SYSTEM_UPGRADE, CHOMOLUNGMA])
+    assert.ok((await invade({ item, action })).includes(action.detail));
+});
+
+test("an error in the automation doesn't stop the attack", async () => {
+  game.packs = null;
+
+  assert.ok((await invade({})).includes("TECH ATTACK"));
 });

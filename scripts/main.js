@@ -1,7 +1,5 @@
 import { initDataSiphonHooks } from "./actions/data-siphon.js";
-import { initEjectPowerCoresHooks } from "./actions/eject-power-cores.js";
-import { initFragmentSignalHooks } from "./actions/fragment-signal.js";
-import { initBalanceControlLockoutHooks } from "./actions/balance-control-lockout.js";
+import { registerTechAttackSteps } from "./tech-attack-flow.js";
 
 /* ------------------------------------ */
 /* Initialize Module                    */
@@ -9,6 +7,9 @@ import { initBalanceControlLockoutHooks } from "./actions/balance-control-lockou
 Hooks.once("init", async function () {
   console.log("LANCER Tech Attack Automation | Module initialized");
 });
+
+// Lancer calls this while it initializes, so it can't wait for "ready"
+Hooks.once("lancer.registerFlows", registerTechAttackSteps);
 
 /* ------------------------------------ */
 /* When Ready                           */
@@ -18,9 +19,5 @@ Hooks.once("ready", function () {
     "LANCER Tech Attack Automation | Ready! Firing up automation hooks.",
   );
 
-  // 2. Call the imported functions to activate their event listeners
   initDataSiphonHooks();
-  initEjectPowerCoresHooks();
-  initFragmentSignalHooks();
-  initBalanceControlLockoutHooks();
 });

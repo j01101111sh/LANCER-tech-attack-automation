@@ -16,9 +16,9 @@ function areHostile(dispositionA, dispositionB) {
  * Finds the attacker's disposition from its token on the scene, falling back to
  * the actor's default for when it has none.
  */
-function getAttackerDisposition(actor, speaker) {
-  const token = canvas.tokens?.get(speaker.token) ?? actor.getActiveTokens()[0];
-  return (token?.document ?? actor.prototypeToken).disposition;
+function getAttackerDisposition(actor) {
+  const token = actor.token ?? actor.getActiveTokens()[0]?.document;
+  return (token ?? actor.prototypeToken).disposition;
 }
 
 /**
@@ -151,60 +151,68 @@ async function scanTargets(attacker, targetIds) {
   }
 }
 
+/**
+ * The tech attack whose chat card is being printed, if Data Siphon applies to
+ * it: the attacker's UUID and the IDs of its hostile targets.
+ */
+let currentAttack = null;
+
+/**
+ * Whether an actor has the Data Siphon trait. The Chomolungma is found by its
+ * Lancer ID, so it can be renamed. Homebrew versions of the trait have no known
+ * ID, so an item named "Data Siphon" also counts.
+ */
+function hasDataSiphon(actor) {
+  return actor.items.some(
+    (i) =>
+      i.system.lid === "mf_chomolungma" ||
+      i.name.toLowerCase() === "data siphon",
+  );
+}
+
+/**
+ * Runs right before a tech attack's chat card is printed, and finds the targets
+ * that Data Siphon can scan.
+ */
+export function prepareDataSiphonAttack({ actor }) {
+  currentAttack = null;
+  if (!hasDataSiphon(actor)) return;
+
+  // The trait only applies to tech attacks against hostile characters
+  const disposition = getAttackerDisposition(actor);
+  const targetIds = Array.from(game.user.targets)
+    .filter((t) => areHostile(disposition, t.document.disposition))
+    .map((t) => t.id);
+  if (targetIds.length === 0) {
+    console.warn(
+      "Lancer Tech Attack Automation | No hostile targets selected, aborting.",
+    );
+    return;
+  }
+  currentAttack = { attackerUuid: actor.uuid, targetIds };
+}
+
+/** Runs right after a tech attack's chat card is printed. */
+export function clearDataSiphonAttack() {
+  currentAttack = null;
+}
+
 export function initDataSiphonHooks() {
   // ==========================================
   // 1. PRE-CREATE HOOK: Save the Targets
   // ==========================================
   Hooks.on("preCreateChatMessage", (message, data, options, userId) => {
-    if (game.system.id !== "lancer" || userId !== game.user.id) return;
+    if (!currentAttack || userId !== game.user.id) return;
 
-    if (!(
-      message.getFlag("lancer", "attackData.invade") ||
-      (message.content && message.content.toLowerCase().includes("tech atk"))
-    ))
-      return;
-
-    const speakerId = message.speaker?.actor;
-    if (!speakerId) {
-      console.warn(
-        "Lancer Tech Attack Automation | No speaker actor found, aborting.",
-      );
-      return;
-    }
-
-    const actor = game.actors.get(speakerId);
-    if (!actor) return;
-
-    const hasDataSiphon = actor.items.some(
-      (i) =>
-        i.name.toLowerCase() === "chomolungma" ||
-        i.name.toLowerCase() === "data siphon",
-    );
-    if (!hasDataSiphon) return;
-
-    // The trait only applies to tech attacks against hostile characters
-    const disposition = getAttackerDisposition(actor, message.speaker);
-    const targetIds = Array.from(game.user.targets)
-      .filter((t) => areHostile(disposition, t.document.disposition))
-      .map((t) => t.id);
-    if (targetIds.length === 0) {
-      console.warn(
-        "Lancer Tech Attack Automation | No hostile targets selected, aborting.",
-      );
-      return;
-    }
+    // Another message could be created while the card is being printed
+    const attackerUuid = message.getFlag("lancer", "attackData.attackerUuid");
+    if (attackerUuid !== currentAttack.attackerUuid) return;
 
     message.updateSource({
       flags: {
-        [MODULE_ID]: {
-          dataSiphonTargetIds: targetIds,
-        },
+        [MODULE_ID]: { dataSiphonTargetIds: currentAttack.targetIds },
       },
     });
-    console.log(
-      "Lancer Tech Attack Automation | Flag set successfully:",
-      message._source.flags[MODULE_ID],
-    );
   });
 
   // ==========================================
