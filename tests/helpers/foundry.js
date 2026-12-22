@@ -1,0 +1,197 @@
+import { JSDOM } from "jsdom";
+
+/**
+ * A minimal stand-in for the parts of Foundry and the Lancer system that this
+ * module uses. Call `setupFoundry()` before each test to get a clean copy.
+ */
+
+export const DISPOSITIONS = {
+  SECRET: -2,
+  HOSTILE: -1,
+  NEUTRAL: 0,
+  FRIENDLY: 1,
+};
+
+/** The world's status compendium, as Lancer builds it from the core data. */
+const STATUSES = [
+  {
+    _id: "id-immobilized",
+    name: "Immobilized",
+    system: { lid: "immobilized" },
+  },
+  { _id: "id-impaired", name: "Impaired", system: { lid: "impaired" } },
+  { _id: "id-jammed", name: "Jammed", system: { lid: "jammed" } },
+  { _id: "id-prone", name: "Prone", system: { lid: "prone" } },
+  { _id: "id-slowed", name: "Slowed", system: { lid: "slow" } },
+];
+
+/** The link that a status is expected to turn into. */
+export function statusLink(id, name) {
+  return `@UUID[Compendium.world.status-items.Item.${id}]{${name}}`;
+}
+
+class HooksMock {
+  #nextId = 1;
+  #handlers = [];
+
+  on(name, fn, { once = false } = {}) {
+    const id = this.#nextId++;
+    this.#handlers.push({ id, name, fn, once });
+    return id;
+  }
+
+  once(name, fn) {
+    return this.on(name, fn, { once: true });
+  }
+
+  off(name, id) {
+    this.#handlers = this.#handlers.filter((h) => h.id !== id);
+  }
+
+  callAll(name, ...args) {
+    for (const handler of this.#handlers.filter((h) => h.name === name)) {
+      if (handler.once) this.off(name, handler.id);
+      handler.fn(...args);
+    }
+  }
+}
+
+function merge(target, changes) {
+  for (const [key, value] of Object.entries(changes)) {
+    if (value && typeof value === "object" && !Array.isArray(value))
+      target[key] = merge({ ...target[key] }, value);
+    else target[key] = value;
+  }
+  return target;
+}
+
+export class MessageMock {
+  constructor({ author = game.user, ...source }) {
+    this.author = author;
+    this._source = { content: "", flags: {}, ...source };
+  }
+
+  get content() {
+    return this._source.content;
+  }
+
+  get speaker() {
+    return this._source.speaker;
+  }
+
+  get flags() {
+    return this._source.flags;
+  }
+
+  getFlag(scope, key) {
+    return key
+      .split(".")
+      .reduce((value, part) => value?.[part], this._source.flags[scope]);
+  }
+
+  async setFlag(scope, key, value) {
+    this.updateSource({ flags: { [scope]: { [key]: value } } });
+  }
+
+  updateSource(changes) {
+    merge(this._source, changes);
+  }
+
+  canUserModify(user) {
+    return user.isGM || user === this.author;
+  }
+}
+
+/**
+ * Creates a chat message the way Foundry does, running the pre-create hook on
+ * it first.
+ */
+export function createMessage(source, userId = game.user.id) {
+  const message = new MessageMock(source);
+  Hooks.callAll("preCreateChatMessage", message, source, {}, userId);
+  return message;
+}
+
+/** Adds an actor to the world. */
+export function addActor({
+  id = "attacker",
+  items = [],
+  isOwner = true,
+  isNpc = false,
+  disposition = DISPOSITIONS.FRIENDLY,
+} = {}) {
+  const actor = {
+    id,
+    uuid: `Actor.${id}`,
+    items,
+    isOwner,
+    is_npc: () => isNpc,
+    getActiveTokens: () => [],
+    prototypeToken: { disposition },
+    scannedTokenIds: [],
+    async beginScanFlow(token) {
+      this.scannedTokenIds.push(token.id);
+    },
+  };
+  game.actors.set(id, actor);
+  return actor;
+}
+
+/** Adds an NPC token to the current scene, targeted by the current user. */
+export function addTarget({
+  id,
+  disposition = DISPOSITIONS.HOSTILE,
+  isNpc = true,
+}) {
+  const token = {
+    id,
+    name: id,
+    center: { x: 100, y: 200 },
+    document: { id, disposition },
+    actor: { is_npc: () => isNpc },
+  };
+  canvas.tokens.set(id, token);
+  game.user.targets.add(token);
+  return token;
+}
+
+/** Replaces the Foundry globals with fresh mocks. */
+export function setupFoundry({ statuses = STATUSES } = {}) {
+  const { document } = new JSDOM().window;
+
+  const index = new Map(statuses.map((s) => [s._id, s]));
+  index.getName = (name) => statuses.find((s) => s.name === name);
+  index.find = (fn) => statuses.find(fn);
+
+  const user = { id: "user", isGM: false, targets: new Set() };
+  const notifications = [];
+  const notify = (type) => (text) => notifications.push({ type, text });
+
+  Object.assign(globalThis, {
+    document,
+    Hooks: new HooksMock(),
+    CONST: { TOKEN_DISPOSITIONS: DISPOSITIONS },
+    game: {
+      system: { id: "lancer" },
+      user,
+      actors: new Map(),
+      journal: [],
+      packs: new Map([["world.status-items", { index }]]),
+    },
+    canvas: {
+      tokens: new Map(),
+      pings: [],
+      animatePan() {},
+      ping(point) {
+        this.pings.push(point);
+      },
+    },
+    ui: {
+      notifications: {
+        list: notifications,
+        warn: notify("warn"),
+        error: notify("error"),
+      },
+    },
+  });
+}

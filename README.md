@@ -16,3 +16,12 @@ This module automates several common Invade options and tech actions, reducing t
 ## Usage
 
 Once the module is active, the automated scripts hook directly into the Lancer system's attack resolution flow.
+
+## Development
+
+The tests run against a simulated Foundry, so they don't need a Foundry license or a running world. With Node 22 or later:
+
+```sh
+npm install
+npm test
+```

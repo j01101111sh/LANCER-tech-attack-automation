@@ -1,0 +1,14 @@
+{
+  "name": "lancer-tech-attack-automation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}
