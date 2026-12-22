@@ -13,6 +13,7 @@ const AUTOMATIONS = [
   "terrify",
   "logicBomb",
   "smite",
+  "shrikeCode",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",

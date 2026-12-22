@@ -26,7 +26,8 @@ function getFragmentSignalEffect() {
  * - `action`: The name of the invade. Actions have no ID of their own, so this
  *   tells it apart from other actions on the item.
  * - `getEffect`: Returns a description to add to invades that have none.
- * - `statuses`: The statuses to link in the effect, by how it mentions them.
+ * - `statuses`: The statuses to link in the effect, by how it mentions them. It is
+ *   empty for invades that put a mark on the target instead.
  *
  * The names of actions and statuses have to match the text of the Lancer data, so
  * they aren't translated.
@@ -64,6 +65,11 @@ const INVADES = {
     lid: "ms_smite",
     action: "Smite",
     statuses: { Stunned: stunned },
+  },
+  shrikeCode: {
+    lid: "ms_neurospike",
+    action: "Shrike Code",
+    statuses: {},
   },
 };
 

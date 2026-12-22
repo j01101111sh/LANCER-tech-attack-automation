@@ -8,6 +8,7 @@ import {
   applySystemCrusher,
   registerSystemCrusherSteps,
 } from "./actions/system-crusher.js";
+import { registerAttackSteps } from "./attack-steps.js";
 import { clearCardFlags } from "./chat-cards.js";
 import { registerDamageRollSteps } from "./damage-rolls.js";
 import { rollInvadeHeat } from "./invade-heat.js";
@@ -67,6 +68,7 @@ export function registerTechAttackSteps(flowSteps, flows) {
   registerDamageRollSteps(flowSteps, flows);
   registerSystemCrusherSteps(flowSteps, flows);
   registerSaveRolls(flows);
+  registerAttackSteps(flowSteps, flows);
 
   const techAttack = flows.get("TechAttackFlow");
   techAttack.insertStepBefore("showAttackHUD", BEFORE_WINDOW);

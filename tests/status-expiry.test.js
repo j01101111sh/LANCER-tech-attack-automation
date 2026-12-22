@@ -143,7 +143,7 @@ test("one status that can't be removed doesn't stop the others", async () => {
   await combat.activate(target);
   await combat.nextTurn();
 
-  assert.deepEqual(statusesOf(target), [effect.status]);
+  assert.deepEqual(statusesOf(target), [effect.name]);
   assert.match(ui.notifications.list[0].text, /Couldn't expire/);
 });
 

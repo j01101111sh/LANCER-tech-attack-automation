@@ -292,7 +292,7 @@ test("undo keeps a status that was removed and added again by hand", async () =>
   const target = addTarget({ id: "target" });
   const message = await applyThenBecomeGM(target);
   await [...target.actor.effects.values()]
-    .find((effect) => effect.status === "slow")
+    .find((effect) => effect.name === "slow")
     .delete();
   await target.actor.toggleStatusEffect("slow", { active: true });
 

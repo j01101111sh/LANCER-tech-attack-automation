@@ -26,6 +26,11 @@ export function getAttackerDisposition(actor) {
   return (token ?? actor.prototypeToken).disposition;
 }
 
+/** Finds an actor's token on the scene that is shown. */
+export function getActiveToken(actor) {
+  return actor.token?.object ?? actor.getActiveTokens()[0];
+}
+
 /**
  * Finds the tokens near some targets, closest first. The targets themselves are
  * included, with a range of 0. Tokens that the user can't see aren't.
