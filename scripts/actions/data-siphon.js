@@ -32,6 +32,38 @@ function canUseDataSiphon(message) {
 }
 
 /**
+ * Adds a button to a scan card's header that pans to the scanned token and pings
+ * it.
+ */
+function addPingButton(html, tokenId) {
+  const header = (html[0] ?? html).querySelector(".lancer-header");
+  if (!header) return;
+
+  header.insertAdjacentHTML(
+    "beforeend",
+    `<a class="ping-target-btn" title="Ping Target" style="cursor: pointer; margin-left: 8px;">
+        <i class="fas fa-crosshairs"></i>
+    </a>`,
+  );
+  header.querySelector(".ping-target-btn").addEventListener("click", (ev) => {
+    ev.preventDefault();
+    const token = canvas.tokens.get(tokenId);
+    if (!token) {
+      ui.notifications.warn(
+        "Data Siphon: Target token is no longer on the current scene.",
+      );
+      return;
+    }
+    canvas.animatePan({
+      x: token.center.x,
+      y: token.center.y,
+      duration: 250,
+    });
+    canvas.ping(token.center);
+  });
+}
+
+/**
  * Runs Lancer's built-in Scan on each target, one at a time. The resulting chat
  * cards are visible to everyone.
  * @param {Actor} attacker - The actor performing the scan.
@@ -54,14 +86,20 @@ async function scanTargets(attacker, targetIds) {
     }
 
     // Lancer's Scan follows the user's chat visibility setting, but Data Siphon
-    // results are always public. Only this scan's card is changed.
+    // results are always public. The flag adds the ping button when the card is
+    // rendered. Only this scan's card is changed.
     const hookId = Hooks.on("preCreateChatMessage", (message) => {
       if (
         message.speaker?.actor !== attacker.id ||
         !message.content?.includes("scan-result")
       )
         return;
-      message.updateSource({ whisper: [], blind: false, flavor: "" });
+      message.updateSource({
+        whisper: [],
+        blind: false,
+        flavor: "",
+        flags: { [MODULE_ID]: { scannedTokenId: id } },
+      });
     });
 
     try {
@@ -138,6 +176,9 @@ export function initDataSiphonHooks() {
   // 2. RENDER HOOK: Inject the Button & Listeners
   // ==========================================
   Hooks.on("renderChatMessage", (message, html, data) => {
+    const scannedTokenId = message.getFlag(MODULE_ID, "scannedTokenId");
+    if (scannedTokenId) addPingButton(html, scannedTokenId);
+
     // -----------------------------------------------------
     // Logic for Execute Data Siphon Button
     // -----------------------------------------------------
