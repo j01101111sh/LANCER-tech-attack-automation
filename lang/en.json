@@ -111,7 +111,7 @@
       },
       "rollSaves": {
         "name": "Roll saves",
-        "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
+        "hint": "Add buttons to Logic Bomb, Smite and Eject Slag that roll the saves of the characters they affect. An invade whose own setting is off doesn't get them."
       },
       "applyStatuses": {
         "name": "Apply statuses button",

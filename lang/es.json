@@ -111,7 +111,7 @@
       },
       "rollSaves": {
         "name": "Tirar salvaciones",
-        "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
+        "hint": "Añade a Logic Bomb, Smite y Eject Slag botones que tiran las salvaciones de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
       },
       "applyStatuses": {
         "name": "Botón para aplicar estados",
