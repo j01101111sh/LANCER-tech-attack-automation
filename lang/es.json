@@ -61,6 +61,10 @@
         "name": "Disable Life Support",
         "hint": "Marca al objetivo de Disable Life Support cuando impacta, añade la dificultad a sus salvaciones y añade un botón para el chequeo de Sistemas que lo termina."
       },
+      "hackSlash": {
+        "name": "Hack./Slash",
+        "hint": "Marca al objetivo de Hack./Slash cuando impacta, le avisa antes de los ataques tecnológicos y añade un botón para el chequeo de Sistemas que lo termina."
+      },
       "rollSaves": {
         "name": "Tirar salvaciones",
         "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
@@ -205,7 +209,9 @@
       "moltenPuncture": "Hasta el final de su siguiente turno, este personaje recibe 2 de quemadura por cada espacio que se mueva voluntariamente, hasta un máximo de 6.",
       "jamCockpit": "Nadie puede montar ni desmontar de este personaje hasta que se arregle su cabina con un chequeo de Ingeniería superado como acción completa.",
       "disableLifeSupport": "Este personaje tiene +1 de dificultad en todas las salvaciones hasta que se reinicie su soporte vital con un chequeo de Sistemas superado como acción rápida.",
-      "saveDifficulty": "{name} tiene +1 de dificultad en las salvaciones. Si esta tirada es una salvación, añádelo en la ventana."
+      "saveDifficulty": "{name} tiene +1 de dificultad en las salvaciones. Si esta tirada es una salvación, añádelo en la ventana.",
+      "hackSlash": "Este personaje no puede realizar acciones tecnológicas rápidas ni completas, ni beneficiarse de ellas, hasta que quede en Shut Down o hasta que se reinicie su ordenador central con un chequeo de Sistemas superado como acción rápida.",
+      "noTechActions": "{name} no puede realizar acciones tecnológicas rápidas ni completas en este momento."
     },
     "shrikeCode": {
       "noToken": "{name} recibe 2 de calor antes de este ataque, pero no tiene ningún token en la escena actual. Añade el calor a mano."

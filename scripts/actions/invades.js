@@ -101,6 +101,11 @@ const INVADES = {
     action: "Disable Life Support",
     statuses: {},
   },
+  hackSlash: {
+    lid: "t_hacker",
+    action: "Hack./Slash",
+    statuses: {},
+  },
 };
 
 /**

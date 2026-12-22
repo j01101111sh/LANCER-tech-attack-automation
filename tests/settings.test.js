@@ -90,6 +90,7 @@ const AUTOMATIONS = {
     "t_hacker",
     "Disable Life Support",
   ),
+  hackSlash: marks("hackSlash", "t_hacker", "Hack./Slash"),
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },

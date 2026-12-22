@@ -18,6 +18,7 @@ const INVADES = {
     stat: "sys",
     label: /Quick Action: Roll Systems.*10\+/,
   },
+  "Hack./Slash": { stat: "sys", label: /Quick Action: Roll Systems.*10\+/ },
   "Jam Cockpit": { stat: "eng", label: /Full Action: Roll Engineering.*10\+/ },
 };
 

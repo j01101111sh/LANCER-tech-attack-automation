@@ -1,14 +1,15 @@
 const STATUS_PACK = "world.status-items";
 
 /**
- * Lancer IDs of the statuses this module links. Slowed has had two IDs,
- * depending on the version of the core data that the world imported.
+ * Lancer IDs of the statuses this module uses. Some have had several IDs, depending on
+ * the version of the core data that the world imported.
  */
 export const STATUS_LIDS = {
   immobilized: ["immobilized"],
   impaired: ["impaired"],
   jammed: ["jammed"],
   prone: ["prone"],
+  shutDown: ["shutdown", "shut down", "shut-down"],
   slowed: ["slow", "slowed"],
   stunned: ["stunned"],
 };

@@ -528,6 +528,7 @@ export function addTarget({
   visible = true,
   hidden = false,
 }) {
+  let token;
   const effects = new CollectionMock();
   const checkPermission = () => {
     if (!isOwner && !game.user.isGM)
@@ -550,12 +551,17 @@ export function addTarget({
       },
     };
     effects.set(effect.id, effect);
+    // The token doesn't have its actor yet while it is being created
+    if (token) {
+      effect.parent = token.actor;
+      Hooks.callAll("createActiveEffect", effect, {}, game.user.id);
+    }
     return effect;
   };
   const addStatus = (id) => addEffect({ name: id, statuses: [id] });
   statuses.forEach(addStatus);
 
-  const token = {
+  token = {
     id,
     name: id,
     center: { x: 100, y: 200 },
