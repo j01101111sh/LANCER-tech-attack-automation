@@ -660,6 +660,23 @@ export function addTarget({
       hidden,
       parent: scene,
       actorLink: true,
+      flags: {},
+      getFlag(scope, key) {
+        return this.flags[scope]?.[key];
+      },
+      async unsetFlag(scope, key) {
+        checkPermission();
+        delete this.flags[scope][key];
+      },
+      // Only GMs can hide tokens
+      async update({ hidden: isHidden, ...flags }) {
+        if (!game.user.isGM) throw new Error("User lacks permission");
+        this.hidden = isHidden;
+        for (const [path, value] of Object.entries(flags)) {
+          const [, scope, key] = path.split(".");
+          this.flags[scope] = { ...this.flags[scope], [key]: value };
+        }
+      },
       getSnappedPosition: ({ x, y }) => ({ x, y }),
       getOccupiedGridSpaceOffsets({ x = this.x, y = this.y } = {}) {
         const { i, j } = grid.getOffset({ x, y });

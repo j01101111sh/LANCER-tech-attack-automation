@@ -2,6 +2,7 @@ import { localize } from "./i18n.js";
 import { alwaysExpires } from "./marks.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 import { findAdjacentCharacters } from "./tokens.js";
+import { onTurnEnd } from "./turns.js";
 
 /**
  * The flag on an active effect that says how many more of its actor's turns have
@@ -121,22 +122,5 @@ async function endTurn({ actor, token }) {
 }
 
 export function initStatusExpiryHooks() {
-  // This runs for the user who changes the turn, while the combat still has the
-  // old one. The options are sent to every client along with the update.
-  Hooks.on("preUpdateCombat", (combat, changes, options) => {
-    // Going back a turn or round doesn't end the current turn, it undoes it
-    if (!("turn" in changes) || options.direction < 0) return;
-    if (!combat.started || !combat.combatant || changes.turn === combat.turn)
-      return;
-    options[MODULE_ID] = { endedCombatantId: combat.combatant.id };
-  });
-
-  Hooks.on("updateCombat", async (combat, changes, options) => {
-    // Only one client should do this, and GMs can edit every actor
-    if (!game.users.activeGM?.isSelf) return;
-
-    const id = options[MODULE_ID]?.endedCombatantId;
-    const combatant = combat.combatants.get(id);
-    if (combatant?.actor) await endTurn(combatant);
-  });
+  onTurnEnd(endTurn);
 }

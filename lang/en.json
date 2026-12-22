@@ -97,6 +97,10 @@
         "name": "Celestial Shackles",
         "hint": "Remember the space of a target hit by Celestial Shackles, with buttons to teleport it back and to save against the effect."
       },
+      "foldSpace": {
+        "name": "Fold Space",
+        "hint": "Add a button to Fold Space that hides the target until the start of its next turn."
+      },
       "rollSaves": {
         "name": "Roll saves",
         "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
@@ -352,6 +356,15 @@
       "stillThere": "{name} hasn't left the marked space.",
       "hint": "Teleport {name} back to the marked space? This ends the effect.",
       "occupied": "The marked space isn't free. Teleport {name} as close to it as possible? This ends the effect."
+    },
+    "foldSpace": {
+      "button": "Hide the Target",
+      "hidden": "Hidden Until Its Next Turn",
+      "returned": "Target Returned",
+      "bringBack": "Bring Back Now",
+      "gmNeeded": "A GM must be online to hide the target.",
+      "alreadyHidden": "{name} is already hidden.",
+      "taken": "{name} has returned, but its space isn't free: {names}. Move {name} to a free space of its player's choice, as close as possible."
     }
   }
 }
