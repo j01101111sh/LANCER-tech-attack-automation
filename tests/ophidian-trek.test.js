@@ -103,7 +103,7 @@ test("only spaces at the same distance can be chosen instead", async () => {
 
   await click(getButton(await trek()));
   await clickSpace(6, 2);
-  assert.match(ui.notifications.list.at(-1).text, /can't go there/);
+  assert.match(ui.notifications.list.at(-1).text, /one of the highlighted/);
   await clickSpace(5, 3);
 
   assert.deepEqual(placeOf(target), [5, 3]);

@@ -93,6 +93,10 @@
         "name": "Puppet System",
         "hint": "Añade a Puppet System un botón que muestra hasta dónde puede llegar el objetivo y lo mueve."
       },
+      "celestialShackles": {
+        "name": "Celestial Shackles",
+        "hint": "Recuerda el espacio del objetivo impactado por Celestial Shackles, con botones para teletransportarlo de vuelta y para la salvación contra el efecto."
+      },
       "rollSaves": {
         "name": "Tirar salvaciones",
         "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
@@ -208,10 +212,10 @@
       "systemCrusher": "{names}: System Crusher ya ha impactado en esta escena. Solo se puede usar 1/escena sobre cada personaje.",
       "smite": "{names}: Smite ya ha impactado en esta escena. Solo puede aplicar Stunned 1/escena a cada personaje.",
       "menuName": "Límites de 1/escena",
-      "menuHint": "Borra los usos registrados de las invasiones de 1/escena. También ocurre cuando termina un combate.",
+      "menuHint": "Borra los usos registrados de las invasiones de 1/escena y termina los efectos que duran la escena. También ocurre cuando termina un combate.",
       "reset": "Restablecer límites",
       "windowTitle": "Restablecer los límites de 1/escena",
-      "confirm": "¿Empezar una nueva escena? Las invasiones limitadas a 1/escena se podrán volver a usar sobre todos los personajes.",
+      "confirm": "¿Empezar una nueva escena? Las invasiones limitadas a 1/escena se podrán volver a usar con todos los personajes, y terminarán los efectos que duran la escena.",
       "done": "Se han restablecido los límites de 1/escena."
     },
     "dataSiphon": {
@@ -241,7 +245,8 @@
       "hackSlash": "Este personaje no puede realizar acciones tecnológicas rápidas ni completas, ni beneficiarse de ellas, hasta que quede en Shut Down o hasta que se reinicie su ordenador central con un chequeo de Sistemas superado como acción rápida.",
       "noTechActions": "{name} no puede realizar acciones tecnológicas rápidas ni completas en este momento.",
       "flawPlus": "Al final de su siguiente turno, este personaje recibe 1d6+2 de daño explosivo PA si no está adyacente a otro personaje o a una pieza de terreno de tamaño 1 o mayor. Después, el efecto termina.",
-      "flawMinus": "Al final de su siguiente turno, este personaje recibe 1d6+2 de daño explosivo PA si está adyacente a otro personaje o a una pieza de terreno de tamaño 1 o mayor. Después, el efecto termina."
+      "flawMinus": "Al final de su siguiente turno, este personaje recibe 1d6+2 de daño explosivo PA si está adyacente a otro personaje o a una pieza de terreno de tamaño 1 o mayor. Después, el efecto termina.",
+      "celestialShackles": "Si este personaje sale del espacio que ha marcado {name}, {name} puede teletransportarlo de vuelta una vez, como acción gratuita en su turno. El efecto termina entonces, o con una salvación de Sistemas superada como acción rápida, o con la escena."
     },
     "shrikeCode": {
       "noToken": "{name} recibe 2 de calor antes de este ataque, pero no tiene ningún token en la escena actual. Añade el calor a mano."
@@ -267,7 +272,8 @@
       "ended": "{name}: ya no está afectado",
       "fullAction": "Acción completa: tirar chequeo de {stat} ({target}+)",
       "alreadyEnded": "El efecto ya ha terminado.",
-      "quickAction": "Acción rápida: tirar chequeo de {stat} ({target}+)"
+      "quickAction": "Acción rápida: tirar chequeo de {stat} ({target}+)",
+      "quickActionSave": "Acción rápida: tirar salvación de {stat} ({target}+)"
     },
     "purifyingCode": {
       "plusRule": "{name} recibe 1d6+2 de daño explosivo PA si no está adyacente a otro personaje o a una pieza de terreno de tamaño 1 o mayor.",
@@ -294,14 +300,14 @@
     },
     "placement": {
       "click": "Haz clic en un espacio resaltado de la escena o pulsa Escape para volver.",
-      "notAllowed": "El token no puede ir ahí. Haz clic en un espacio resaltado.",
       "noPlace": "{name}: no se ha encontrado un espacio libre",
       "move": "Mover",
       "change": "Elegir otro espacio",
       "cancel": "Cancelar",
       "whichToken": "Elige de quién quieres cambiar el espacio.",
       "choose": "{name}: elige un espacio",
-      "chooseSpace": "Elegir un espacio"
+      "chooseSpace": "Elegir un espacio",
+      "notHighlighted": "Haz clic en uno de los espacios resaltados."
     },
     "tokenMoves": {
       "moved": "Tokens movidos",
@@ -338,6 +344,14 @@
       "noSpeed": "{name} no tiene Velocidad, así que no se puede mover.",
       "distance": "{name}: {distance} de {speed} espacios",
       "hint": "{name} tiene Velocidad {speed} y se mueve esa distancia en línea recta en la dirección que elijas. Elige un espacio más cercano si el terreno difícil o un obstáculo lo detiene antes. Provoca reacciones y puede quedar trabado de la forma habitual."
+    },
+    "celestialShackles": {
+      "choose": "Elegir espacio que marcar",
+      "button": "Acción gratuita: teletransportar de vuelta al objetivo",
+      "noSpace": "No se ha marcado ningún espacio. Mueve el token a mano.",
+      "stillThere": "{name} no ha salido del espacio marcado.",
+      "hint": "¿Teletransportar a {name} de vuelta al espacio marcado? Esto termina el efecto.",
+      "occupied": "El espacio marcado no está libre. ¿Teletransportar a {name} lo más cerca posible? Esto termina el efecto."
     }
   }
 }

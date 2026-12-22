@@ -93,6 +93,10 @@
         "name": "Puppet System",
         "hint": "Add a button to Puppet System that shows how far the target can go and moves it."
       },
+      "celestialShackles": {
+        "name": "Celestial Shackles",
+        "hint": "Remember the space of a target hit by Celestial Shackles, with buttons to teleport it back and to save against the effect."
+      },
       "rollSaves": {
         "name": "Roll saves",
         "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
@@ -208,10 +212,10 @@
       "systemCrusher": "{names}: already hit by System Crusher this scene. It can only be used 1/scene on each character.",
       "smite": "{names}: already hit by Smite this scene. It can only Stun each character 1/scene.",
       "menuName": "1/scene limits",
-      "menuHint": "Clear the recorded uses of 1/scene invades. This also happens when a combat ends.",
+      "menuHint": "Clear the recorded uses of 1/scene invades, and end effects that last for the scene. This also happens when a combat ends.",
       "reset": "Reset Limits",
       "windowTitle": "Reset 1/scene Limits",
-      "confirm": "Start a new scene? Invades that are limited to 1/scene can then be used on every character again.",
+      "confirm": "Start a new scene? Invades that are limited to 1/scene can then be used on every character again, and effects that last for the scene end.",
       "done": "The 1/scene limits were reset."
     },
     "dataSiphon": {
@@ -241,7 +245,8 @@
       "hackSlash": "This character can't benefit from or take Quick or Full Tech actions until it is Shut Down, or until its core computer is rebooted with a successful Systems check as a quick action.",
       "noTechActions": "{name} can't take Quick or Full Tech actions right now.",
       "flawPlus": "At the end of its next turn, this character takes 1d6+2 AP explosive damage if it isn't adjacent to another character or a piece of terrain of Size 1 or larger. The effect then ends.",
-      "flawMinus": "At the end of its next turn, this character takes 1d6+2 AP explosive damage if it is adjacent to another character or a piece of terrain of Size 1 or larger. The effect then ends."
+      "flawMinus": "At the end of its next turn, this character takes 1d6+2 AP explosive damage if it is adjacent to another character or a piece of terrain of Size 1 or larger. The effect then ends.",
+      "celestialShackles": "If this character leaves the space that {name} marked, {name} can teleport it back once, as a free action on their turn. The effect ends then, or with a successful Systems save as a quick action, or with the scene."
     },
     "shrikeCode": {
       "noToken": "{name} takes 2 heat before this attack, but it has no token on the current scene. Add the heat by hand."
@@ -267,7 +272,8 @@
       "ended": "{name}: No longer affected",
       "fullAction": "Full Action: Roll {stat} Check ({target}+)",
       "alreadyEnded": "The effect has already ended.",
-      "quickAction": "Quick Action: Roll {stat} Check ({target}+)"
+      "quickAction": "Quick Action: Roll {stat} Check ({target}+)",
+      "quickActionSave": "Quick Action: Roll {stat} Save ({target}+)"
     },
     "purifyingCode": {
       "plusRule": "{name} takes 1d6+2 AP explosive damage if it isn't adjacent to another character or a piece of terrain of Size 1 or larger.",
@@ -294,14 +300,14 @@
     },
     "placement": {
       "click": "Click a highlighted space on the scene, or press Escape to go back.",
-      "notAllowed": "The token can't go there. Click a highlighted space.",
       "noPlace": "{name}: no free space found",
       "move": "Move",
       "change": "Choose Another Space",
       "cancel": "Cancel",
       "whichToken": "Choose whose space to change.",
       "choose": "{name}: choose a space",
-      "chooseSpace": "Choose a Space"
+      "chooseSpace": "Choose a Space",
+      "notHighlighted": "Click one of the highlighted spaces."
     },
     "tokenMoves": {
       "moved": "Tokens Moved",
@@ -338,6 +344,14 @@
       "noSpeed": "{name} has no Speed, so it can't be moved.",
       "distance": "{name}: {distance} of {speed} spaces",
       "hint": "{name} has Speed {speed}, and moves that far in a straight line in the direction you choose. Choose a closer space if difficult terrain or an obstruction stops it earlier. It provokes reactions and Engagement as normal."
+    },
+    "celestialShackles": {
+      "choose": "Choose Space to Mark",
+      "button": "Free Action: Teleport the Target Back",
+      "noSpace": "No space was marked. Move the token by hand.",
+      "stillThere": "{name} hasn't left the marked space.",
+      "hint": "Teleport {name} back to the marked space? This ends the effect.",
+      "occupied": "The marked space isn't free. Teleport {name} as close to it as possible? This ends the effect."
     }
   }
 }

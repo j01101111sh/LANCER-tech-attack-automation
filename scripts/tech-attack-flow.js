@@ -1,4 +1,5 @@
 import { offerAdjacentDamage } from "./actions/adjacent-damage.js";
+import { rememberShackledSpace } from "./actions/celestial-shackles.js";
 import {
   clearDataSiphonAttack,
   prepareDataSiphonAttack,
@@ -18,7 +19,6 @@ import { recordSceneLimit, warnAboutSceneLimit } from "./scene-limits.js";
 import { rollInvadeSelfDamage } from "./self-damage.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 import { registerStatRolls } from "./stat-rolls.js";
-
 import { offerTokenMove } from "./token-moves.js";
 
 const BEFORE_WINDOW = `${MODULE_ID}.beforeTechAttackWindow`;
@@ -49,6 +49,7 @@ export function registerTechAttackSteps(flowSteps, flows) {
       if (isAutomationEnabled("systemCrusher")) applySystemCrusher(state);
       offerSear(state);
       offerTokenMove(state);
+      rememberShackledSpace(state);
       // After the statuses are linked, because the warning can mention them too
       if (isAutomationEnabled("sceneLimits")) recordSceneLimit(state);
       if (isAutomationEnabled("dataSiphon")) prepareDataSiphonAttack(state);

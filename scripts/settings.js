@@ -1,5 +1,8 @@
 export const MODULE_ID = "lancer-tech-attack-automation";
 
+/** The hook that runs on the GM's client when a scene in the story ends. */
+export const SCENE_END = `${MODULE_ID}.sceneEnd`;
+
 /**
  * The world settings that turn each automation on or off. All are on by default.
  * Their names and hints are under `settings` in `lang/en.json`.
@@ -28,6 +31,7 @@ const AUTOMATIONS = [
   "ophidianTrek",
   "summon",
   "puppetSystem",
+  "celestialShackles",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",

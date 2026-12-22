@@ -136,6 +136,11 @@ const INVADES = {
     lid: "ms_h0r_os_system_upgrade_i",
     action: "Puppet System",
   },
+  celestialShackles: {
+    lid: "ms_h0r_os_system_upgrade_iii",
+    action: "Celestial Shackles",
+    statuses: {},
+  },
 };
 
 /**

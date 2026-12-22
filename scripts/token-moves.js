@@ -1,5 +1,6 @@
 import { getInvadeKey } from "./actions/invades.js";
 import { planBeckon } from "./actions/beckon.js";
+import { planShacklesTeleport } from "./actions/celestial-shackles.js";
 import { planOphidianTrek } from "./actions/ophidian-trek.js";
 import { planPuppetSystem } from "./actions/puppet-system.js";
 import { planSummon } from "./actions/summon.js";
@@ -12,6 +13,7 @@ import {
   runButton,
 } from "./chat-cards.js";
 import { localize } from "./i18n.js";
+import { findMark, getMarkData, removeMark } from "./marks.js";
 import { INVOLUNTARY, getMovementAction } from "./movement.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 
@@ -22,14 +24,22 @@ const QUERY_TIMEOUT = 10_000;
  * The invades that move tokens, by their key in `INVADES`.
  *
  * - `button`: The key of the button's text.
- * - `plan`: Asks the user where the tokens go. Gets the attack's card and the tokens
- *   that it hit. Returns the `moves`, or `warnings` for the user.
+ * - `plan`: Asks the user where the tokens go. Gets the attack's card, the tokens
+ *   that it hit, and the data of its mark if there is one. Returns the `moves`, or
+ *   `warnings` for the user.
+ * - `endsMark`: Set if it can only be used while the target has the mark of the same
+ *   attack, and ends it.
  */
 const TOKEN_MOVES = {
   beckon: { button: "beckon.button", plan: planBeckon },
   ophidianTrek: { button: "ophidianTrek.button", plan: planOphidianTrek },
   summon: { button: "summon.button", plan: planSummon },
   puppetSystem: { button: "puppetSystem.button", plan: planPuppetSystem },
+  celestialShackles: {
+    button: "celestialShackles.button",
+    plan: planShacklesTeleport,
+    endsMark: true,
+  },
 };
 
 /**
@@ -144,6 +154,13 @@ async function requestMoves(message, moves) {
   );
 }
 
+/** Finds the data of the mark that this attack left on an actor, if it is still there. */
+function getOwnMark(message, actor, key) {
+  const mark = actor && findMark(actor, key);
+  const data = mark && getMarkData(mark);
+  return data?.messageId === message.id ? data : undefined;
+}
+
 /** Lets the user plan an invade's moves, and makes them. */
 async function planAndMove(message, key) {
   const targets = getHitTargetUuids(message)
@@ -155,11 +172,21 @@ async function planAndMove(message, key) {
   if (!game.users.activeGM && !targets.every((target) => target.isOwner))
     return [{ key: "tokenMoves.gmNeeded" }];
 
-  const { moves, warnings = [] } = await TOKEN_MOVES[key].plan(
+  const { plan, endsMark } = TOKEN_MOVES[key];
+  const [{ actor }] = targets;
+  const { moves, warnings = [] } = await plan(
     message,
     targets,
+    getOwnMark(message, actor, key),
   );
-  return moves?.length ? requestMoves(message, moves) : warnings;
+  if (!moves?.length) return warnings;
+  // It may have ended while the window was open
+  if (endsMark && !getOwnMark(message, actor, key))
+    return [{ key: "endChecks.alreadyEnded" }];
+
+  const failures = await requestMoves(message, moves);
+  if (endsMark && failures.length === 0) await removeMark(actor, key);
+  return failures;
 }
 
 function addMoveButtons(message, html) {
@@ -168,6 +195,10 @@ function addMoveButtons(message, html) {
   if (getHitTargetUuids(message).length === 0) return;
 
   const isMoved = !!message.getFlag(MODULE_ID, "movedFrom");
+  if (TOKEN_MOVES[key].endsMark && !isMoved) {
+    const target = fromUuidSync(getHitTargetUuids(message)[0]);
+    if (!getOwnMark(message, target?.actor, key)) return;
+  }
   const title = localize(`settings.${key}.name`);
   const button = createButton(
     "token-move-btn",

@@ -41,7 +41,7 @@ test("the attacker chooses where the target moves within its Speed", async () =>
   assert.match(game.placementWindows[0].text, /has Speed 4/);
   assert.deepEqual(game.placementWindows[0].actions, ["change", "cancel"]);
   await clickSpace(13, 5);
-  assert.match(ui.notifications.list.at(-1).text, /can't go there/);
+  assert.match(ui.notifications.list.at(-1).text, /one of the highlighted/);
   await clickSpace(11, 5);
 
   assert.match(game.placementWindows[1].text, /target: 3 of 4 spaces/);
@@ -75,7 +75,7 @@ test("large targets are measured by how far they move", async () => {
   await click(getButton(await puppet()));
   // Its closest space to the start would only be 2 spaces away
   await clickSpace(17, 5);
-  assert.match(ui.notifications.list.at(-1).text, /can't go there/);
+  assert.match(ui.notifications.list.at(-1).text, /one of the highlighted/);
   await clickSpace(16, 5);
 
   const [x] = placeOf(target);

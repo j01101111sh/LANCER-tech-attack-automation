@@ -2,7 +2,7 @@ import { getInvadeKey } from "./actions/invades.js";
 import { addCardFlags } from "./chat-cards.js";
 import { localize } from "./i18n.js";
 import { getFailedSavers, hasSaves } from "./saves.js";
-import { MODULE_ID } from "./settings.js";
+import { MODULE_ID, SCENE_END } from "./settings.js";
 import { STATUS_LIDS, hasStatus } from "./statuses.js";
 
 /**
@@ -110,9 +110,13 @@ export function recordSceneLimit(state) {
   }
 }
 
-/** Starts a new scene, so every limit can be used again. Only for GMs. */
+/**
+ * Starts a new scene, so every limit can be used again and effects that last for the
+ * scene end. Only for GMs.
+ */
 async function resetSceneLimits() {
   await game.settings.set(MODULE_ID, SCENE_NUMBER, getSceneNumber() + 1);
+  Hooks.callAll(SCENE_END);
 }
 
 export function registerSceneLimitSettings() {

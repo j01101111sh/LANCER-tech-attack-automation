@@ -117,6 +117,11 @@ const AUTOMATIONS = {
     "ms_h0r_os_system_upgrade_i",
     "Puppet System",
   ),
+  celestialShackles: marks(
+    "celestialShackles",
+    "ms_h0r_os_system_upgrade_iii",
+    "Celestial Shackles",
+  ),
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },
