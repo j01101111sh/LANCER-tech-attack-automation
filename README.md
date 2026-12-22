@@ -104,7 +104,7 @@ The statuses in the effects of these invades become links that you can drag onto
   - Placing new ones removes the attacker's earlier ones. They also disappear when the scene ends: when a combat ends, or when the GM uses **Reset Limits**.
   - A GM must be online, because only GMs can add and remove regions. This needs a scene with a grid.
 - **Eject Slag** 🎯: Draws the burst 2 area around the target as a scene region when the invade hits. It leaves out the target's own space, and stays where it is if the target moves.
-  - When a character starts its turn in the area, or enters it for the first time in a round, a message asks for the Engineering save. Its button works like those of the other saves. If **Roll saves** is off, there is no button and you roll it by hand. If the save fails, Lancer's damage card with 2 heat and 1 burn is posted.
+  - When a character starts its turn in the area, or enters it for the first time in a round, a message asks for the Engineering save. Its button works like those of the other saves. If the save fails, Lancer's damage card with 2 heat and 1 burn is posted. If **Roll saves** is off, there is no button, so you roll the save and add the damage by hand.
   - Characters that are already in the area when it appears don't save until one of these happens. Outside of combat, every time a character enters counts. Elevation and line of sight aren't taken into account.
   - The area counts as difficult terrain when Foundry measures movement.
   - It disappears at the end of the attacker's next turn, or when the scene ends. The GM can remove it early with a button on the attack card.
