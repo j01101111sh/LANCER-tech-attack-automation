@@ -61,6 +61,10 @@
         "name": "Disable Life Support",
         "hint": "Mark the target of Disable Life Support when it hits, add the Difficulty to its saves, and add a button for the Systems check that ends it."
       },
+      "hackSlash": {
+        "name": "Hack./Slash",
+        "hint": "Mark the target of Hack./Slash when it hits, warn it before tech attacks, and add a button for the Systems check that ends it."
+      },
       "rollSaves": {
         "name": "Roll saves",
         "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
@@ -205,7 +209,9 @@
       "moltenPuncture": "Until the end of its next turn, this character takes 2 burn for every space it voluntarily moves, up to 6 burn.",
       "jamCockpit": "Characters can't Mount or Dismount this character until its cockpit is fixed with a successful Engineering check as a full action.",
       "disableLifeSupport": "This character has +1 Difficulty on all saves until its life support is rebooted with a successful Systems check as a quick action.",
-      "saveDifficulty": "{name} has +1 Difficulty on saves. If this roll is a save, add it in the window."
+      "saveDifficulty": "{name} has +1 Difficulty on saves. If this roll is a save, add it in the window.",
+      "hackSlash": "This character can't benefit from or take Quick or Full Tech actions until it is Shut Down, or until its core computer is rebooted with a successful Systems check as a quick action.",
+      "noTechActions": "{name} can't take Quick or Full Tech actions right now."
     },
     "shrikeCode": {
       "noToken": "{name} takes 2 heat before this attack, but it has no token on the current scene. Add the heat by hand."

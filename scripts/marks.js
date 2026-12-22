@@ -60,6 +60,12 @@ const MARKS = {
     lasts: true,
     endCheck: { stat: "sys", action: "endChecks.quickAction" },
   },
+  hackSlash: {
+    img: "icons/svg/silenced.svg",
+    description: "marks.hackSlash",
+    lasts: true,
+    endCheck: { stat: "sys", action: "endChecks.quickAction" },
+  },
 };
 
 /** Whether an invade puts an effect of its own on the target. */

@@ -3,6 +3,7 @@ import {
   clearDataSiphonAttack,
   prepareDataSiphonAttack,
 } from "./actions/data-siphon.js";
+import { warnAboutHackSlash } from "./actions/hack-slash.js";
 import { linkInvadeStatuses } from "./actions/invades.js";
 import {
   applySystemCrusher,
@@ -28,6 +29,7 @@ const AFTER_CARD = `${MODULE_ID}.afterTechAttackCard`;
 export function registerTechAttackSteps(flowSteps, flows) {
   flowSteps.set(BEFORE_WINDOW, async (state) => {
     try {
+      warnAboutHackSlash(state);
       if (isAutomationEnabled("sceneLimits")) warnAboutSceneLimit(state);
     } catch (error) {
       // An error here would stop the attack

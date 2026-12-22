@@ -1,5 +1,6 @@
 import { initAdjacentDamageHooks } from "./actions/adjacent-damage.js";
 import { initDataSiphonHooks } from "./actions/data-siphon.js";
+import { initHackSlashHooks } from "./actions/hack-slash.js";
 import { initMovementDamageHooks } from "./actions/movement-damage.js";
 import { initStalkPreyHooks } from "./actions/stalk-prey.js";
 import { initSystemCrusherHooks } from "./actions/system-crusher.js";
@@ -47,6 +48,7 @@ Hooks.once("ready", function () {
   initEndCheckHooks();
   initStalkPreyHooks();
   initMovementDamageHooks();
+  initHackSlashHooks();
   initAdjacentDamageHooks();
   initStatusExpiryHooks();
   initSceneLimitHooks();
