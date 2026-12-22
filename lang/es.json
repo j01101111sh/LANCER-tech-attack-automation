@@ -31,7 +31,7 @@
       },
       "smite": {
         "name": "Smite",
-        "hint": "Enlaza el estado Stunned en el efecto de Smite."
+        "hint": "Enlaza el estado Stunned en el efecto de Smite y tira el daño al atacante."
       },
       "shrikeCode": {
         "name": "Shrike Code",
@@ -72,6 +72,10 @@
       "flawMinus": {
         "name": "FLAW_minus",
         "hint": "Marca al objetivo de FLAW_minus cuando impacta y pregunta al DJ por su daño al final del siguiente turno del objetivo."
+      },
+      "sear": {
+        "name": "Sear",
+        "hint": "Añade a Sear un botón que tira todo su calor según los personajes cercanos al objetivo y tira el daño al atacante."
       },
       "rollSaves": {
         "name": "Tirar salvaciones",
@@ -260,6 +264,17 @@
       "skip": "Sin daño",
       "skipped": "Sin daño",
       "minusRule": "{name} recibe 1d6+2 de daño explosivo PA si está adyacente a otro personaje o a una pieza de terreno de tamaño 1 o mayor."
+    },
+    "selfDamage": {
+      "title": "DAÑO PROPIO: {invade}",
+      "noToken": "{name} recibe {damage} de daño de energía PA, pero no tiene ningún token en la escena actual. Tíralo a mano."
+    },
+    "sear": {
+      "button": "Tirar el calor de Sear",
+      "rolled": "Calor de Sear tirado",
+      "windowTitle": "{invade}: personajes cerca del objetivo",
+      "windowHint": "Elige los personajes de tamaño 1 o mayor que están trabados con el objetivo o adyacentes a él. Cada uno añade 2 de calor a los 2 de la invasión, hasta 6 más. No se comprueba la elevación.",
+      "confirm": "Tirar calor"
     }
   }
 }

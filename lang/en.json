@@ -31,7 +31,7 @@
       },
       "smite": {
         "name": "Smite",
-        "hint": "Link the Stunned status in the effect of Smite."
+        "hint": "Link the Stunned status in the effect of Smite, and roll the damage to the attacker."
       },
       "shrikeCode": {
         "name": "Shrike Code",
@@ -72,6 +72,10 @@
       "flawMinus": {
         "name": "FLAW_minus",
         "hint": "Mark the target of FLAW_minus when it hits, and ask the GM about its damage at the end of the target's next turn."
+      },
+      "sear": {
+        "name": "Sear",
+        "hint": "Add a button to Sear that rolls all of its heat, based on the characters near the target, and roll the damage to the attacker."
       },
       "rollSaves": {
         "name": "Roll saves",
@@ -260,6 +264,17 @@
       "skip": "No Damage",
       "skipped": "No damage",
       "minusRule": "{name} takes 1d6+2 AP explosive damage if it is adjacent to another character or a piece of terrain of Size 1 or larger."
+    },
+    "selfDamage": {
+      "title": "{invade} DAMAGE TO SELF",
+      "noToken": "{name} takes {damage} AP energy damage, but it has no token on the current scene. Roll it by hand."
+    },
+    "sear": {
+      "button": "Roll Sear Heat",
+      "rolled": "Sear Heat Rolled",
+      "windowTitle": "{invade}: Characters Near the Target",
+      "windowHint": "Choose the characters of Size 1 or larger that are Engaged with or adjacent to the target. Each adds 2 heat to the invade's own 2, up to 6 more. Elevation isn't checked.",
+      "confirm": "Roll Heat"
     }
   }
 }

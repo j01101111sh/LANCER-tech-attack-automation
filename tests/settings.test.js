@@ -93,6 +93,13 @@ const AUTOMATIONS = {
   hackSlash: marks("hackSlash", "t_hacker", "Hack./Slash"),
   flawPlus: marks("flawPlus", "ms_purifying_code", "FLAW_plus"),
   flawMinus: marks("flawMinus", "ms_purifying_code", "FLAW_minus"),
+  sear: {
+    attack: {
+      item: { system: { lid: "ms_smite" } },
+      data: { invade: true, action: { name: "Sear" } },
+    },
+    isAutomated: (message) => !!message.getFlag(MODULE_ID, "sear"),
+  },
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },

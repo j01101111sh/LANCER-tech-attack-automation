@@ -5,6 +5,7 @@ import {
 } from "./actions/data-siphon.js";
 import { warnAboutHackSlash } from "./actions/hack-slash.js";
 import { linkInvadeStatuses } from "./actions/invades.js";
+import { offerSear } from "./actions/sear.js";
 import {
   applySystemCrusher,
   registerSystemCrusherSteps,
@@ -14,6 +15,7 @@ import { clearCardFlags } from "./chat-cards.js";
 import { registerDamageRollSteps } from "./damage-rolls.js";
 import { rollInvadeHeat } from "./invade-heat.js";
 import { recordSceneLimit, warnAboutSceneLimit } from "./scene-limits.js";
+import { rollInvadeSelfDamage } from "./self-damage.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 import { registerStatRolls } from "./stat-rolls.js";
 
@@ -43,6 +45,7 @@ export function registerTechAttackSteps(flowSteps, flows) {
       linkInvadeStatuses(state);
       if (isAutomationEnabled("adjacentDamage")) offerAdjacentDamage(state);
       if (isAutomationEnabled("systemCrusher")) applySystemCrusher(state);
+      offerSear(state);
       // After the statuses are linked, because the warning can mention them too
       if (isAutomationEnabled("sceneLimits")) recordSceneLimit(state);
       if (isAutomationEnabled("dataSiphon")) prepareDataSiphonAttack(state);
@@ -63,6 +66,14 @@ export function registerTechAttackSteps(flowSteps, flows) {
     } catch (error) {
       // The attack itself is done, so don't report it as failed
       console.error("Lancer Tech Attack Automation | Heat roll failed:", error);
+    }
+    try {
+      await rollInvadeSelfDamage(state);
+    } catch (error) {
+      console.error(
+        "Lancer Tech Attack Automation | Self damage roll failed:",
+        error,
+      );
     }
     return true;
   });

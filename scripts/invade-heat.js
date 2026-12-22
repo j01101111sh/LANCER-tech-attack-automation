@@ -1,3 +1,4 @@
+import { isSear } from "./actions/sear.js";
 import {
   SYSTEM_CRUSHER_FLAGS,
   SYSTEM_CRUSHER_HEAT,
@@ -14,7 +15,8 @@ import { isAutomationEnabled } from "./settings.js";
  */
 export async function rollInvadeHeat(state) {
   const { actor, item, data } = state;
-  if (!data.invade) return;
+  // Sear's heat depends on who is near the target, so its card has a button for it
+  if (!data.invade || isSear(state)) return;
   const hits = data.hit_results.filter((result) => result.hit);
   if (hits.length === 0) return;
 

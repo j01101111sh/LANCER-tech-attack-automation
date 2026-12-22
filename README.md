@@ -19,7 +19,7 @@ The statuses in the effects of these invades become links that you can drag onto
 - **Balance Control Lockout:** Prone and Immobilized.
 - **Terrify:** Impaired. Its limit on movement isn't automated.
 - **Logic Bomb:** Slowed. See also [Saves](#after-a-hit).
-- **Smite:** Stunned. See also [Saves](#after-a-hit). The damage to the attacker isn't automated.
+- **Smite:** Stunned. See also [Saves](#after-a-hit) and [Damage to the attacker](#after-a-hit).
 
 **System Crusher** deals 4 heat instead of 2, both when it is rolled automatically and with the Roll Damage button. If applying that heat takes a target over its Heat Cap, another damage card offers the 4 burn. Resistance to heat and the multiplier picked on the card are taken into account. The burn isn't offered for targets that were already over their Heat Cap.
 
@@ -47,6 +47,11 @@ The statuses in the effects of these invades become links that you can drag onto
   - Drones count as characters. Mines and other deployables have to be selected by hand.
   - The list only has tokens that you can see, and doesn't take elevation into account.
   - Confirming the list posts Lancer's damage card. Click that card to apply the damage.
+- **Sear heat** 🎯: Adds a button to Sear that rolls its heat. This replaces the automatic heat of the invade, so there is a single damage card.
+  - It first shows a list where you choose which characters count. Characters of Size 1 or larger that are adjacent to the target are selected, including the attacker. Others up to 3 spaces away are listed in case you need them.
+  - Each adds 2 heat, up to 6, to the 2 heat of the invade itself. The total is at most 8.
+  - The list only has tokens that you can see, and doesn't take elevation into account.
+- **Damage to the attacker** 🎯: Rolls the 1d6 AP energy damage that Smite and Sear deal to the attacker, and posts Lancer's damage card for it.
 - **1/scene limits** 🎯: Warns when an invade is used on a character again after its limit for the scene is used up. Nothing is blocked.
   - Eject Power Cores and System Crusher are limited to one hit on each character. Balance Control Lockout is only limited when it would Immobilize a character again.
   - Smite only counts targets that failed their save. If the saves setting is off, it counts every hit.
@@ -103,7 +108,7 @@ Each automation has its own setting, so you can turn off the ones your table pre
 | **System Crusher**           | It deals 2 heat like other invades, and burn isn't offered.                        |
 | **Terrify**                  | Impaired stays plain text in the effect, and there is no Apply button.             |
 | **Logic Bomb**               | Slowed stays plain text in the effect, and there are no saves or Apply button.     |
-| **Smite**                    | Stunned stays plain text in the effect, and there are no saves or Apply button.    |
+| **Smite**                    | Stunned stays plain text in the effect, and nothing is rolled or applied.          |
 | **Shrike Code**              | The target isn't marked, and takes no heat when it attacks.                        |
 | **Mirage**                   | There is no button to choose a character, and no reminder.                         |
 | **Stalk Prey**               | The target isn't marked, and gets no reminder.                                     |
@@ -114,6 +119,7 @@ Each automation has its own setting, so you can turn off the ones your table pre
 | **Hack./Slash**              | The target isn't marked, and there are no warnings.                                |
 | **FLAW_plus**                | The target isn't marked, and takes no damage.                                      |
 | **FLAW_minus**               | The target isn't marked, and takes no damage.                                      |
+| **Sear**                     | It deals 2 heat like other invades, and no damage to the attacker.                 |
 | **Roll saves**               | Logic Bomb and Smite have no buttons for saves, and no Apply button.               |
 | **Apply statuses button**    | Statuses are only applied by dragging them.                                        |
 | **Expire statuses**          | Statuses and lasting effects stay until they are removed by hand.                  |
