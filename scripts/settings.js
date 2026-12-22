@@ -14,6 +14,7 @@ const AUTOMATIONS = [
   "logicBomb",
   "smite",
   "shrikeCode",
+  "mirage",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",

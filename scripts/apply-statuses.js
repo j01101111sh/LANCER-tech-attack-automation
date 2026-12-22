@@ -5,7 +5,13 @@ import {
   runButton,
 } from "./chat-cards.js";
 import { localize, localizeNotification } from "./i18n.js";
-import { createMark, getMarkTitle, isMark } from "./marks.js";
+import {
+  chooseMarkData,
+  createMark,
+  getMarkTitle,
+  isMark,
+  needsChoice,
+} from "./marks.js";
 import { allowsSave, getFailedSavers, hasSaves } from "./saves.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 import { extendExpiry, startExpiry } from "./status-expiry.js";
@@ -244,10 +250,21 @@ async function requestStatuses(message) {
   );
 }
 
-/** Applies the mark of an invade as soon as its card shows that it hit. */
+/** Applies an attack's statuses after a click, once the attacker made its choice. */
+async function chooseAndRequest(message) {
+  const key = message.getFlag(MODULE_ID, "statusEffect");
+  const warnings = needsChoice(key) && (await chooseMarkData(key, message));
+  return warnings || requestStatuses(message);
+}
+
+/**
+ * Applies the mark of an invade as soon as its card shows that it hit. If the
+ * attacker has to choose something, it waits for a click on the card's button.
+ */
 async function applyMarkOnHit(message) {
   const key = message.getFlag(MODULE_ID, "statusEffect");
-  if (!isMark(key) || getPendingUuids(message).length === 0) return;
+  if (!isMark(key) || needsChoice(key)) return;
+  if (getPendingUuids(message).length === 0) return;
 
   // If this fails, the button on the card can still be used
   const title = getMarkTitle(key);
@@ -267,7 +284,7 @@ function getLabels(key) {
   if (isMark(key)) {
     const data = { invade: getMarkTitle(key) };
     return {
-      apply: localize("marks.apply", data),
+      apply: localize(needsChoice(key) ? "marks.choose" : "marks.apply", data),
       applied: localize("marks.applied", data),
     };
   }
@@ -309,7 +326,7 @@ function addStatusButtons(message, html) {
     .querySelector(".apply-statuses-btn")
     ?.addEventListener("click", (event) =>
       runButton(event, localize("applyStatuses.title"), () =>
-        requestStatuses(message),
+        chooseAndRequest(message),
       ),
     );
 
