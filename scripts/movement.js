@@ -8,10 +8,13 @@ export const INVOLUNTARY = { involuntary: true };
  * Some are Lancer's own, which older versions may not have.
  *
  * - `teleport`: Being teleported. The spaces in between don't matter.
+ * - `forced`: Being pulled or pushed. Foundry doesn't look at the spaces in between, so
+ *   each one has to be a waypoint.
  * - `correction`: Fixing a position, which isn't movement in the game.
  */
 const ACTIONS = {
   teleport: ["teleport", "blink"],
+  forced: ["forced", "displace"],
   correction: ["displace"],
 };
 

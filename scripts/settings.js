@@ -26,6 +26,7 @@ const AUTOMATIONS = [
   "sear",
   "beckon",
   "ophidianTrek",
+  "summon",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",

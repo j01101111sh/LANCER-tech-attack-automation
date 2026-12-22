@@ -85,6 +85,10 @@
         "name": "Ophidian Trek",
         "hint": "Add a button to Ophidian Trek that rolls the distance and teleports the target toward the attacker."
       },
+      "summon": {
+        "name": "Summon",
+        "hint": "Add a button to Summon that pulls the characters near the target next to it."
+      },
       "rollSaves": {
         "name": "Roll saves",
         "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
@@ -316,6 +320,13 @@
       "alreadyClose": "{name} is already as close as possible.",
       "hint": "Teleport the target to the highlighted space? The teleport fails if a character, an object or terrain is in it.",
       "blocked": "The teleport fails if it ends directly toward the attacker, because the space isn't free: {names}. Cancel, or choose another space at the same distance if your table allows it."
+    },
+    "summon": {
+      "button": "Pull Characters",
+      "nobodyNear": "There are no other characters within range 3 of the target.",
+      "pickHint": "All characters within range 3 of the target are pulled. Choose who is moved.",
+      "next": "Choose Spaces",
+      "hint": "Pull these characters to the highlighted spaces near {name}? Obstructions can stop them earlier, so change their spaces if needed."
     }
   }
 }
