@@ -57,6 +57,7 @@ beforeEach(() => {
 
 for (const [action, { alone, adjacent }] of Object.entries({
   FLAW_plus: { alone: "roll", adjacent: "skip" },
+  FLAW_minus: { alone: "skip", adjacent: "roll" },
 })) {
   test(`${action} asks the GM at the end of the target's next turn`, async () => {
     await useAndEndTurn(action);
@@ -100,6 +101,15 @@ test("the GM can decide that there is no damage", async () => {
 
   assert.deepEqual(game.damageCards, []);
   assert.equal(find(message, "button"), null);
+});
+
+test("either option replaces the other", async () => {
+  await invade(target, { lid: LID, action: "FLAW_plus" });
+  await invade(target, { lid: LID, action: "FLAW_minus" });
+  assert.deepEqual(namesOf(target), ["FLAW_minus (attacker)"]);
+
+  await invade(target, { lid: LID, action: "FLAW_plus" });
+  assert.deepEqual(namesOf(target), ["FLAW_plus (attacker)"]);
 });
 
 test("nothing is suggested when the scene isn't shown", async () => {

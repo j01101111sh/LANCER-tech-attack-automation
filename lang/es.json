@@ -69,6 +69,10 @@
         "name": "FLAW_plus",
         "hint": "Marca al objetivo de FLAW_plus cuando impacta y pregunta al DJ por su daño al final del siguiente turno del objetivo."
       },
+      "flawMinus": {
+        "name": "FLAW_minus",
+        "hint": "Marca al objetivo de FLAW_minus cuando impacta y pregunta al DJ por su daño al final del siguiente turno del objetivo."
+      },
       "rollSaves": {
         "name": "Tirar salvaciones",
         "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
@@ -216,7 +220,8 @@
       "saveDifficulty": "{name} tiene +1 de dificultad en las salvaciones. Si esta tirada es una salvación, añádelo en la ventana.",
       "hackSlash": "Este personaje no puede realizar acciones tecnológicas rápidas ni completas, ni beneficiarse de ellas, hasta que quede en Shut Down o hasta que se reinicie su ordenador central con un chequeo de Sistemas superado como acción rápida.",
       "noTechActions": "{name} no puede realizar acciones tecnológicas rápidas ni completas en este momento.",
-      "flawPlus": "Al final de su siguiente turno, este personaje recibe 1d6+2 de daño explosivo PA si no está adyacente a otro personaje o a una pieza de terreno de tamaño 1 o mayor. Después, el efecto termina."
+      "flawPlus": "Al final de su siguiente turno, este personaje recibe 1d6+2 de daño explosivo PA si no está adyacente a otro personaje o a una pieza de terreno de tamaño 1 o mayor. Después, el efecto termina.",
+      "flawMinus": "Al final de su siguiente turno, este personaje recibe 1d6+2 de daño explosivo PA si está adyacente a otro personaje o a una pieza de terreno de tamaño 1 o mayor. Después, el efecto termina."
     },
     "shrikeCode": {
       "noToken": "{name} recibe 2 de calor antes de este ataque, pero no tiene ningún token en la escena actual. Añade el calor a mano."
@@ -253,7 +258,8 @@
       "roll": "Tirar 1d6+2 de daño",
       "rolled": "Daño tirado",
       "skip": "Sin daño",
-      "skipped": "Sin daño"
+      "skipped": "Sin daño",
+      "minusRule": "{name} recibe 1d6+2 de daño explosivo PA si está adyacente a otro personaje o a una pieza de terreno de tamaño 1 o mayor."
     }
   }
 }
