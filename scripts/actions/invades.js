@@ -145,6 +145,10 @@ const INVADES = {
     lid: "ms_metafold_carver",
     action: "Fold Space",
   },
+  dimensionalEmblems: {
+    lid: "ms_h0r_os_system_upgrade_iii",
+    action: "Dimensional Emblems",
+  },
 };
 
 /**

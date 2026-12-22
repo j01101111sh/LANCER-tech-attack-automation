@@ -14,7 +14,7 @@ import {
 } from "./chat-cards.js";
 import { localize } from "./i18n.js";
 import { findMark, getMarkData, removeMark } from "./marks.js";
-import { INVOLUNTARY, getMovementAction } from "./movement.js";
+import { CORRECTION, INVOLUNTARY, getMovementAction } from "./movement.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 
 const MOVE_QUERY = `${MODULE_ID}.moveTokens`;
@@ -80,7 +80,7 @@ async function moveToken(token, action, waypoints) {
       // The user has confirmed the position, so walls don't stop the token
       constrainOptions: { ignoreWalls: true, ignoreCost: true },
       showRuler: false,
-      [MODULE_ID]: INVOLUNTARY,
+      [MODULE_ID]: action === "correction" ? CORRECTION : INVOLUNTARY,
     },
   );
 }

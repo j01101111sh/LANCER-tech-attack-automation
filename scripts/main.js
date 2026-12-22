@@ -1,5 +1,6 @@
 import { initAdjacentDamageHooks } from "./actions/adjacent-damage.js";
 import { initDataSiphonHooks } from "./actions/data-siphon.js";
+import { initDimensionalEmblemHooks } from "./actions/dimensional-emblems.js";
 import { initFoldSpaceHooks } from "./actions/fold-space.js";
 import { initHackSlashHooks } from "./actions/hack-slash.js";
 import { initMovementDamageHooks } from "./actions/movement-damage.js";
@@ -57,6 +58,7 @@ Hooks.once("ready", function () {
   initSearHooks();
   initTokenMoveHooks();
   initFoldSpaceHooks();
+  initDimensionalEmblemHooks();
   initAdjacentDamageHooks();
   initStatusExpiryHooks();
   initSceneLimitHooks();

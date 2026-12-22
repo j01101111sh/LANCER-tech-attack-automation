@@ -101,6 +101,10 @@
         "name": "Fold Space",
         "hint": "Añade a Fold Space un botón que oculta al objetivo hasta el inicio de su siguiente turno."
       },
+      "dimensionalEmblems": {
+        "name": "Dimensional Emblems",
+        "hint": "Añade a Dimensional Emblems un botón que coloca los constructos, y tira el calor cuando un personaje atraviesa uno."
+      },
       "rollSaves": {
         "name": "Tirar salvaciones",
         "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
@@ -365,6 +369,15 @@
       "gmNeeded": "Debe haber un DJ en línea para ocultar al objetivo.",
       "alreadyHidden": "{name} ya está oculto.",
       "taken": "{name} ha vuelto, pero su espacio no está libre: {names}. Mueve a {name} al espacio libre que elija su jugador, lo más cerca posible."
+    },
+    "dimensionalEmblems": {
+      "button": "Colocar constructos",
+      "delete": "Eliminar constructo {number}",
+      "gone": "El constructo {number} ya no está.",
+      "gridNeeded": "Esto solo funciona en escenas con cuadrícula. Añade los constructos a mano.",
+      "gmNeeded": "Debe haber un DJ en línea para colocar o eliminar constructos.",
+      "noRoom": "No hay ningún espacio libre adyacente al objetivo.",
+      "addByHand": "{name} ha atravesado un constructo y recibe {heat} de calor. Su escena no se está mostrando, así que añade el calor a mano."
     }
   }
 }
