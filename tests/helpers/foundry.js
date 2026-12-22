@@ -1,4 +1,5 @@
 import { JSDOM } from "jsdom";
+import { registerTechAttackSteps } from "../../scripts/tech-attack-flow.js";
 
 /**
  * A minimal stand-in for the parts of Foundry and the Lancer system that this
@@ -24,6 +25,48 @@ const STATUSES = [
   { _id: "id-prone", name: "Prone", system: { lid: "prone" } },
   { _id: "id-slowed", name: "Slowed", system: { lid: "slow" } },
 ];
+
+/**
+ * Runs Lancer's tech attack flow with this module's steps in it, and returns
+ * the chat message it prints. Lancer's own steps are reduced to a card with the
+ * attack's title and effect.
+ */
+export async function techAttack({ actor, item = null, data = {} }) {
+  const flowSteps = new Map();
+  const flow = {
+    steps: ["printTechAttackCard"],
+    insertStepBefore(key, newKey) {
+      this.steps.splice(this.steps.indexOf(key), 0, newKey);
+    },
+    insertStepAfter(key, newKey) {
+      this.steps.splice(this.steps.indexOf(key) + 1, 0, newKey);
+    },
+  };
+  registerTechAttackSteps(flowSteps, new Map([["TechAttackFlow", flow]]));
+
+  let message;
+  flowSteps.set("printTechAttackCard", async (state) => {
+    const { title, effect, invade } = state.data;
+    message = createMessage({
+      content: `<h1>${title}</h1><span class="effect-text">${effect}</span>`,
+      speaker: { actor: actor.id },
+      flags: {
+        lancer: { attackData: { attackerUuid: actor.uuid, invade } },
+      },
+    });
+    return true;
+  });
+
+  const state = {
+    actor,
+    item,
+    data: { title: "TECH ATTACK", effect: "", invade: false, ...data },
+  };
+  for (const step of flow.steps) {
+    if (!(await flowSteps.get(step)(state))) break;
+  }
+  return message;
+}
 
 /** The link that a status is expected to turn into. */
 export function statusLink(id, name) {
@@ -160,7 +203,6 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
   const { document } = new JSDOM().window;
 
   const index = new Map(statuses.map((s) => [s._id, s]));
-  index.getName = (name) => statuses.find((s) => s.name === name);
   index.find = (fn) => statuses.find(fn);
 
   const user = { id: "user", isGM: false, targets: new Set() };

@@ -8,6 +8,7 @@ import {
   addTarget,
   createMessage,
   setupFoundry,
+  techAttack,
 } from "./helpers/foundry.js";
 
 const MODULE_ID = "lancer-tech-attack-automation";
@@ -18,12 +19,9 @@ const CHOMOLUNGMA = {
 };
 const { HOSTILE, NEUTRAL, FRIENDLY } = DISPOSITIONS;
 
-function techAttack() {
-  return createMessage({
-    content: "TECH ATK :: Test",
-    speaker: { actor: "attacker" },
-    flags: { lancer: { attackData: { invade: false } } },
-  });
+/** Makes a tech attack with the actor added by `addActor()`. */
+function attack() {
+  return techAttack({ actor: game.actors.get("attacker") });
 }
 
 /** Renders a message and returns its element. */
@@ -56,77 +54,77 @@ test("the button scans every hostile target", async () => {
   addTarget({ id: "enemy-1" });
   addTarget({ id: "enemy-2" });
 
-  await click(getButton(techAttack()));
+  await click(getButton(await attack()));
 
   assert.deepEqual(attacker.scannedTokenIds, ["enemy-1", "enemy-2"]);
 });
 
-test("only hostile targets are saved", () => {
+test("only hostile targets are saved", async () => {
   addActor({ items: [CHOMOLUNGMA] });
   addTarget({ id: "enemy", disposition: HOSTILE });
   addTarget({ id: "bystander", disposition: NEUTRAL });
   addTarget({ id: "ally", disposition: FRIENDLY });
 
-  assert.deepEqual(techAttack().getFlag(MODULE_ID, "dataSiphonTargetIds"), [
+  assert.deepEqual((await attack()).getFlag(MODULE_ID, "dataSiphonTargetIds"), [
     "enemy",
   ]);
 });
 
-test("a hostile attacker can scan friendly targets", () => {
+test("a hostile attacker can scan friendly targets", async () => {
   addActor({ items: [CHOMOLUNGMA], disposition: HOSTILE });
   addTarget({ id: "enemy", disposition: HOSTILE });
   addTarget({ id: "pc", disposition: FRIENDLY });
 
-  assert.deepEqual(techAttack().getFlag(MODULE_ID, "dataSiphonTargetIds"), [
+  assert.deepEqual((await attack()).getFlag(MODULE_ID, "dataSiphonTargetIds"), [
     "pc",
   ]);
 });
 
-test("there is no button without a hostile target", () => {
+test("there is no button without a hostile target", async () => {
   addActor({ items: [CHOMOLUNGMA] });
   addTarget({ id: "ally", disposition: FRIENDLY });
 
-  assert.equal(getButton(techAttack()), null);
+  assert.equal(getButton(await attack()), null);
 });
 
-test("there is no button for attackers without the trait", () => {
+test("there is no button for attackers without the trait", async () => {
   addActor({
     items: [{ name: "Everest", type: "frame", system: { lid: "mf_everest" } }],
   });
   addTarget({ id: "enemy" });
 
-  assert.equal(getButton(techAttack()), null);
+  assert.equal(getButton(await attack()), null);
 });
 
-test("the GM can use the button on a player's attack", () => {
+test("the GM can use the button on a player's attack", async () => {
   addActor({ items: [CHOMOLUNGMA] });
   addTarget({ id: "enemy" });
-  const message = techAttack();
+  const message = await attack();
   game.user = { id: "gm", isGM: true, targets: new Set() };
 
   assert.ok(getButton(message));
 });
 
-test("another player who owns the attacker can't see the button", () => {
+test("another player who owns the attacker can't see the button", async () => {
   addActor({ items: [CHOMOLUNGMA] });
   addTarget({ id: "enemy" });
-  const message = techAttack();
+  const message = await attack();
   game.user = { id: "other", isGM: false, targets: new Set() };
 
   assert.equal(getButton(message), null);
 });
 
-test("a user who doesn't own the attacker can't see the button", () => {
+test("a user who doesn't own the attacker can't see the button", async () => {
   addActor({ items: [CHOMOLUNGMA], isOwner: false });
   addTarget({ id: "enemy" });
 
-  assert.equal(getButton(techAttack()), null);
+  assert.equal(getButton(await attack()), null);
 });
 
 test("the button can only be used once per attack", async () => {
   const attacker = addActor({ items: [CHOMOLUNGMA] });
   addTarget({ id: "enemy" });
-  const message = techAttack();
+  const message = await attack();
   // A second copy of the message, such as a chat popout
   const otherCopy = getButton(message);
 
@@ -142,7 +140,7 @@ test("the button can only be used once per attack", async () => {
 test("the button stays usable when no target is on the scene", async () => {
   const attacker = addActor({ items: [CHOMOLUNGMA] });
   addTarget({ id: "enemy" });
-  const message = techAttack();
+  const message = await attack();
   canvas.tokens.clear();
   const button = getButton(message);
 
@@ -159,7 +157,7 @@ test("targets that aren't NPCs are skipped with a warning", async () => {
   addTarget({ id: "enemy-pc", isNpc: false });
   addTarget({ id: "enemy-npc" });
 
-  await click(getButton(techAttack()));
+  await click(getButton(await attack()));
 
   assert.deepEqual(attacker.scannedTokenIds, ["enemy-npc"]);
   assert.match(ui.notifications.list[0].text, /enemy-pc can't be scanned/);
@@ -178,7 +176,7 @@ test("scan results are public, even when the user rolls privately", async () => 
     });
   };
 
-  await click(getButton(techAttack()));
+  await click(getButton(await attack()));
 
   assert.deepEqual(card._source.whisper, []);
   assert.equal(card._source.blind, false);
@@ -215,11 +213,39 @@ test("the scan's journal entry is saved without opening", async () => {
     created.sheet.render(true);
   };
 
-  await click(getButton(techAttack()));
+  await click(getButton(await attack()));
   assert.equal(renders, 0);
 
   // Entries open normally again after the scan
   existing.sheet.render(true);
   created.sheet.render(true);
   assert.equal(renders, 2);
+});
+
+test("a renamed Chomolungma still has the trait", async () => {
+  addActor({ items: [{ ...CHOMOLUNGMA, name: "Everest Mk II" }] });
+  addTarget({ id: "enemy" });
+
+  assert.ok(getButton(await attack()));
+});
+
+test("a homebrew item named Data Siphon has the trait", async () => {
+  addActor({ items: [{ name: "Data Siphon", system: { lid: "custom" } }] });
+  addTarget({ id: "enemy" });
+
+  assert.ok(getButton(await attack()));
+});
+
+test("messages outside a tech attack don't get the button", async () => {
+  const attacker = addActor({ items: [CHOMOLUNGMA] });
+  addTarget({ id: "enemy" });
+  await attack();
+
+  const weaponAttack = createMessage({
+    content: "ATTACK :: Rifle",
+    speaker: { actor: attacker.id },
+    flags: { lancer: { attackData: { attackerUuid: attacker.uuid } } },
+  });
+
+  assert.equal(getButton(weaponAttack), null);
 });
