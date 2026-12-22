@@ -9,6 +9,7 @@ import {
   chooseMarkData,
   createMark,
   findReplacedActors,
+  getMarkLabel,
   getMarkTitle,
   isLasting,
   isMark,
@@ -257,7 +258,10 @@ async function requestStatuses(message) {
 /** Applies an attack's statuses after a click, once the attacker made its choice. */
 async function chooseAndRequest(message) {
   const key = message.getFlag(MODULE_ID, "statusEffect");
-  const warnings = needsChoice(key) && (await chooseMarkData(key, message));
+  const warnings =
+    isMark(key) &&
+    needsChoice(key, message) &&
+    (await chooseMarkData(key, message));
   return warnings || requestStatuses(message);
 }
 
@@ -267,7 +271,7 @@ async function chooseAndRequest(message) {
  */
 async function applyMarkOnHit(message) {
   const key = message.getFlag(MODULE_ID, "statusEffect");
-  if (!isMark(key) || needsChoice(key)) return;
+  if (!isMark(key) || needsChoice(key, message)) return;
   if (getPendingUuids(message).length === 0) return;
 
   // If this fails, the button on the card can still be used
@@ -284,14 +288,12 @@ async function applyMarkOnHit(message) {
 }
 
 /** The texts of the Apply button, before and after it was used. */
-function getLabels(key) {
-  if (isMark(key)) {
-    const data = { invade: getMarkTitle(key) };
+function getLabels(key, message) {
+  if (isMark(key))
     return {
-      apply: localize(needsChoice(key) ? "marks.choose" : "marks.apply", data),
-      applied: localize("marks.applied", data),
+      apply: getMarkLabel(key, message),
+      applied: localize("marks.applied", { invade: getMarkTitle(key) }),
     };
-  }
   return {
     apply: localize(EFFECTS[key].label),
     applied: localize("applyStatuses.applied"),
@@ -301,7 +303,7 @@ function getLabels(key) {
 function addStatusButtons(message, html) {
   const key = message.getFlag(MODULE_ID, "statusEffect");
   if (!getEffect(key) || !canUseCardButtons(message)) return;
-  const labels = getLabels(key);
+  const labels = getLabels(key, message);
 
   const canApply = getPendingUuids(message).length > 0;
   const canUndo = !!getAppliedEffects(message) && game.user.isGM;

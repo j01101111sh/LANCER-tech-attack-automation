@@ -57,6 +57,7 @@ The statuses in the effects of these invades become links that you can drag onto
   - **Ophidian Trek:** Rolls 1d6+1 in chat, and teleports the target that many spaces directly toward the attacker, or next to it if that is closer. You are told that the teleport fails if a token is in the last space. Canceling keeps the roll for the next click.
   - **Summon:** Lists all characters within range 3 of the target, allies and the attacker included, and suggests a free space for each, as close to the target as possible.
   - **Puppet System:** Highlights every free space within the target's Speed. Choose where it ends up. The whole way counts as involuntary movement.
+  - **Celestial Shackles:** Teleports the target back to its marked space, or as close as possible if that is taken. See **Celestial Shackles** below.
   - Spaces with other tokens are left out. Terrain and elevation aren't checked, so that is up to you.
   - A GM must be online when a player moves tokens they don't own. Afterwards, the GM gets a button that moves the tokens back. It doesn't undo damage.
   - This needs a scene with a grid.
@@ -87,6 +88,11 @@ These invades put an effect of their own on the target when they hit 🎯. It ha
   - Rolling the damage posts Lancer's damage card with 1d6+2 AP explosive damage. The effect ends either way.
   - This happens even if **Expire statuses** is off. The GM has to be viewing the target's scene to get a suggestion and to roll the damage.
 - **FLAW_minus:** The same as FLAW_plus, but the target takes the damage if something is adjacent to it. A character can only have one of the two effects, so the newest replaces the other.
+
+- **Celestial Shackles:** Remembers the space that the target was in when it was hit. For targets that occupy several spaces, the attacker first chooses one with a button on the attack card.
+  - Once the target has left that space, the attacker can teleport it back with a button on the card, which ends the effect. The button works at any time, so using it only on the attacker's turn is up to you. If the GM moves the token back, the effect stays gone.
+  - The target gets a button for the Systems save as a quick action, against the attacker's save target.
+  - It also ends with the scene: when a combat ends, or when the GM uses **Reset Limits**.
 
 A GM must be online when a player hits a target they don't own. If there is none, a button on the attack card applies the effect later. The GM can undo it there too, and it can be removed by hand like any other effect. Effects that last until the end of the target's next turn follow the same rules as [Expire statuses](#after-a-hit).
 
@@ -132,6 +138,7 @@ Each automation has its own setting, so you can turn off the ones your table pre
 | **Ophidian Trek**            | It has no button to teleport the target.                                           |
 | **Summon**                   | It has no button to pull the characters.                                           |
 | **Puppet System**            | It has no button to move the target.                                               |
+| **Celestial Shackles**       | No space is remembered, and there are no buttons for the teleport and the save.    |
 | **Roll saves**               | Logic Bomb and Smite have no buttons for saves, and no Apply button.               |
 | **Apply statuses button**    | Statuses are only applied by dragging them.                                        |
 | **Expire statuses**          | Statuses and lasting effects stay until they are removed by hand.                  |

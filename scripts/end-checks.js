@@ -1,6 +1,7 @@
 import {
   createButton,
   createSection,
+  getCardActor,
   refreshCard,
   runButton,
 } from "./chat-cards.js";
@@ -12,21 +13,28 @@ import { getStatName, rollStat } from "./stat-rolls.js";
 /** Lancer's checks succeed with this total. */
 const CHECK_TARGET = 10;
 
-/** Rolls the check that ends a mark, and removes the mark if it succeeds. */
-async function rollEndCheck(token, effectId, key) {
-  const { stat } = getEndCheck(key);
+/** Finds the total that ends a mark. Saves are against the attacker's save target. */
+function getTarget(message, key) {
+  if (!getEndCheck(key).isSave) return CHECK_TARGET;
+  return getCardActor(message)?.system.save ?? CHECK_TARGET;
+}
+
+/** Rolls the check or save that ends a mark, and removes the mark if it succeeds. */
+async function rollEndCheck(message, token, effectId, key) {
+  const { stat, isSave } = getEndCheck(key);
   const getMark = () => token.actor.effects.get(effectId);
   if (!getMark()) return [{ key: "endChecks.alreadyEnded" }];
 
   const title = getMarkTitle(key);
-  const total = await rollStat(token.actor, { title, stat });
+  const total = await rollStat(token.actor, { title, stat, isSave });
   // It may have been removed while the window was open
-  if (total !== null && total >= CHECK_TARGET) await getMark()?.delete();
+  if (total !== null && total >= getTarget(message, key))
+    await getMark()?.delete();
   return [];
 }
 
 /** Shows if a target is still marked, with a button for whoever owns it. */
-function createRow({ uuid, effectIds: [effectId] }, key) {
+function createRow(message, { uuid, effectIds: [effectId] }, key) {
   const token = fromUuidSync(uuid);
   if (!token?.actor) return null;
 
@@ -44,10 +52,13 @@ function createRow({ uuid, effectIds: [effectId] }, key) {
       createButton(
         "end-check-btn",
         "fa-dice-d20",
-        localize(action, { stat: getStatName(stat), target: CHECK_TARGET }),
+        localize(action, {
+          stat: getStatName(stat),
+          target: getTarget(message, key),
+        }),
         (event) =>
           runButton(event, getMarkTitle(key), () =>
-            rollEndCheck(token, effectId, key),
+            rollEndCheck(message, token, effectId, key),
           ),
       ),
     );
@@ -63,7 +74,9 @@ function addEndChecks(message, html) {
 
   const section = createSection("end-checks-container");
   section.append(
-    ...applied.map((entry) => createRow(entry, key)).filter((row) => row),
+    ...applied
+      .map((entry) => createRow(message, entry, key))
+      .filter((row) => row),
   );
   html.querySelector(".message-content")?.append(section);
 }

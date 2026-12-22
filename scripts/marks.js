@@ -1,6 +1,10 @@
+import {
+  chooseShackledSpace,
+  hasSpaceChoice,
+} from "./actions/celestial-shackles.js";
 import { chooseMirageCharacter } from "./actions/mirage.js";
 import { localize, localizeNotification } from "./i18n.js";
-import { MODULE_ID } from "./settings.js";
+import { MODULE_ID, SCENE_END } from "./settings.js";
 import { getAllActors } from "./tokens.js";
 
 const REMOVE_QUERY = `${MODULE_ID}.removeMark`;
@@ -19,10 +23,15 @@ const MARK = "mark";
  * - `choose`: Set if the attacker has to choose something before the target is
  *   marked. Returns `data` to save on the mark, with the `name` to show in its
  *   name instead of the attacker's.
+ * - `chooseLabel`: The key of the text on the button for that choice.
+ * - `hasChoice`: Returns if there is anything to choose for an attack's card. Always
+ *   true if left out.
  * - `lasts`: Set if it doesn't end with the target's next turn.
  * - `isUnique`: Set if each attacker can only have one marked target at a time.
  * - `endCheck`: Set if the target can end it with a check. It has the `stat` to roll,
- *   and the key of the button's text, which says what kind of `action` it takes.
+ *   and the key of the button's text, which says what kind of `action` it takes. With
+ *   `isSave`, it is a save against the attacker instead.
+ * - `endsWithScene`: Set if it is removed when the scene in the story ends.
  * - `group`: Set if a character can only have one mark of this group at a time.
  * - `alwaysExpires`: Set if something happens when it ends with the target's turn, so
  *   it has to end even if the setting for expiring statuses is off.
@@ -36,6 +45,7 @@ const MARKS = {
     img: "icons/svg/invisible.svg",
     description: "marks.mirage",
     choose: chooseMirageCharacter,
+    chooseLabel: "marks.choose",
   },
   stalkPrey: {
     img: "icons/svg/blind.svg",
@@ -69,6 +79,20 @@ const MARKS = {
     lasts: true,
     endCheck: { stat: "sys", action: "endChecks.quickAction" },
   },
+  celestialShackles: {
+    img: "icons/svg/anchor.svg",
+    description: "marks.celestialShackles",
+    choose: chooseShackledSpace,
+    chooseLabel: "celestialShackles.choose",
+    hasChoice: hasSpaceChoice,
+    lasts: true,
+    endsWithScene: true,
+    endCheck: {
+      stat: "sys",
+      action: "endChecks.quickActionSave",
+      isSave: true,
+    },
+  },
   flawPlus: {
     img: "icons/svg/biohazard.svg",
     description: "marks.flawPlus",
@@ -94,8 +118,17 @@ export function getMarkTitle(key) {
 }
 
 /** Whether the attacker has to choose something before the target is marked. */
-export function needsChoice(key) {
-  return !!MARKS[key]?.choose;
+export function needsChoice(key, message) {
+  const { choose, hasChoice } = MARKS[key];
+  return !!choose && (hasChoice?.(message) ?? true);
+}
+
+/** The text on the button that applies a mark from an attack's card. */
+export function getMarkLabel(key, message) {
+  const label = needsChoice(key, message)
+    ? MARKS[key].chooseLabel
+    : "marks.apply";
+  return localize(label, { invade: getMarkTitle(key) });
 }
 
 /**
@@ -187,7 +220,15 @@ export async function removeMark(actor, key) {
     );
 }
 
+/** Removes the marks that last for the scene. Only for GMs. */
+async function removeSceneMarks() {
+  for (const actor of getAllActors())
+    for (const effect of [...actor.effects])
+      if (MARKS[getMarkData(effect)?.key]?.endsWithScene) await effect.delete();
+}
+
 export function initMarkHooks() {
+  Hooks.on(SCENE_END, removeSceneMarks);
   CONFIG.queries[REMOVE_QUERY] = async ({ actorUuid, key }) => {
     const actor = await fromUuid(actorUuid);
     if (actor) await findMark(actor, key)?.delete();

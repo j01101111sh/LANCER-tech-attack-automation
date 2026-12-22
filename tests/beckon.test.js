@@ -92,7 +92,7 @@ test("the user can choose another space on the scene", async () => {
   await click(getButton(await beckon()));
   // This one is too far away
   await clickSpace(8, 0);
-  assert.match(ui.notifications.list.at(-1).text, /can't go there/);
+  assert.match(ui.notifications.list.at(-1).text, /one of the highlighted/);
   await clickSpace(3, 1);
 
   assert.deepEqual(placeOf(target), [3, 1]);

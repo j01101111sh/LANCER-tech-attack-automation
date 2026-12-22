@@ -218,7 +218,7 @@ function clickPosition(grid, positions) {
         return best && getDistance(best) <= getDistance(match) ? best : match;
       }, null);
       if (position) finish(position);
-      else ui.notifications.warn(localize("placement.notAllowed"));
+      else ui.notifications.warn(localize("placement.notHighlighted"));
     };
     const onKey = (event) => {
       if (event.key !== "Escape") return;
@@ -229,6 +229,21 @@ function clickPosition(grid, positions) {
     document.addEventListener("pointerdown", onClick, { capture: true });
     document.addEventListener("keydown", onKey, { capture: true });
   });
+}
+
+/**
+ * Lets the user click one of some grid spaces.
+ * @returns {Promise<object|null>} Null if the user presses Escape.
+ */
+export async function chooseSpace(grid, spaces) {
+  const positions = spaces.map((space) => ({ spaces: [space] }));
+  try {
+    highlight(grid, [{ positions, color: COLORS[0], alpha: 0.5 }]);
+    const position = await clickPosition(grid, positions);
+    return position && position.spaces[0];
+  } finally {
+    clearHighlight();
+  }
 }
 
 function createContent(entries, texts) {
