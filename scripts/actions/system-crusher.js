@@ -1,5 +1,6 @@
 import { addCardFlags } from "../chat-cards.js";
 import { rollDamage } from "../damage-rolls.js";
+import { watchDamageCard } from "../damage-watch.js";
 import { localize, localizeNotification } from "../i18n.js";
 import { MODULE_ID } from "../settings.js";
 import { getInvadeKey } from "./invades.js";
@@ -41,25 +42,6 @@ export function registerSystemCrusherSteps(flowSteps, flows) {
   flows.get("DamageRollFlow").insertStepBefore("showDamageHUD", SET_HEAT);
 }
 
-/**
- * Waits for Lancer to apply the heat of a System Crusher card to a target, and
- * then offers the burn if that heat took the target over its Heat Cap. Checking
- * it then accounts for resistance and for the multiplier picked on the card.
- */
-function watchHeat(token, attacker) {
-  const { actor } = token;
-  actor.damageCalc = async function (...args) {
-    // Removing the override uncovers the class's own method
-    delete actor.damageCalc;
-    const before = this.system.heat.value;
-    const result = await this.damageCalc(...args);
-    const { value, max } = this.system.heat;
-    if (max > 0 && before <= max && value > max)
-      await offerBurn(token, attacker);
-    return result;
-  };
-}
-
 /** Prints Lancer's damage card with the burn, to apply with a click. */
 async function offerBurn(token, attacker) {
   try {
@@ -94,17 +76,15 @@ export function initSystemCrusherHooks() {
       html.addEventListener("click", onClick, { capture: true });
     }
 
-    if (isCrusher && message.getFlag("lancer", "damageData")) {
-      const onClick = (event) => {
-        if (!event.target.closest(".lancer-damage-apply")) return;
-        const { target } = event.target.closest("[data-target]").dataset;
-        const token = fromUuidSync(target);
+    if (isCrusher && message.getFlag("lancer", "damageData"))
+      watchDamageCard(html, (token) => {
         const attacker = game.actors.get(message.speaker?.actor);
-        // Lancer doesn't let users damage actors that they don't own
-        if (attacker && token?.actor?.isOwner && token.actor.system.heat)
-          watchHeat(token, attacker);
-      };
-      html.addEventListener("click", onClick, { capture: true });
-    }
+        if (!attacker) return undefined;
+        // Offer the burn if the heat took the target over its Heat Cap
+        return async (before, { heat, maxHeat }) => {
+          if (maxHeat > 0 && before.heat <= maxHeat && heat > maxHeat)
+            await offerBurn(token, attacker);
+        };
+      });
   });
 }

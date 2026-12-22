@@ -60,6 +60,7 @@ These invades put an effect of their own on the target when they hit 🎯. It ha
 
 - **Shrike Code:** Until the end of its next turn, the target takes 2 heat whenever it makes a basic, weapon or tech attack. Lancer's damage card for the heat appears after the attack window is confirmed, before the attack is rolled. Click that card to apply the heat.
 - **Mirage:** Until the end of its next turn, the target treats one character as Invisible. The attacker chooses that character with a button on the attack card: itself, or an ally that is on the current scene. When the target attacks that character, its player gets a reminder to roll for the 50% chance to miss, before the attack window opens. Nobody gets Lancer's own Invisible status, because that would count for everyone.
+- **Stalk Prey:** The target treats the attacker as Invisible, with the same reminder as Mirage, until it damages the attacker. The effect ends by itself when that damage is applied from one of Lancer's damage cards. It can't tell where burn and other damage comes from, so remove the effect by hand if that ends it. Using it on a new target ends it on the earlier one.
 
 A GM must be online when a player hits a target they don't own. If there is none, a button on the attack card applies the effect later. The GM can undo it there too, and it can be removed by hand like any other effect. Effects that last until the end of the target's next turn follow the same rules as [Expire statuses](#after-a-hit).
 
@@ -92,6 +93,7 @@ Each automation has its own setting, so you can turn off the ones your table pre
 | **Smite**                    | Stunned stays plain text in the effect, and there are no saves or Apply button.    |
 | **Shrike Code**              | The target isn't marked, and takes no heat when it attacks.                        |
 | **Mirage**                   | There is no button to choose a character, and no reminder.                         |
+| **Stalk Prey**               | The target isn't marked, and gets no reminder.                                     |
 | **Roll saves**               | Logic Bomb and Smite have no buttons for saves, and no Apply button.               |
 | **Apply statuses button**    | Statuses are only applied by dragging them.                                        |
 | **Expire statuses**          | Statuses and lasting effects stay until they are removed by hand.                  |

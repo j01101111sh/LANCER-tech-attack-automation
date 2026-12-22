@@ -1,8 +1,10 @@
 import { initAdjacentDamageHooks } from "./actions/adjacent-damage.js";
 import { initDataSiphonHooks } from "./actions/data-siphon.js";
+import { initStalkPreyHooks } from "./actions/stalk-prey.js";
 import { initSystemCrusherHooks } from "./actions/system-crusher.js";
 import { initApplyStatusesHooks } from "./apply-statuses.js";
 import { initChatCardHooks } from "./chat-cards.js";
+import { initMarkHooks } from "./marks.js";
 import { initSaveHooks } from "./saves.js";
 import {
   initSceneLimitHooks,
@@ -36,7 +38,9 @@ Hooks.once("ready", function () {
   initDataSiphonHooks();
   initSystemCrusherHooks();
   initSaveHooks();
+  initMarkHooks();
   initApplyStatusesHooks();
+  initStalkPreyHooks();
   initAdjacentDamageHooks();
   initStatusExpiryHooks();
   initSceneLimitHooks();

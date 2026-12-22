@@ -17,6 +17,17 @@ export function canUseCardButtons(message) {
   return !!attacker?.isOwner && message.canUserModify(game.user, "update");
 }
 
+/**
+ * Finds the actor that a card is about. Unlinked tokens have an actor of their own,
+ * which Lancer's cards only identify by the token's ID.
+ */
+export function getCardActor(message) {
+  const { actor, token } = message.speaker ?? {};
+  const document =
+    token && game.scenes.map((s) => s.tokens.get(token)).find((t) => t?.actor);
+  return document?.actor ?? game.actors.get(actor);
+}
+
 /** Finds the tokens that an attack hit. Lancer saves the results on its card. */
 export function getHitTargetUuids(message) {
   const targets = message.getFlag("lancer", "attackData.targets") ?? [];

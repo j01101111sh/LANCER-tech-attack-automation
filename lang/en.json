@@ -41,6 +41,10 @@
         "name": "Mirage",
         "hint": "Add a button that chooses who the target of Mirage treats as Invisible, and remind the target when it attacks that character."
       },
+      "stalkPrey": {
+        "name": "Stalk Prey",
+        "hint": "Mark the target of Stalk Prey when it hits, remind it when it attacks the attacker, and remove the mark when it damages the attacker."
+      },
       "rollSaves": {
         "name": "Roll saves",
         "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
@@ -178,7 +182,9 @@
       "shrikeCode": "Until the end of its next turn, this character first takes 2 heat whenever it attacks.",
       "choose": "Choose Character for {invade}",
       "mirage": "Until the end of its next turn, this character treats {name} as Invisible.",
-      "invisible": "{attacker} treats {name} as Invisible. Roll for the 50% chance that the attack misses."
+      "invisible": "{attacker} treats {name} as Invisible. Roll for the 50% chance that the attack misses.",
+      "stalkPrey": "This character treats {name} as Invisible until it damages {name}. Remove this by hand if the damage didn't come from one of Lancer's damage cards.",
+      "removeByHand": "The effect on {name} has ended, but no GM is online to remove it."
     },
     "shrikeCode": {
       "noToken": "{name} takes 2 heat before this attack, but it has no token on the current scene. Add the heat by hand."
