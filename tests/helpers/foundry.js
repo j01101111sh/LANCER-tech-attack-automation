@@ -237,6 +237,26 @@ export function invade(
   });
 }
 
+/**
+ * Moves a token along the row of spaces, the way Foundry reports it to every client.
+ * Teleports aren't measured, so they count as no spaces.
+ */
+export async function moveToken(
+  { document: token },
+  position,
+  { action = "walk", method = "dragging", user = game.user } = {},
+) {
+  const { teleport } = CONFIG.Token.movement.actions[action];
+  const spaces = teleport ? 0 : Math.abs(position - token.position);
+  token.position = position;
+  const passed = { waypoints: [{ action }], spaces };
+  Hooks.callAll("moveToken", token, { method, passed }, {}, user);
+  await settle();
+}
+
+/** The newest chat message. */
+export const lastMessage = () => [...game.messages.values()].at(-1);
+
 /** Renders a message and returns its element. */
 export function render(message, content = "") {
   const html = document.createElement("li");
@@ -534,7 +554,7 @@ export function addTarget({
       actorLink: true,
       computeRange(other) {
         const [left, right] =
-          position < other.position ? [this, other] : [other, this];
+          this.position < other.position ? [this, other] : [other, this];
         return Math.max(0, right.position - (left.position + left.size - 1));
       },
     },
@@ -671,6 +691,21 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
     CONFIG: {
       queries: {},
       specialStatusEffects: { DEFEATED: "downandout" },
+      Token: {
+        movement: {
+          actions: {
+            walk: {},
+            blink: { teleport: true },
+            teleport: { teleport: true },
+            forced: { teleport: true },
+            displace: { teleport: true },
+          },
+        },
+      },
+    },
+    ChatMessage: {
+      create: async (source) => createMessage(source),
+      getSpeaker: ({ token }) => ({ actor: token.actor.id, token: token.id }),
     },
     fromUuid: async (uuid) => fromUuidSync(uuid),
     fromUuidSync: (uuid) =>
