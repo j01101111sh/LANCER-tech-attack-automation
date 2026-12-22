@@ -17,6 +17,10 @@ const AUTOMATIONS = {
     name: "Balance Control Lockout",
     hint: "Link the Prone and Immobilized statuses in the effect of Balance Control Lockout.",
   },
+  systemCrusher: {
+    name: "System Crusher",
+    hint: "Raise the heat of System Crusher to 4, and offer its 4 burn when that heat takes the target over its Heat Cap.",
+  },
   applyStatuses: {
     name: "Apply statuses button",
     hint: "Add a button that applies the statuses of the invades above to the targets that were hit. An invade whose own setting is off doesn't get the button.",
@@ -31,7 +35,7 @@ const AUTOMATIONS = {
   },
   invadeHeat: {
     name: "Roll invade heat",
-    hint: "Roll the 2 heat of an invade when it hits, and post Lancer's damage card. Applying the heat is still a click on that card.",
+    hint: "Roll the heat of an invade when it hits, and post Lancer's damage card. Applying the heat is still a click on that card.",
   },
 };
 

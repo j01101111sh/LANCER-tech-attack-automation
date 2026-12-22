@@ -5,8 +5,13 @@ import {
 } from "./actions/data-siphon.js";
 import { applyEjectPowerCores } from "./actions/eject-power-cores.js";
 import { applyFragmentSignal } from "./actions/fragment-signal.js";
-import { clearOfferedStatuses } from "./apply-statuses.js";
-import { registerInvadeHeatFlow, rollInvadeHeat } from "./invade-heat.js";
+import {
+  applySystemCrusher,
+  registerSystemCrusherSteps,
+} from "./actions/system-crusher.js";
+import { clearCardFlags } from "./chat-cards.js";
+import { registerDamageRollSteps } from "./damage-rolls.js";
+import { rollInvadeHeat } from "./invade-heat.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 
 const BEFORE_CARD = `${MODULE_ID}.beforeTechAttackCard`;
@@ -19,11 +24,12 @@ const AFTER_CARD = `${MODULE_ID}.afterTechAttackCard`;
  */
 export function registerTechAttackSteps(flowSteps, flows) {
   flowSteps.set(BEFORE_CARD, async (state) => {
-    clearOfferedStatuses();
+    clearCardFlags();
     try {
       if (isAutomationEnabled("balanceControlLockout"))
         applyBalanceControlLockout(state);
       if (isAutomationEnabled("ejectPowerCores")) applyEjectPowerCores(state);
+      if (isAutomationEnabled("systemCrusher")) applySystemCrusher(state);
       if (isAutomationEnabled("fragmentSignal")) applyFragmentSignal(state);
       if (isAutomationEnabled("dataSiphon")) prepareDataSiphonAttack(state);
     } catch (error) {
@@ -37,7 +43,7 @@ export function registerTechAttackSteps(flowSteps, flows) {
   });
   flowSteps.set(AFTER_CARD, async (state) => {
     clearDataSiphonAttack();
-    clearOfferedStatuses();
+    clearCardFlags();
     try {
       if (isAutomationEnabled("invadeHeat")) await rollInvadeHeat(state);
     } catch (error) {
@@ -47,7 +53,8 @@ export function registerTechAttackSteps(flowSteps, flows) {
     return true;
   });
 
-  registerInvadeHeatFlow(flowSteps, flows);
+  registerDamageRollSteps(flowSteps, flows);
+  registerSystemCrusherSteps(flowSteps, flows);
 
   const techAttack = flows.get("TechAttackFlow");
   techAttack.insertStepBefore("printTechAttackCard", BEFORE_CARD);

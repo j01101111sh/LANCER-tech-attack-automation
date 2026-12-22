@@ -5,7 +5,9 @@ import { MODULE_ID } from "../scripts/settings.js";
 import {
   addActor,
   addTarget,
+  click,
   connectGM,
+  render,
   setupFoundry,
   techAttack,
 } from "./helpers/foundry.js";
@@ -30,24 +32,10 @@ function invade(results, { item, action, attacker = addActor() } = {}) {
   });
 }
 
-/** Renders a message and returns its element. */
-function render(message) {
-  const html = document.createElement("li");
-  html.innerHTML = '<div class="message-content"></div>';
-  Hooks.callAll("renderChatMessageHTML", message, html, {});
-  return html;
-}
-
 const getButton = (message) =>
   render(message).querySelector(".apply-statuses-btn");
 const getUndoButton = (message) =>
   render(message).querySelector(".undo-statuses-btn");
-
-/** Clicks a button and waits for its async handler to finish. */
-async function click(button) {
-  button.click();
-  await new Promise((resolve) => setImmediate(resolve));
-}
 
 const statusesOf = (token) => [...token.actor.statuses].sort();
 

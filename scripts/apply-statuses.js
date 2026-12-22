@@ -1,4 +1,4 @@
-import { canUseCardButtons } from "./chat-cards.js";
+import { addCardFlags, canUseCardButtons } from "./chat-cards.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 import { extendExpiry, startExpiry } from "./status-expiry.js";
 import { STATUS_LIDS, getStatusId, hasStatus } from "./statuses.js";
@@ -31,24 +31,17 @@ const EFFECTS = {
   },
 };
 
-/**
- * The tech attack whose chat card is being printed, if its statuses can be
- * applied: the attacker's UUID and a key of `EFFECTS`.
- */
-let currentAttack = null;
-
 /** IDs of the messages whose statuses this client is changing right now. */
 const inProgress = new Set();
 
-/** Adds the Apply button to the card that is about to be printed. */
+/**
+ * Adds the Apply button to the card that is about to be printed.
+ * @param {object} state - The state of the tech attack.
+ * @param {string} effect - A key of `EFFECTS`.
+ */
 export function offerStatuses({ actor }, effect) {
   if (!isAutomationEnabled("applyStatuses")) return;
-  currentAttack = { attackerUuid: actor.uuid, effect };
-}
-
-/** Runs before and after a tech attack's chat card is printed. */
-export function clearOfferedStatuses() {
-  currentAttack = null;
+  addCardFlags(actor, { statusEffect: effect });
 }
 
 /** Finds the tokens that an attack hit. Lancer saves the results on its card. */
@@ -257,18 +250,6 @@ export function initApplyStatusesHooks() {
     const message = game.messages.get(messageId);
     return message ? applyStatuses(message) : ["The message no longer exists."];
   };
-
-  Hooks.on("preCreateChatMessage", (message, data, options, userId) => {
-    if (!currentAttack || userId !== game.user.id) return;
-
-    // Another message could be created while the card is being printed
-    const attackerUuid = message.getFlag("lancer", "attackData.attackerUuid");
-    if (attackerUuid !== currentAttack.attackerUuid) return;
-
-    message.updateSource({
-      flags: { [MODULE_ID]: { statusEffect: currentAttack.effect } },
-    });
-  });
 
   Hooks.on("renderChatMessageHTML", addStatusButtons);
 }

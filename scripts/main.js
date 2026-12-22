@@ -1,5 +1,7 @@
 import { initDataSiphonHooks } from "./actions/data-siphon.js";
+import { initSystemCrusherHooks } from "./actions/system-crusher.js";
 import { initApplyStatusesHooks } from "./apply-statuses.js";
+import { initChatCardHooks } from "./chat-cards.js";
 import { registerSettings } from "./settings.js";
 import { initStatusExpiryHooks } from "./status-expiry.js";
 import { registerTechAttackSteps } from "./tech-attack-flow.js";
@@ -23,7 +25,9 @@ Hooks.once("ready", function () {
     "LANCER Tech Attack Automation | Ready! Firing up automation hooks.",
   );
 
+  initChatCardHooks();
   initDataSiphonHooks();
+  initSystemCrusherHooks();
   initApplyStatusesHooks();
   initStatusExpiryHooks();
 });

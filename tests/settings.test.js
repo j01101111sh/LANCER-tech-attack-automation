@@ -42,6 +42,17 @@ const AUTOMATIONS = {
     },
     isAutomated: (message) => message.content.includes("@UUID"),
   },
+  systemCrusher: {
+    attack: {
+      item: CHOMOLUNGMA,
+      data: {
+        invade: true,
+        action: { name: "System Crusher" },
+        effect: "Heat",
+      },
+    },
+    isAutomated: (message) => !!message.getFlag(MODULE_ID, "systemCrusher"),
+  },
   dataSiphon: {
     attack: {},
     isAutomated: (message) =>

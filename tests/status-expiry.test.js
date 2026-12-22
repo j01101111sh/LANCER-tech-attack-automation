@@ -6,7 +6,9 @@ import { initStatusExpiryHooks } from "../scripts/status-expiry.js";
 import {
   addActor,
   addTarget,
+  click,
   connectGM,
+  render,
   setupFoundry,
   startCombat,
   techAttack,
@@ -25,11 +27,7 @@ async function applyInvade(target, attack = {}) {
       ...attack.data,
     },
   });
-  const html = document.createElement("li");
-  html.innerHTML = '<div class="message-content"></div>';
-  Hooks.callAll("renderChatMessageHTML", message, html, {});
-  html.querySelector(".apply-statuses-btn").click();
-  await new Promise((resolve) => setImmediate(resolve));
+  await click(render(message).querySelector(".apply-statuses-btn"));
 }
 
 const applyLockout = (target) =>
