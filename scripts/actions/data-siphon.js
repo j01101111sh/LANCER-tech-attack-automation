@@ -1,5 +1,6 @@
 /**
- * Runs Lancer's built-in Scan on each target, one at a time.
+ * Runs Lancer's built-in Scan on each target, one at a time. The resulting chat
+ * cards are visible to everyone.
  * @param {Actor} attacker - The actor performing the scan.
  * @param {string[]} targetIds - IDs of the tokens to scan.
  */
@@ -19,6 +20,17 @@ async function scanTargets(attacker, targetIds) {
       continue;
     }
 
+    // Lancer's Scan follows the user's chat visibility setting, but Data Siphon
+    // results are always public. Only this scan's card is changed.
+    const hookId = Hooks.on("preCreateChatMessage", (message) => {
+      if (
+        message.speaker?.actor !== attacker.id ||
+        !message.content?.includes("scan-result")
+      )
+        return;
+      message.updateSource({ whisper: [], blind: false, flavor: "" });
+    });
+
     try {
       await attacker.beginScanFlow(token);
     } catch (error) {
@@ -27,6 +39,8 @@ async function scanTargets(attacker, targetIds) {
       ui.notifications.error(
         `Data Siphon: The scan of ${token.name} failed. See the console for details.`,
       );
+    } finally {
+      Hooks.off("preCreateChatMessage", hookId);
     }
   }
 }
