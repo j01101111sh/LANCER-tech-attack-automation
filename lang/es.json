@@ -57,6 +57,10 @@
         "name": "Jam Cockpit",
         "hint": "Marca al objetivo de Jam Cockpit cuando impacta y añade un botón para el chequeo de Ingeniería que lo termina."
       },
+      "disableLifeSupport": {
+        "name": "Disable Life Support",
+        "hint": "Marca al objetivo de Disable Life Support cuando impacta, añade la dificultad a sus salvaciones y añade un botón para el chequeo de Sistemas que lo termina."
+      },
       "rollSaves": {
         "name": "Tirar salvaciones",
         "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
@@ -199,7 +203,9 @@
       "removeByHand": "El efecto sobre {name} ha terminado, pero no hay ningún DJ en línea para retirarlo.",
       "banish": "Hasta el final de su siguiente turno, este personaje recibe 2 de calor por cada espacio que se mueva voluntariamente, hasta un máximo de 6.",
       "moltenPuncture": "Hasta el final de su siguiente turno, este personaje recibe 2 de quemadura por cada espacio que se mueva voluntariamente, hasta un máximo de 6.",
-      "jamCockpit": "Nadie puede montar ni desmontar de este personaje hasta que se arregle su cabina con un chequeo de Ingeniería superado como acción completa."
+      "jamCockpit": "Nadie puede montar ni desmontar de este personaje hasta que se arregle su cabina con un chequeo de Ingeniería superado como acción completa.",
+      "disableLifeSupport": "Este personaje tiene +1 de dificultad en todas las salvaciones hasta que se reinicie su soporte vital con un chequeo de Sistemas superado como acción rápida.",
+      "saveDifficulty": "{name} tiene +1 de dificultad en las salvaciones. Si esta tirada es una salvación, añádelo en la ventana."
     },
     "shrikeCode": {
       "noToken": "{name} recibe 2 de calor antes de este ataque, pero no tiene ningún token en la escena actual. Añade el calor a mano."
@@ -224,7 +230,8 @@
       "active": "{name}: sigue afectado",
       "ended": "{name}: ya no está afectado",
       "fullAction": "Acción completa: tirar chequeo de {stat} ({target}+)",
-      "alreadyEnded": "El efecto ya ha terminado."
+      "alreadyEnded": "El efecto ya ha terminado.",
+      "quickAction": "Acción rápida: tirar chequeo de {stat} ({target}+)"
     }
   }
 }

@@ -19,6 +19,7 @@ const AUTOMATIONS = [
   "banish",
   "moltenPuncture",
   "jamCockpit",
+  "disableLifeSupport",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",

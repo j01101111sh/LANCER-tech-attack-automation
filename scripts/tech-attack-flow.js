@@ -67,7 +67,7 @@ export function registerTechAttackSteps(flowSteps, flows) {
 
   registerDamageRollSteps(flowSteps, flows);
   registerSystemCrusherSteps(flowSteps, flows);
-  registerStatRolls(flows);
+  registerStatRolls(flowSteps, flows);
   registerAttackSteps(flowSteps, flows);
 
   const techAttack = flows.get("TechAttackFlow");

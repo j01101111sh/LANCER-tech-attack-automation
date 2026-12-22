@@ -146,7 +146,11 @@ async function rollSave(message, { id, uuid }) {
   const canEdit = message.canUserModify(game.user, "update");
   if (!canEdit && !game.users.activeGM) return [{ key: "saves.gmNeeded" }];
 
-  const total = await rollStat(token.actor, { title: localize(title), stat });
+  const total = await rollStat(token.actor, {
+    title: localize(title),
+    stat,
+    isSave: true,
+  });
   if (total === null) return [];
   const succeeded = total >= target;
 

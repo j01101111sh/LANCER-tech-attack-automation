@@ -54,6 +54,12 @@ const MARKS = {
     lasts: true,
     endCheck: { stat: "eng", action: "endChecks.fullAction" },
   },
+  disableLifeSupport: {
+    img: "icons/svg/degen.svg",
+    description: "marks.disableLifeSupport",
+    lasts: true,
+    endCheck: { stat: "sys", action: "endChecks.quickAction" },
+  },
 };
 
 /** Whether an invade puts an effect of its own on the target. */

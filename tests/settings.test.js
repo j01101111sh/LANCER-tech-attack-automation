@@ -85,6 +85,11 @@ const AUTOMATIONS = {
   banish: marks("banish", "ms_viral_logic_suite", "Banish"),
   moltenPuncture: marks("moltenPuncture", "ms_immolate", "Molten Puncture"),
   jamCockpit: marks("jamCockpit", "t_hacker", "Jam Cockpit"),
+  disableLifeSupport: marks(
+    "disableLifeSupport",
+    "t_hacker",
+    "Disable Life Support",
+  ),
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },

@@ -66,6 +66,9 @@ These invades put an effect of their own on the target when they hit 🎯. It ha
   - Undoing a move and Lancer's Forced Move don't ask. A teleport counts as one space.
 - **Molten Puncture:** The same as Banish, with burn instead of heat.
 - **Jam Cockpit:** The effect explains that nobody can Mount or Dismount the target. It lasts until the target succeeds on an Engineering check as a full action. Whoever owns the target gets a button for that check on the attack card, which opens Lancer's own window. Success is 10 or higher.
+- **Disable Life Support:** The target has +1 Difficulty on all saves, until it succeeds on a Systems check as a quick action. The button for that check works like the one of Jam Cockpit.
+  - Saves that this module rolls include the Difficulty. You can see it in Lancer's window.
+  - For other rolls with a stat, whoever rolls gets a reminder to add it if the roll is a save, because Lancer rolls checks and saves the same way.
 
 A GM must be online when a player hits a target they don't own. If there is none, a button on the attack card applies the effect later. The GM can undo it there too, and it can be removed by hand like any other effect. Effects that last until the end of the target's next turn follow the same rules as [Expire statuses](#after-a-hit).
 
@@ -102,6 +105,7 @@ Each automation has its own setting, so you can turn off the ones your table pre
 | **Banish**                   | The target isn't marked, and moving has no effect.                                 |
 | **Molten Puncture**          | The target isn't marked, and moving has no effect.                                 |
 | **Jam Cockpit**              | The target isn't marked, and there is no button for the check.                     |
+| **Disable Life Support**     | The target isn't marked, and its saves don't change.                               |
 | **Roll saves**               | Logic Bomb and Smite have no buttons for saves, and no Apply button.               |
 | **Apply statuses button**    | Statuses are only applied by dragging them.                                        |
 | **Expire statuses**          | Statuses and lasting effects stay until they are removed by hand.                  |
