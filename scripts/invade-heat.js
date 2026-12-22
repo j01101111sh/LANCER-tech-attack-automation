@@ -4,6 +4,7 @@ import {
   isSystemCrusher,
 } from "./actions/system-crusher.js";
 import { rollDamage } from "./damage-rolls.js";
+import { localize } from "./i18n.js";
 import { isAutomationEnabled } from "./settings.js";
 
 /**
@@ -24,7 +25,7 @@ export async function rollInvadeHeat(state) {
   await rollDamage(
     actor,
     {
-      title: `${item?.name || actor.name} DAMAGE`,
+      title: localize("damage.title", { name: item?.name || actor.name }),
       invade: true,
       hit_results: hits,
       damage: crusher ? SYSTEM_CRUSHER_HEAT : [{ type: "Heat", val: "2" }],

@@ -4,6 +4,7 @@ import {
   getHitTargetUuids,
   runButton,
 } from "./chat-cards.js";
+import { localize } from "./i18n.js";
 import { allowsSave, getFailedSavers, hasSaves } from "./saves.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 import { extendExpiry, startExpiry } from "./status-expiry.js";
@@ -16,7 +17,8 @@ const QUERY_TIMEOUT = 10_000;
 const LASTING_STATUSES = [STATUS_LIDS.prone];
 
 /**
- * The invades that have an Apply button, by their key in `INVADES`. If characters
+ * The invades that have an Apply button, by their key in `INVADES`. `label` is the
+ * key of the button's text. If characters
  * can save against one, the button is only for those that failed. `getStatuses`
  * returns the statuses that a target gets, which can depend on the ones it already
  * has. They last until the end of its next turn, or with `untilAlone`, until it
@@ -24,31 +26,31 @@ const LASTING_STATUSES = [STATUS_LIDS.prone];
  */
 const EFFECTS = {
   balanceControlLockout: {
-    label: "Apply Prone or Immobilized",
+    label: "applyStatuses.proneOrImmobilized",
     getStatuses: (actor) =>
       hasStatus(actor, STATUS_LIDS.prone)
         ? [STATUS_LIDS.immobilized]
         : [STATUS_LIDS.prone],
   },
   ejectPowerCores: {
-    label: "Apply Jammed",
+    label: "applyStatuses.jammed",
     getStatuses: () => [STATUS_LIDS.jammed],
   },
   fragmentSignal: {
-    label: "Apply Impaired and Slowed",
+    label: "applyStatuses.impairedAndSlowed",
     getStatuses: () => [STATUS_LIDS.impaired, STATUS_LIDS.slowed],
   },
   logicBomb: {
-    label: "Apply Slowed",
+    label: "applyStatuses.slowed",
     getStatuses: () => [STATUS_LIDS.slowed],
     untilAlone: true,
   },
   smite: {
-    label: "Apply Stunned",
+    label: "applyStatuses.stunned",
     getStatuses: () => [STATUS_LIDS.stunned],
   },
   terrify: {
-    label: "Apply Impaired",
+    label: "applyStatuses.impaired",
     getStatuses: () => [STATUS_LIDS.impaired],
   },
 };
@@ -102,7 +104,7 @@ async function getPendingTokens(message) {
 /**
  * Applies an attack's statuses to the targets that get them. The current user must own
  * those targets.
- * @returns {Promise<string[]>} Warnings for the user who clicked the button.
+ * @returns {Promise<Text[]>} Warnings for the user who clicked the button.
  */
 async function applyStatuses(message) {
   const effect = EFFECTS[message.getFlag(MODULE_ID, "statusEffect")];
@@ -112,7 +114,7 @@ async function applyStatuses(message) {
   inProgress.add(message.id);
   try {
     const tokens = await getPendingTokens(message);
-    if (tokens.length === 0) return ["The targets no longer exist."];
+    if (tokens.length === 0) return [{ key: "applyStatuses.targetsGone" }];
 
     const warnings = [];
     const appliedEffects = [...(getAppliedEffects(message) ?? [])];
@@ -140,7 +142,10 @@ async function applyStatuses(message) {
           error,
         );
         failed = true;
-        warnings.push(`Couldn't apply every status to ${token.name}.`);
+        warnings.push({
+          key: "applyStatuses.applyFailed",
+          data: { name: token.name },
+        });
       }
       if (!failed || effectIds.length > 0)
         appliedEffects.push({ uuid: token.uuid, effectIds });
@@ -159,7 +164,7 @@ async function applyStatuses(message) {
 /**
  * Removes the statuses that the Apply button added, and makes it usable again.
  * Only for GMs, who can edit every target.
- * @returns {Promise<string[]>} Warnings for the user who clicked the button.
+ * @returns {Promise<Text[]>} Warnings for the user who clicked the button.
  */
 async function undoStatuses(message) {
   const appliedEffects = getAppliedEffects(message);
@@ -180,7 +185,10 @@ async function undoStatuses(message) {
           "Lancer Tech Attack Automation | Removing statuses failed:",
           error,
         );
-        warnings.push(`Couldn't remove every status from ${token.name}.`);
+        warnings.push({
+          key: "applyStatuses.undoFailed",
+          data: { name: token.name },
+        });
         remaining.push({ uuid, effectIds });
       }
     }
@@ -206,7 +214,7 @@ async function requestStatuses(message) {
     return applyStatuses(message);
 
   const gm = game.users.activeGM;
-  if (!gm) return ["A GM must be online to apply statuses to these targets."];
+  if (!gm) return [{ key: "applyStatuses.gmNeeded" }];
   return gm.query(
     APPLY_QUERY,
     { messageId: message.id },
@@ -228,14 +236,14 @@ function addStatusButtons(message, html) {
         <button class="apply-statuses-btn flow-button lancer-button" ${canApply ? "" : "disabled"}>
             ${
               canApply
-                ? `<i class="fas fa-bolt"></i> ${effect.label}`
-                : '<i class="fas fa-check"></i> Statuses Applied'
+                ? `<i class="fas fa-bolt"></i> ${localize(effect.label)}`
+                : `<i class="fas fa-check"></i> ${localize("applyStatuses.applied")}`
             }
         </button>
         ${
           canUndo
-            ? `<button class="undo-statuses-btn flow-button lancer-button" title="Remove the statuses that this card applied">
-                <i class="fas fa-undo"></i> Undo
+            ? `<button class="undo-statuses-btn flow-button lancer-button">
+                <i class="fas fa-undo"></i> ${localize("applyStatuses.undo")}
             </button>`
             : ""
         }
@@ -244,13 +252,19 @@ function addStatusButtons(message, html) {
   html
     .querySelector(".apply-statuses-btn")
     ?.addEventListener("click", (event) =>
-      runButton(event, "Apply statuses", () => requestStatuses(message)),
+      runButton(event, localize("applyStatuses.title"), () =>
+        requestStatuses(message),
+      ),
     );
-  html
-    .querySelector(".undo-statuses-btn")
-    ?.addEventListener("click", (event) =>
-      runButton(event, "Undo statuses", () => undoStatuses(message)),
-    );
+
+  const undoButton = html.querySelector(".undo-statuses-btn");
+  if (!undoButton) return;
+  undoButton.title = localize("applyStatuses.undoHint");
+  undoButton.addEventListener("click", (event) =>
+    runButton(event, localize("applyStatuses.undoTitle"), () =>
+      undoStatuses(message),
+    ),
+  );
 }
 
 export function initApplyStatusesHooks() {
@@ -258,7 +272,9 @@ export function initApplyStatusesHooks() {
   // the GM's. It only names a message, whose flags say what to apply to whom.
   CONFIG.queries[APPLY_QUERY] = async ({ messageId }) => {
     const message = game.messages.get(messageId);
-    return message ? applyStatuses(message) : ["The message no longer exists."];
+    return message
+      ? applyStatuses(message)
+      : [{ key: "notifications.messageGone" }];
   };
 
   Hooks.on("renderChatMessageHTML", addStatusButtons);

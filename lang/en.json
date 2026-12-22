@@ -1,0 +1,155 @@
+{
+  "lancer-tech-attack-automation": {
+    "settings": {
+      "fragmentSignal": {
+        "name": "Fragment Signal",
+        "hint": "Add the description of Fragment Signal, with links to its statuses, to basic invades."
+      },
+      "ejectPowerCores": {
+        "name": "Eject Power Cores",
+        "hint": "Link the Jammed status in the effect of Eject Power Cores."
+      },
+      "adjacentDamage": {
+        "name": "Eject Power Cores damage",
+        "hint": "Add a button to Eject Power Cores that deals 2 energy damage to the characters adjacent to the target."
+      },
+      "balanceControlLockout": {
+        "name": "Balance Control Lockout",
+        "hint": "Link the Prone and Immobilized statuses in the effect of Balance Control Lockout."
+      },
+      "systemCrusher": {
+        "name": "System Crusher",
+        "hint": "Raise the heat of System Crusher to 4, and offer its 4 burn when that heat takes the target over its Heat Cap."
+      },
+      "terrify": {
+        "name": "Terrify",
+        "hint": "Link the Impaired status in the effect of Terrify."
+      },
+      "logicBomb": {
+        "name": "Logic Bomb",
+        "hint": "Link the Slowed status in the effect of Logic Bomb."
+      },
+      "smite": {
+        "name": "Smite",
+        "hint": "Link the Stunned status in the effect of Smite."
+      },
+      "rollSaves": {
+        "name": "Roll saves",
+        "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
+      },
+      "applyStatuses": {
+        "name": "Apply statuses button",
+        "hint": "Add a button that applies the statuses of the invades above to the targets that were hit. An invade whose own setting is off doesn't get the button. Logic Bomb and Smite only get it while Roll saves is on, for characters that failed."
+      },
+      "expireStatuses": {
+        "name": "Expire statuses",
+        "hint": "Remove the statuses that the button above applied at the end of the target's next turn. Slowed from Logic Bomb ends when the target ends a turn away from other characters. Prone stays until it is removed by hand."
+      },
+      "sceneLimits": {
+        "name": "Track 1/scene limits",
+        "hint": "Warn when Eject Power Cores, System Crusher, Smite or the Immobilized of Balance Control Lockout is used on the same character again in a scene. The attack can still be made."
+      },
+      "dataSiphon": {
+        "name": "Data Siphon",
+        "hint": "Add a button that scans hostile targets to tech attacks made by characters with the Data Siphon trait."
+      },
+      "invadeHeat": {
+        "name": "Roll invade heat",
+        "hint": "Roll the heat of an invade when it hits, and post Lancer's damage card. Applying the heat is still a click on that card."
+      }
+    },
+    "notifications": {
+      "format": "{title}: {message}",
+      "error": "Something went wrong. See the console for details.",
+      "messageGone": "The message no longer exists.",
+      "targetNotOnScene": "The target isn't on the current scene."
+    },
+    "fragmentSignal": {
+      "effect": "You feed false targeting data, phantom enemies, and rogue code into the target. They become {impaired} and {slowed} until the end of their next turn.",
+      "impaired": "Impaired",
+      "slowed": "Slowed"
+    },
+    "damage": {
+      "title": "{name} DAMAGE"
+    },
+    "tokenList": {
+      "entry": "{name} ({range})",
+      "target": "target",
+      "adjacent": "adjacent",
+      "spacesAway": "{count} spaces away"
+    },
+    "adjacentDamage": {
+      "button": "Damage Adjacent Characters",
+      "windowTitle": "{invade}: Adjacent Characters",
+      "windowHint": "Choose who takes 2 energy damage. Elevation isn't checked.",
+      "confirm": "Roll Damage",
+      "nobodyNear": "There is nobody near the target."
+    },
+    "systemCrusher": {
+      "burnTitle": "SYSTEM CRUSHER BURN",
+      "burnFailed": "{name} exceeded its Heat Cap, but the 4 burn couldn't be rolled."
+    },
+    "saves": {
+      "stats": {
+        "hull": { "name": "Hull", "short": "HULL" },
+        "agi": { "name": "Agility", "short": "AGI" },
+        "sys": { "name": "Systems", "short": "SYS" },
+        "eng": { "name": "Engineering", "short": "ENG" }
+      },
+      "choose": "Choose Who Has to Save",
+      "windowTitle": "{invade}: Characters in the Burst",
+      "windowHint": "Choose who has to save. Elevation isn't checked.",
+      "confirm": "Ask for Saves",
+      "pending": "{name}: Has to save",
+      "succeeded": "{name}: Saved",
+      "failed": "{name}: Failed",
+      "roll": "Roll {stat} Save ({target}+)",
+      "rollTitle": "{invade} :: {stat}",
+      "listLocked": "A character has already saved, so the list can't change.",
+      "alreadyRolled": "This save was already rolled.",
+      "notNeeded": "This character doesn't have to save anymore.",
+      "characterGone": "The character no longer exists.",
+      "gmNeeded": "A GM must be online to save the result.",
+      "notRecorded": "The result wasn't saved, because no GM is online."
+    },
+    "applyStatuses": {
+      "title": "Apply statuses",
+      "undoTitle": "Undo statuses",
+      "proneOrImmobilized": "Apply Prone or Immobilized",
+      "jammed": "Apply Jammed",
+      "impairedAndSlowed": "Apply Impaired and Slowed",
+      "slowed": "Apply Slowed",
+      "stunned": "Apply Stunned",
+      "impaired": "Apply Impaired",
+      "applied": "Statuses Applied",
+      "undo": "Undo",
+      "undoHint": "Remove the statuses that this card applied",
+      "targetsGone": "The targets no longer exist.",
+      "gmNeeded": "A GM must be online to apply statuses to these targets.",
+      "applyFailed": "Couldn't apply every status to {name}.",
+      "undoFailed": "Couldn't remove every status from {name}.",
+      "expireFailed": "Couldn't expire {status} on {name}. Remove it by hand if needed."
+    },
+    "sceneLimits": {
+      "balanceControlLockout": "{names}: already Immobilized by Balance Control Lockout this scene. It can only Immobilize each character 1/scene.",
+      "ejectPowerCores": "{names}: already hit by Eject Power Cores this scene. It can only be used 1/scene on each character.",
+      "systemCrusher": "{names}: already hit by System Crusher this scene. It can only be used 1/scene on each character.",
+      "smite": "{names}: already hit by Smite this scene. It can only Stun each character 1/scene.",
+      "menuName": "1/scene limits",
+      "menuHint": "Clear the recorded uses of 1/scene invades. This also happens when a combat ends.",
+      "reset": "Reset Limits",
+      "windowTitle": "Reset 1/scene Limits",
+      "confirm": "Start a new scene? Invades that are limited to 1/scene can then be used on every character again.",
+      "done": "The 1/scene limits were reset."
+    },
+    "dataSiphon": {
+      "button": "Execute Data Siphon",
+      "used": "Data Siphon Used",
+      "ping": "Ping Target",
+      "targetGone": "Target token is no longer on the current scene.",
+      "noTargets": "None of the targets are on the current scene.",
+      "notNpc": "{name} can't be scanned because it isn't an NPC.",
+      "scanFailed": "The scan of {name} failed. See the console for details."
+    }
+  }
+}

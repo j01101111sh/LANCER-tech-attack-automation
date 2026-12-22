@@ -1,5 +1,6 @@
 import { addCardFlags } from "../chat-cards.js";
 import { rollDamage } from "../damage-rolls.js";
+import { localize, localizeNotification } from "../i18n.js";
 import { MODULE_ID } from "../settings.js";
 import { getInvadeKey } from "./invades.js";
 
@@ -63,14 +64,17 @@ function watchHeat(token, attacker) {
 async function offerBurn(token, attacker) {
   try {
     await rollDamage(attacker, {
-      title: "SYSTEM CRUSHER BURN",
+      title: localize("systemCrusher.burnTitle"),
       hit_results: [{ target: token.object, total: "10", hit: true }],
       damage: [{ type: "Burn", val: "4" }],
     });
   } catch (error) {
     console.error("Lancer Tech Attack Automation | Burn roll failed:", error);
     ui.notifications.warn(
-      `System Crusher: ${token.name} exceeded its Heat Cap, but the 4 burn couldn't be rolled.`,
+      localizeNotification(localize("settings.systemCrusher.name"), {
+        key: "systemCrusher.burnFailed",
+        data: { name: token.name },
+      }),
     );
   }
 }

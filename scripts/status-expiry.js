@@ -1,3 +1,4 @@
+import { localize } from "./i18n.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 import { isCharacter } from "./tokens.js";
 
@@ -106,7 +107,10 @@ async function endTurn({ actor, token }) {
         error,
       );
       ui.notifications.warn(
-        `Couldn't expire ${effect.name} on ${actor.name}. Remove it by hand if needed.`,
+        localize("applyStatuses.expireFailed", {
+          status: effect.name,
+          name: actor.name,
+        }),
       );
     }
   }

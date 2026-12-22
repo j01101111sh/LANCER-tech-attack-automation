@@ -41,7 +41,7 @@ export function hasStatus(actor, lids) {
  * @param {string} label - The text of the link.
  * @returns {string|null} The link, or null if the world doesn't have the status.
  */
-function getStatusLink(lids, label) {
+export function getStatusLink(lids, label) {
   const entry = findStatus(lids);
   if (!entry) {
     console.warn(
@@ -53,7 +53,8 @@ function getStatusLink(lids, label) {
 }
 
 /**
- * Links the first mention of a status in some text. The text is unchanged if it
+ * Links the first mention of a status in some text. The label has to match how the
+ * Lancer data mentions the status, so it isn't translated. The text is unchanged if it
  * doesn't mention the status, or if the world doesn't have it.
  */
 export function linkStatus(text, lids, label) {

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { initChatCardHooks } from "../../scripts/chat-cards.js";
 import { registerSceneLimitSettings } from "../../scripts/scene-limits.js";
@@ -29,6 +30,30 @@ const STATUSES = [
   { _id: "id-slowed", name: "Slowed", system: { lid: "slow" } },
   { _id: "id-stunned", name: "Stunned", system: { lid: "stunned" } },
 ];
+
+const ENGLISH = JSON.parse(
+  readFileSync(new URL("../../lang/en.json", import.meta.url), "utf8"),
+);
+
+/** Finds an English text by its full key, which starts with the module's ID. */
+export function getEnglish(key) {
+  return key.split(".").reduce((value, part) => value?.[part], ENGLISH);
+}
+
+/**
+ * Foundry's localization. Foundry shows the key or the placeholder if something is
+ * missing, but this throws an error so that tests notice.
+ */
+const i18n = {
+  format(key, data) {
+    const text = getEnglish(key);
+    if (typeof text !== "string") throw new Error(`Missing text: ${key}`);
+    return text.replace(/\{(\w+)\}/g, (_, name) => {
+      if (!(name in data)) throw new Error(`Missing ${name} for ${key}`);
+      return data[name];
+    });
+  },
+};
 
 /** The parts of Lancer's flows that let modules add steps to them. */
 class FlowMock {
@@ -571,6 +596,7 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
     CONST: { TOKEN_DISPOSITIONS: DISPOSITIONS },
     game: {
       system: { id: "lancer" },
+      i18n,
       user,
       damageWindows: 0,
       damageCards: [],

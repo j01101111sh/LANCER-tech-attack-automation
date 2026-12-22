@@ -1,3 +1,5 @@
+import { localize } from "./i18n.js";
+
 /** Whether an actor is a character. Of all deployables, only drones are. */
 export function isCharacter(actor) {
   return actor.type !== "deployable" || actor.system.type === "Drone";
@@ -47,8 +49,9 @@ export function findNearbyTokens(targets, maxRange) {
 }
 
 function describeRange({ range, isTarget }) {
-  if (isTarget) return "target";
-  return range <= 1 ? "adjacent" : `${Math.ceil(range)} spaces away`;
+  if (isTarget) return localize("tokenList.target");
+  if (range <= 1) return localize("tokenList.adjacent");
+  return localize("tokenList.spacesAway", { count: Math.ceil(range) });
 }
 
 /**
@@ -63,9 +66,9 @@ function describeRange({ range, isTarget }) {
  */
 export async function pickTokens(nearby, { title, hint, ok, isPreselected }) {
   const content = document.createElement("div");
-  const text = document.createElement("p");
-  text.textContent = hint;
-  content.append(text);
+  const intro = document.createElement("p");
+  intro.textContent = hint;
+  content.append(intro);
   for (const entry of nearby) {
     const { token } = entry;
     const label = document.createElement("label");
@@ -76,7 +79,11 @@ export async function pickTokens(nearby, { title, hint, ok, isPreselected }) {
     input.name = token.id;
     // This is the attribute because Foundry may copy the HTML of the list
     input.toggleAttribute("checked", isPreselected(entry));
-    label.append(input, ` ${token.name} (${describeRange(entry)})`);
+    const text = localize("tokenList.entry", {
+      name: token.name,
+      range: describeRange(entry),
+    });
+    label.append(input, ` ${text}`);
     content.append(label);
   }
 

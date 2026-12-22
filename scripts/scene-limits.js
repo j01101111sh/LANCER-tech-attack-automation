@@ -1,5 +1,6 @@
 import { getInvadeKey } from "./actions/invades.js";
 import { addCardFlags } from "./chat-cards.js";
+import { localize } from "./i18n.js";
 import { getFailedSavers, hasSaves } from "./saves.js";
 import { MODULE_ID } from "./settings.js";
 import { STATUS_LIDS, hasStatus } from "./statuses.js";
@@ -13,28 +14,23 @@ const SCENE_NUMBER = "sceneNumber";
 /**
  * The invades that can only be used once per scene on each character, by their key
  * in `INVADES`. `counts` says if a hit on an actor uses up its limit, and is
- * always true if left out. `warning` follows the names of the targets that were
- * already affected.
+ * always true if left out. `warning` is the key of the warning's text.
  */
 const LIMITS = {
   balanceControlLockout: {
     // Only Immobilizing is limited, which needs a target that is already Prone
     counts: (actor) => hasStatus(actor, STATUS_LIDS.prone),
-    warning:
-      "already Immobilized by Balance Control Lockout this scene. It can only Immobilize each character 1/scene.",
+    warning: "sceneLimits.balanceControlLockout",
   },
   ejectPowerCores: {
-    warning:
-      "already hit by Eject Power Cores this scene. It can only be used 1/scene on each character.",
+    warning: "sceneLimits.ejectPowerCores",
   },
   systemCrusher: {
-    warning:
-      "already hit by System Crusher this scene. It can only be used 1/scene on each character.",
+    warning: "sceneLimits.systemCrusher",
   },
   smite: {
     // This is about hits because the save isn't known if the saves setting is off
-    warning:
-      "already hit by Smite this scene. It can only Stun each character 1/scene.",
+    warning: "sceneLimits.smite",
   },
 };
 
@@ -71,7 +67,7 @@ function findUses(key, limit, tokens) {
 
 function getWarning(limit, tokens) {
   const names = tokens.map((token) => token.name).join(", ");
-  return `${names}: ${limit.warning}`;
+  return localize(limit.warning, { names });
 }
 
 /** Warns the attacker before the roll, while the attack can still be canceled. */
@@ -132,22 +128,22 @@ export function registerSceneLimitSettings() {
   class ResetSceneLimits extends foundry.applications.api.ApplicationV2 {
     async render() {
       const confirmed = await foundry.applications.api.DialogV2.confirm({
-        window: { title: "Reset 1/scene Limits" },
-        content:
-          "<p>Start a new scene? Invades that are limited to 1/scene can then be used on every character again.</p>",
+        window: { title: localize("sceneLimits.windowTitle") },
+        content: `<p>${localize("sceneLimits.confirm")}</p>`,
         rejectClose: false,
       });
       if (confirmed) {
         await resetSceneLimits();
-        ui.notifications.info("The 1/scene limits were reset.");
+        ui.notifications.info(localize("sceneLimits.done"));
       }
       return this;
     }
   }
   game.settings.registerMenu(MODULE_ID, "resetSceneLimits", {
-    name: "1/scene limits",
-    label: "Reset Limits",
-    hint: "Clear the recorded uses of 1/scene invades. This also happens when a combat ends.",
+    // Foundry translates these when it shows them
+    name: `${MODULE_ID}.sceneLimits.menuName`,
+    label: `${MODULE_ID}.sceneLimits.reset`,
+    hint: `${MODULE_ID}.sceneLimits.menuHint`,
     icon: "fas fa-undo",
     type: ResetSceneLimits,
     restricted: true,
