@@ -1,9 +1,13 @@
 import { canUseCardButtons } from "./chat-cards.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
+import { extendExpiry, startExpiry } from "./status-expiry.js";
 import { STATUS_LIDS, getStatusId, hasStatus } from "./statuses.js";
 
 const APPLY_QUERY = `${MODULE_ID}.applyStatuses`;
 const QUERY_TIMEOUT = 10_000;
+
+/** Statuses that don't end by themselves. Targets have to stand up from Prone. */
+const LASTING_STATUSES = [STATUS_LIDS.prone];
 
 /**
  * The invades that have an Apply button. `getStatuses` returns the statuses that
@@ -92,12 +96,16 @@ async function applyStatuses(message) {
       const effectIds = [];
       try {
         for (const lids of effect.getStatuses(token.actor)) {
+          const statusId = getStatusId(lids);
           // This only returns an active effect if it added one
-          const added = await token.actor.toggleStatusEffect(
-            getStatusId(lids),
-            { active: true },
-          );
+          const added = await token.actor.toggleStatusEffect(statusId, {
+            active: true,
+          });
           if (added?.id) effectIds.push(added.id);
+
+          if (LASTING_STATUSES.includes(lids)) continue;
+          if (added?.id) await startExpiry(token.actor, added);
+          else await extendExpiry(token.actor, statusId);
         }
       } catch (error) {
         // One failed target shouldn't stop the remaining ones

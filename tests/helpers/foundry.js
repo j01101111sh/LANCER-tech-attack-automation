@@ -268,15 +268,25 @@ export function addTarget({
   isOwner = false,
   statuses = [],
 }) {
+  // Like Foundry's collections, this iterates over values instead of entries
   const effects = new Map();
+  effects[Symbol.iterator] = () => effects.values();
   const checkPermission = () => {
     if (!isOwner && !game.user.isGM)
       throw new Error("User lacks permission to update the actor");
   };
   const addEffect = (status) => {
+    const flags = {};
     const effect = {
       id: `effect-${nextEffectId++}`,
+      name: status,
       status,
+      statuses: new Set([status]),
+      getFlag: (scope, key) => flags[`${scope}.${key}`],
+      async setFlag(scope, key, value) {
+        checkPermission();
+        flags[`${scope}.${key}`] = value;
+      },
       async delete() {
         checkPermission();
         effects.delete(this.id);
@@ -293,6 +303,8 @@ export function addTarget({
     center: { x: 100, y: 200 },
     document: { id, name: id, uuid: `Scene.scene.Token.${id}`, disposition },
     actor: {
+      name: id,
+      uuid: `Scene.scene.Token.${id}.Actor.${id}`,
       is_npc: () => isNpc,
       isOwner,
       effects,
@@ -321,6 +333,9 @@ export function connectGM() {
   const gm = {
     id: "gm",
     isGM: true,
+    get isSelf() {
+      return game.user === gm;
+    },
     targets: new Set(),
     async query(name, data) {
       const user = game.user;
@@ -334,6 +349,54 @@ export function connectGM() {
   };
   game.users.activeGM = gm;
   return gm;
+}
+
+/**
+ * Starts a combat between tokens. Like in Lancer, turns have no fixed order and
+ * nobody is active in between. Updates run on the current user's client first,
+ * and then on the GM's.
+ */
+export function startCombat(...tokens) {
+  const combatants = new Map(
+    tokens.map(({ id, actor }) => [id, { id, actor }]),
+  );
+  const turns = [...combatants.values()];
+  const combat = {
+    started: true,
+    round: 1,
+    turn: null,
+    combatants,
+    get combatant() {
+      return turns[this.turn];
+    },
+    async update(changes, options = {}) {
+      Hooks.callAll("preUpdateCombat", this, changes, options, game.user.id);
+      Object.assign(this, changes);
+      const user = game.user;
+      game.user = game.users.activeGM ?? user;
+      Hooks.callAll("updateCombat", this, changes, options, user.id);
+      await new Promise((resolve) => setImmediate(resolve));
+      game.user = user;
+    },
+    activate(token) {
+      const turn = turns.findIndex((c) => c.id === token.id);
+      return this.update({ turn }, { direction: 1 });
+    },
+    nextTurn() {
+      return this.update({ turn: null }, { direction: 0 });
+    },
+    previousTurn() {
+      return this.update({ turn: null }, { direction: -1 });
+    },
+    nextRound() {
+      const changes = { round: this.round + 1 };
+      // Foundry leaves out values that don't change
+      if (this.turn !== null) changes.turn = null;
+      return this.update(changes, { direction: 1 });
+    },
+  };
+  game.combats.push(combat);
+  return combat;
 }
 
 /** Replaces the Foundry globals with fresh mocks. */
@@ -364,6 +427,7 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
       users: { activeGM: null },
       actors: new Map(),
       messages: new Map(),
+      combats: [],
       journal: [],
       packs: new Map([["world.status-items", { index }]]),
     },

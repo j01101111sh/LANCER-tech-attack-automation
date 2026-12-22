@@ -21,6 +21,10 @@ const AUTOMATIONS = {
     name: "Apply statuses button",
     hint: "Add a button that applies the statuses of the invades above to the targets that were hit. An invade whose own setting is off doesn't get the button.",
   },
+  expireStatuses: {
+    name: "Expire statuses",
+    hint: "Remove the statuses that the button above applied at the end of the target's next turn. Prone stays until it is removed by hand.",
+  },
   dataSiphon: {
     name: "Data Siphon",
     hint: "Add a button that scans hostile targets to tech attacks made by characters with the Data Siphon trait.",
