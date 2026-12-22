@@ -130,6 +130,14 @@ const AUTOMATIONS = {
     isAutomated: (message) =>
       message.getFlag(MODULE_ID, "foldSpace") === "ready",
   },
+  dimensionalEmblems: {
+    attack: {
+      item: { system: { lid: "ms_h0r_os_system_upgrade_iii" } },
+      data: { invade: true, action: { name: "Dimensional Emblems" } },
+    },
+    isAutomated: (message) =>
+      message.getFlag(MODULE_ID, "emblems") !== undefined,
+  },
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },

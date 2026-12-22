@@ -233,12 +233,18 @@ function clickPosition(grid, positions) {
 
 /**
  * Lets the user click one of some grid spaces.
+ * @param {object} grid
+ * @param {object[]} spaces
+ * @param {object[]} [chosen] - Spaces to show as chosen before.
  * @returns {Promise<object|null>} Null if the user presses Escape.
  */
-export async function chooseSpace(grid, spaces) {
+export async function chooseSpace(grid, spaces, chosen = []) {
   const positions = spaces.map((space) => ({ spaces: [space] }));
   try {
-    highlight(grid, [{ positions, color: COLORS[0], alpha: 0.5 }]);
+    highlight(grid, [
+      { positions, color: COLORS[0], alpha: 0.5 },
+      { positions: [{ spaces: chosen }], color: COLORS[1], alpha: 0.7 },
+    ]);
     const position = await clickPosition(grid, positions);
     return position && position.spaces[0];
   } finally {

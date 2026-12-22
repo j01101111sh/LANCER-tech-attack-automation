@@ -65,6 +65,11 @@ The statuses in the effects of these invades become links that you can drag onto
   - Its combatant stays in the combat tracker, so its turn can be started as usual. If its space was taken in the meantime, a message asks its player to move it to the closest free one.
   - The GM can bring it back early with a button on the attack card. It also returns when the scene ends: when a combat ends, or when the GM uses **Reset Limits**.
   - Only GMs can hide tokens, so one must be online.
+- **Dimensional Emblems** 🎯: Adds a button to place the three constructs. Click three of the highlighted spaces on the scene, which are free, adjacent to the target and not adjacent to each other. If there isn't room for three, you place as many as fit.
+  - The constructs are scene regions that everyone can see. When a character moves through one, Lancer's damage card with 2 heat is posted for it, and the construct disappears. This includes involuntary movement and teleporting into one, but not undoing a move. Elevation isn't taken into account.
+  - The attack card has a button to delete each one, for the attacker and the GM. Use it when a Systems check destroys one, too.
+  - Placing new ones removes the attacker's earlier ones. They also disappear when the scene ends: when a combat ends, or when the GM uses **Reset Limits**.
+  - A GM must be online, because only GMs can add and remove regions. This needs a scene with a grid.
 - **1/scene limits** 🎯: Warns when an invade is used on a character again after its limit for the scene is used up. Nothing is blocked.
   - Eject Power Cores and System Crusher are limited to one hit on each character. Balance Control Lockout is only limited when it would Immobilize a character again.
   - Smite only counts targets that failed their save. If the saves setting is off, it counts every hit.
@@ -144,6 +149,7 @@ Each automation has its own setting, so you can turn off the ones your table pre
 | **Puppet System**            | It has no button to move the target.                                               |
 | **Celestial Shackles**       | No space is remembered, and there are no buttons for the teleport and the save.    |
 | **Fold Space**               | It has no button to hide the target.                                               |
+| **Dimensional Emblems**      | It has no button to place constructs. Constructs on the scene still work.          |
 | **Roll saves**               | Logic Bomb and Smite have no buttons for saves, and no Apply button.               |
 | **Apply statuses button**    | Statuses are only applied by dragging them.                                        |
 | **Expire statuses**          | Statuses and lasting effects stay until they are removed by hand.                  |

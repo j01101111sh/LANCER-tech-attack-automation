@@ -101,6 +101,10 @@
         "name": "Fold Space",
         "hint": "Add a button to Fold Space that hides the target until the start of its next turn."
       },
+      "dimensionalEmblems": {
+        "name": "Dimensional Emblems",
+        "hint": "Add a button to Dimensional Emblems that places the constructs, and roll the heat when a character passes through one."
+      },
       "rollSaves": {
         "name": "Roll saves",
         "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
@@ -365,6 +369,15 @@
       "gmNeeded": "A GM must be online to hide the target.",
       "alreadyHidden": "{name} is already hidden.",
       "taken": "{name} has returned, but its space isn't free: {names}. Move {name} to a free space of its player's choice, as close as possible."
+    },
+    "dimensionalEmblems": {
+      "button": "Place Constructs",
+      "delete": "Delete Construct {number}",
+      "gone": "Construct {number} is gone.",
+      "gridNeeded": "This only works on scenes with a grid. Add the constructs by hand.",
+      "gmNeeded": "A GM must be online to place or delete constructs.",
+      "noRoom": "There is no free space adjacent to the target.",
+      "addByHand": "{name} passed through a construct and takes {heat} heat. Its scene isn't shown, so add the heat by hand."
     }
   }
 }

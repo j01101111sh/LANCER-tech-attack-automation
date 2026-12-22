@@ -33,6 +33,7 @@ const AUTOMATIONS = [
   "puppetSystem",
   "celestialShackles",
   "foldSpace",
+  "dimensionalEmblems",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",

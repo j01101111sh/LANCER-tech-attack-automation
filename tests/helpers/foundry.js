@@ -262,14 +262,16 @@ export function invade(
 export async function moveToken(
   { document: token },
   position,
-  { action = "walk", method = "dragging", user = game.user } = {},
+  { action = "walk", method = "dragging", user = game.user, row } = {},
 ) {
   const { teleport } = CONFIG.Token.movement.actions[action];
+  const origin = { x: token.x, y: token.y };
   const x = position * GRID_SIZE;
+  const y = row === undefined ? token.y : row * GRID_SIZE;
   const spaces = teleport ? 0 : Math.abs(x - token.x) / GRID_SIZE;
-  token.x = x;
-  const passed = { waypoints: [{ action }], spaces };
-  Hooks.callAll("moveToken", token, { method, passed }, {}, user);
+  Object.assign(token, { x, y });
+  const passed = { waypoints: [{ x, y, action }], spaces };
+  Hooks.callAll("moveToken", token, { method, origin, passed }, {}, user);
   await settle();
 }
 
@@ -548,6 +550,13 @@ const grid = {
     x: (j + 0.5) * GRID_SIZE,
     y: (i + 0.5) * GRID_SIZE,
   }),
+  getVertices: ({ i, j }) =>
+    [
+      [j, i],
+      [j + 1, i],
+      [j + 1, i + 1],
+      [j, i + 1],
+    ].map(([x, y]) => ({ x: x * GRID_SIZE, y: y * GRID_SIZE })),
   getAdjacentOffsets: ({ i, j }) =>
     range(i - 1, 3)
       .flatMap((row) =>
@@ -571,12 +580,46 @@ const scene = {
   id: "scene",
   grid,
   dimensions: { sceneRect: { x: 0, y: 0, width: 2000, height: 1000 } },
+  regions: new CollectionMock(),
+  async createEmbeddedDocuments(type, data) {
+    if (type !== "Region") throw new Error("Not simulated");
+    if (!game.user.isGM) throw new Error("User lacks permission");
+    const created = data.map(createRegion);
+    for (const region of created) this.regions.set(region.id, region);
+    return created;
+  },
   get tokens() {
     return new CollectionMock(
       [...canvas.tokens.values()].map(({ id, document }) => [id, document]),
     );
   },
 };
+
+let nextRegionId = 1;
+
+/** Simulates a scene region that is made of whole spaces. */
+function createRegion({ shapes, flags, ...data }) {
+  const id = `region-${nextRegionId++}`;
+  return {
+    ...data,
+    id,
+    uuid: `Scene.scene.Region.${id}`,
+    spaces: shapes.map(({ points: [x, y] }) => grid.getOffset({ x, y })),
+    getFlag: (scope, key) => flags[scope]?.[key],
+    async setFlag(scope, key, value) {
+      flags[scope] = { ...flags[scope], [key]: value };
+    },
+    async delete() {
+      if (!game.user.isGM) throw new Error("User lacks permission");
+      scene.regions.delete(id);
+      Hooks.callAll("deleteRegion", this, {}, game.user.id);
+    },
+  };
+}
+
+/** The spaces of every region on the scene, as positions and rows. */
+export const regionPlaces = () =>
+  [...scene.regions].map(({ spaces }) => spaces.map(({ i, j }) => [j, i]));
 
 /**
  * Adds an NPC token to the current scene, targeted by the current user. If it
@@ -684,6 +727,33 @@ export function addTarget({
           range(j, size).map((column) => ({ i: rowIndex, j: column })),
         );
       },
+      testInsideRegion(region, position = this) {
+        const covered = new Set(region.spaces.map(({ i, j }) => `${i}.${j}`));
+        return this.getOccupiedGridSpaceOffsets(position).some(({ i, j }) =>
+          covered.has(`${i}.${j}`),
+        );
+      },
+      // Only says when it enters. Walking passes through the spaces in between.
+      segmentizeRegionMovementPath(region, [origin, ...waypoints]) {
+        const segments = [];
+        let from = origin;
+        for (const to of waypoints) {
+          const { teleport } = CONFIG.Token.movement.actions[to.action];
+          const path = grid
+            .getDirectPath([grid.getOffset(from), grid.getOffset(to)])
+            .map((space) => grid.getTopLeftPoint(space));
+          const steps = teleport ? [from, to] : path;
+          for (const [index, step] of steps.entries())
+            if (
+              index > 0 &&
+              this.testInsideRegion(region, step) &&
+              !this.testInsideRegion(region, steps[index - 1])
+            )
+              segments.push({ type: CONST.REGION_MOVEMENT_SEGMENTS.ENTER });
+          from = to;
+        }
+        return segments;
+      },
       computeRange(other) {
         return Math.min(
           ...this.getOccupiedGridSpaceOffsets().flatMap((a) =>
@@ -695,10 +765,11 @@ export function addTarget({
       },
       async move(waypoints, options) {
         checkPermission();
+        const origin = { x: this.x, y: this.y };
         for (const { x, y, elevation: height } of waypoints)
           Object.assign(this, { x, y, elevation: height });
         const passed = { waypoints, spaces: 0 };
-        const movement = { method: "api", passed };
+        const movement = { method: "api", origin, passed };
         Hooks.callAll("moveToken", this, movement, options, game.user);
         return true;
       },
@@ -823,6 +894,7 @@ export function startCombat(...tokens) {
 
 /** Replaces the Foundry globals with fresh mocks. */
 export function setupFoundry({ statuses = STATUSES } = {}) {
+  scene.regions.clear();
   const { document } = new JSDOM('<canvas id="board"></canvas>').window;
 
   const index = new Map(statuses.map((s) => [s._id, s]));
@@ -874,9 +946,13 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
     fromUuidSync: (uuid) =>
       [...canvas.tokens.values()]
         .flatMap(({ document, actor }) => [document, actor])
-        .concat([...game.actors.values()])
+        .concat([...game.actors.values()], [...scene.regions])
         .find((document) => document.uuid === uuid) ?? null,
-    CONST: { TOKEN_DISPOSITIONS: DISPOSITIONS },
+    CONST: {
+      TOKEN_DISPOSITIONS: DISPOSITIONS,
+      REGION_MOVEMENT_SEGMENTS: { EXIT: -1, MOVE: 0, ENTER: 1 },
+      REGION_VISIBILITY: { LAYER: 0, GAMEMASTER: 1, ALWAYS: 2 },
+    },
     game: {
       system: { id: "lancer" },
       i18n,
