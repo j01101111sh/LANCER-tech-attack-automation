@@ -21,6 +21,10 @@ const AUTOMATIONS = {
     name: "Data Siphon",
     hint: "Add a button that scans hostile targets to tech attacks made by characters with the Data Siphon trait.",
   },
+  invadeHeat: {
+    name: "Roll invade heat",
+    hint: "Roll the 2 heat of an invade when it hits, and post Lancer's damage card. Applying the heat is still a click on that card.",
+  },
 };
 
 export function registerSettings() {

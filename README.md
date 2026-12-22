@@ -12,6 +12,7 @@ This module automates several common Invade options and tech actions, reducing t
 - **Eject Power Cores:** Turns the Jammed conditions in the description to drag-and-droppable statuses to easily apply them on a hit.
 - **Data Siphon:** Automates the effects of the Data Siphon trait of the Chomolungma by adding a button to scan after every tech attack for attackers with the trait. The button only appears for the GM and for whoever made the attack, as long as they own the attacker. It can be used once per attack and only scans hostile targets. It uses the Lancer system's built-in Scan, which only works on NPCs. Scan results are visible to everyone, whatever chat visibility setting the user has. If the system's scan output setting is journal only, the results go to a journal entry that everyone can open instead of chat. Journal entries are saved without opening. A crosshair on each scan card pans to the scanned token and pings it.
 - **Balance Control Lockout:** Turns the Prone and Immobilized conditions in the description to drag-and-droppable statuses to easily apply them on a hit.
+- **Invade heat:** Rolls the 2 heat of an invade when it hits, and posts Lancer's damage card for the targets that were hit. Click that card to apply the heat. This needs targets to be selected and Lancer's own attack automation setting to be on, because otherwise Lancer doesn't check whether the attack hit. The Roll Damage button stays on the attack card, for example to add bonus damage.
 
 Gear and statuses are recognized by their Lancer IDs, so you can rename them and give attacks custom titles.
 
@@ -25,6 +26,7 @@ Each automation has its own setting, so you can turn off the ones your table pre
 | **Eject Power Cores**       | Jammed stays plain text in the effect.                                   |
 | **Balance Control Lockout** | Prone and Immobilized stay plain text in the effect.                     |
 | **Data Siphon**             | Tech attacks don't get the scan button. Buttons on earlier attacks stay. |
+| **Roll invade heat**        | Heat is only rolled with the Roll Damage button on the attack card.      |
 
 ## Usage
 
