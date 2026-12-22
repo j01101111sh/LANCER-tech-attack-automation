@@ -128,6 +128,10 @@ const INVADES = {
     lid: "ms_metafold_carver",
     action: "Ophidian Trek",
   },
+  summon: {
+    lid: "ms_beckoner",
+    action: "Summon",
+  },
 };
 
 /**

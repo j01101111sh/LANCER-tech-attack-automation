@@ -1,6 +1,7 @@
 import { getInvadeKey } from "./actions/invades.js";
 import { planBeckon } from "./actions/beckon.js";
 import { planOphidianTrek } from "./actions/ophidian-trek.js";
+import { planSummon } from "./actions/summon.js";
 import {
   addCardFlags,
   canUseCardButtons,
@@ -26,6 +27,7 @@ const QUERY_TIMEOUT = 10_000;
 const TOKEN_MOVES = {
   beckon: { button: "beckon.button", plan: planBeckon },
   ophidianTrek: { button: "ophidianTrek.button", plan: planOphidianTrek },
+  summon: { button: "summon.button", plan: planSummon },
 };
 
 /**
@@ -155,7 +157,7 @@ async function planAndMove(message, key) {
     message,
     targets,
   );
-  return moves ? requestMoves(message, moves) : warnings;
+  return moves?.length ? requestMoves(message, moves) : warnings;
 }
 
 function addMoveButtons(message, html) {

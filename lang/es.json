@@ -85,6 +85,10 @@
         "name": "Ophidian Trek",
         "hint": "Añade a Ophidian Trek un botón que tira la distancia y teletransporta al objetivo hacia el atacante."
       },
+      "summon": {
+        "name": "Summon",
+        "hint": "Añade a Summon un botón que atrae junto al objetivo a los personajes cercanos."
+      },
       "rollSaves": {
         "name": "Tirar salvaciones",
         "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
@@ -316,6 +320,13 @@
       "alreadyClose": "{name} ya está lo más cerca posible.",
       "hint": "¿Teletransportar al objetivo al espacio resaltado? El teletransporte falla si hay un personaje, un objeto o terreno en él.",
       "blocked": "El teletransporte falla si termina directamente hacia el atacante, porque el espacio no está libre: {names}. Cancela o elige otro espacio a la misma distancia si tu mesa lo permite."
+    },
+    "summon": {
+      "button": "Atraer personajes",
+      "nobodyNear": "No hay otros personajes a alcance 3 o menos del objetivo.",
+      "pickHint": "Se atrae a todos los personajes a alcance 3 o menos del objetivo. Elige a quién se mueve.",
+      "next": "Elegir espacios",
+      "hint": "¿Atraer a estos personajes a los espacios resaltados cerca de {name}? Los obstáculos pueden detenerlos antes, así que cambia sus espacios si hace falta."
     }
   }
 }

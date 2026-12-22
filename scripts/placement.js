@@ -90,6 +90,41 @@ export function isOnScene(scene, spaces) {
 }
 
 /**
+ * Lists the positions of a token that moves along a path of grid spaces. It moves as a
+ * whole, so each step is as far as the one from the path's first space.
+ * @param {TokenDocument} token
+ * @param {object[]} path - Starts at the token's current position, which is left out.
+ */
+export function followPath(token, [start, ...path]) {
+  const { grid } = token.parent;
+  const origin = grid.getTopLeftPoint(start);
+  return path.map((space) => {
+    const point = grid.getTopLeftPoint(space);
+    const { x, y } = token.getSnappedPosition({
+      x: token.x + point.x - origin.x,
+      y: token.y + point.y - origin.y,
+    });
+    return { x, y, spaces: getSpaces(token, { x, y }) };
+  });
+}
+
+/**
+ * Lists every step of a token that is pulled or pushed to a position in a straight
+ * line, so Foundry knows which spaces it passes through.
+ */
+export function listSteps(token, position) {
+  const { grid } = token.parent;
+  const path = grid.getDirectPath([
+    getSpaces(token)[0],
+    getSpaces(token, position)[0],
+  ]);
+  // The last step is exact, even if the token wasn't aligned to the grid before
+  return [...followPath(token, path).slice(0, -1), position].map(
+    ({ x, y }) => ({ x, y }),
+  );
+}
+
+/**
  * Lists the positions where a token would be on the scene, not on another token, and
  * close enough to some spaces.
  * @param {TokenDocument} token

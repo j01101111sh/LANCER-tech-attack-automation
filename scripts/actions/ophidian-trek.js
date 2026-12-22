@@ -3,6 +3,7 @@ import {
   confirmPlacement,
   findClosest,
   findTokensIn,
+  followPath,
   getRange,
   getSpaces,
   isOnScene,
@@ -47,19 +48,8 @@ function findEnd(target, attacker, distance) {
       ? pair
       : best,
   );
-  const origin = grid.getTopLeftPoint(from);
-  const steps = grid
-    .getDirectPath([from, to])
-    .slice(1, distance + 1)
-    .map((space) => {
-      // Every space of the target moves as far as the closest one
-      const point = grid.getTopLeftPoint(space);
-      const { x, y } = target.getSnappedPosition({
-        x: target.x + point.x - origin.x,
-        y: target.y + point.y - origin.y,
-      });
-      return { x, y, spaces: getSpaces(target, { x, y }) };
-    });
+  const path = grid.getDirectPath([from, to]).slice(0, distance + 1);
+  const steps = followPath(target, path);
   return steps.filter(({ spaces }) => !overlaps(spaces, end)).at(-1);
 }
 
