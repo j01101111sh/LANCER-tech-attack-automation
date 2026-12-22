@@ -86,12 +86,16 @@ export async function techAttack({ actor, item = null, data = {} }) {
 
   let message;
   flowSteps.set("printTechAttackCard", async (state) => {
-    const { title, effect, invade } = state.data;
+    const { title, effect, invade, hit_results } = state.data;
+    const targets = (hit_results ?? []).map(({ target, hit }) => ({
+      uuid: target.document.uuid,
+      hit,
+    }));
     message = createMessage({
       content: `<h1>${title}</h1><span class="effect-text">${effect}</span>`,
       speaker: { actor: actor.id },
       flags: {
-        lancer: { attackData: { attackerUuid: actor.uuid, invade } },
+        lancer: { attackData: { attackerUuid: actor.uuid, invade, targets } },
       },
     });
     return true;
@@ -174,7 +178,10 @@ function merge(target, changes) {
 }
 
 export class MessageMock {
+  static #nextId = 1;
+
   constructor({ author = game.user, ...source }) {
+    this.id = `message-${MessageMock.#nextId++}`;
     this.author = author;
     this._source = { content: "", flags: {}, ...source };
   }
@@ -216,6 +223,7 @@ export class MessageMock {
  */
 export function createMessage(source, userId = game.user.id) {
   const message = new MessageMock(source);
+  game.messages.set(message.id, message);
   Hooks.callAll("preCreateChatMessage", message, source, {}, userId);
   return message;
 }
@@ -251,17 +259,53 @@ export function addTarget({
   id,
   disposition = DISPOSITIONS.HOSTILE,
   isNpc = true,
+  isOwner = false,
+  statuses = [],
 }) {
   const token = {
     id,
     name: id,
     center: { x: 100, y: 200 },
-    document: { id, disposition },
-    actor: { is_npc: () => isNpc },
+    document: { id, name: id, uuid: `Scene.scene.Token.${id}`, disposition },
+    actor: {
+      is_npc: () => isNpc,
+      isOwner,
+      statuses: new Set(statuses),
+      async toggleStatusEffect(statusId, { active }) {
+        if (!this.isOwner && !game.user.isGM)
+          throw new Error("User lacks permission to update the actor");
+        if (active) this.statuses.add(statusId);
+        else this.statuses.delete(statusId);
+      },
+    },
   };
+  token.document.actor = token.actor;
   canvas.tokens.set(id, token);
   game.user.targets.add(token);
   return token;
+}
+
+/**
+ * Connects a GM. Queries to them run as if on their own client, where they are
+ * the current user.
+ */
+export function connectGM() {
+  const gm = {
+    id: "gm",
+    isGM: true,
+    targets: new Set(),
+    async query(name, data) {
+      const user = game.user;
+      game.user = gm;
+      try {
+        return await CONFIG.queries[name](data);
+      } finally {
+        game.user = user;
+      }
+    },
+  };
+  game.users.activeGM = gm;
+  return gm;
 }
 
 /** Replaces the Foundry globals with fresh mocks. */
@@ -278,6 +322,10 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
   Object.assign(globalThis, {
     document,
     Hooks: new HooksMock(),
+    CONFIG: { queries: {} },
+    fromUuid: async (uuid) =>
+      [...canvas.tokens.values()].find((t) => t.document.uuid === uuid)
+        ?.document ?? null,
     CONST: { TOKEN_DISPOSITIONS: DISPOSITIONS },
     game: {
       system: { id: "lancer" },
@@ -285,7 +333,9 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
       damageWindows: 0,
       damageCards: [],
       settings: new SettingsMock(),
+      users: { activeGM: null },
       actors: new Map(),
+      messages: new Map(),
       journal: [],
       packs: new Map([["world.status-items", { index }]]),
     },

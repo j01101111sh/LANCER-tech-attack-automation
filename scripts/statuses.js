@@ -12,6 +12,28 @@ export const STATUS_LIDS = {
   slowed: ["slow", "slowed"],
 };
 
+/** Finds a status in the world's compendium. */
+function findStatus(lids) {
+  return game.packs
+    .get(STATUS_PACK)
+    ?.index.find((e) => lids.includes(e.system?.lid));
+}
+
+/**
+ * Finds the ID to apply a status with. It is the one in the world's compendium,
+ * so the result is the same as dragging the status onto a token. Lancer also has
+ * its own copy of each status, for worlds that don't have them in a compendium.
+ * @param {string[]} lids - The status's possible Lancer IDs.
+ */
+export function getStatusId(lids) {
+  return findStatus(lids)?.system.lid ?? lids[0];
+}
+
+/** Whether an actor has a status. */
+export function hasStatus(actor, lids) {
+  return lids.some((lid) => actor.statuses.has(lid));
+}
+
 /**
  * Creates a drag-and-drop link to a status in the world's compendium.
  * @param {string[]} lids - The status's possible Lancer IDs.
@@ -19,9 +41,7 @@ export const STATUS_LIDS = {
  * @returns {string|null} The link, or null if the world doesn't have the status.
  */
 export function getStatusLink(lids, label) {
-  const entry = game.packs
-    .get(STATUS_PACK)
-    ?.index.find((e) => lids.includes(e.system?.lid));
+  const entry = findStatus(lids);
   if (!entry) {
     console.warn(
       `Lancer Tech Attack Automation | No status with ID ${lids.join(" or ")} in ${STATUS_PACK}`,
