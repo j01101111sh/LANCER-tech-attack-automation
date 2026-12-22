@@ -1,4 +1,5 @@
 import { JSDOM } from "jsdom";
+import { initChatCardHooks } from "../../scripts/chat-cards.js";
 import { registerSettings } from "../../scripts/settings.js";
 import { registerTechAttackSteps } from "../../scripts/tech-attack-flow.js";
 
@@ -27,18 +28,39 @@ const STATUSES = [
   { _id: "id-slowed", name: "Slowed", system: { lid: "slow" } },
 ];
 
+/** The parts of Lancer's flows that let modules add steps to them. */
+class FlowMock {
+  static insertStepBefore(key, newKey) {
+    this.steps.splice(this.steps.indexOf(key), 0, newKey);
+  }
+
+  static insertStepAfter(key, newKey) {
+    this.steps.splice(this.steps.indexOf(key) + 1, 0, newKey);
+  }
+}
+
 /**
  * Lancer's damage roll, reduced to opening the damage window and printing a card
  * with the rolled damage. Windows are counted in `game.damageWindows`, and cards
- * are added to `game.damageCards`.
+ * are added to `game.damageCards`, with their chat message.
  */
 function createDamageRollFlow(flowSteps) {
-  flowSteps.set("showDamageHUD", async () => {
+  flowSteps.set("setDamageTargets", async ({ data }) => {
+    for (const { target } of data.hit_results) game.user.targets.add(target);
+    return true;
+  });
+  flowSteps.set("showDamageHUD", async ({ data }) => {
     game.damageWindows += 1;
+    data.damage_hud_data = { base: { total: { damage: data.damage } } };
     return true;
   });
   flowSteps.set("printDamageCard", async ({ actor, data }) => {
+    const message = createMessage({
+      speaker: { actor: actor.id },
+      flags: { lancer: { damageData: {} } },
+    });
     game.damageCards.push({
+      message,
       actorId: actor.id,
       title: data.title,
       damage: data.damage_hud_data.base.total.damage,
@@ -47,11 +69,13 @@ function createDamageRollFlow(flowSteps) {
     return true;
   });
 
-  return class DamageRollFlow {
-    static steps = ["showDamageHUD", "printDamageCard"];
+  return class DamageRollFlow extends FlowMock {
+    static steps = ["setDamageTargets", "showDamageHUD", "printDamageCard"];
 
-    constructor(actor, data) {
-      this.state = { actor, item: null, data: { bonus_damage: [], ...data } };
+    constructor(actor, { title, invade, damage, hit_results }) {
+      super();
+      const data = { title, invade, damage, hit_results, bonus_damage: [] };
+      this.state = { actor, item: null, data };
     }
 
     async begin() {
@@ -69,19 +93,14 @@ function createDamageRollFlow(flowSteps) {
  */
 export async function techAttack({ actor, item = null, data = {} }) {
   const flowSteps = new Map();
-  const flow = {
-    steps: ["printTechAttackCard"],
-    insertStepBefore(key, newKey) {
-      this.steps.splice(this.steps.indexOf(key), 0, newKey);
-    },
-    insertStepAfter(key, newKey) {
-      this.steps.splice(this.steps.indexOf(key) + 1, 0, newKey);
-    },
+  const flow = class TechAttackFlow extends FlowMock {
+    static steps = ["printTechAttackCard"];
   };
   const flows = new Map([
     ["TechAttackFlow", flow],
     ["DamageRollFlow", createDamageRollFlow(flowSteps)],
   ]);
+  game.flows = flows;
   registerTechAttackSteps(flowSteps, flows);
 
   let message;
@@ -116,6 +135,54 @@ export async function techAttack({ actor, item = null, data = {} }) {
     if (!(await flowSteps.get(step)(state))) break;
   }
   return message;
+}
+
+/** Renders a message and returns its element. */
+export function render(message, content = "") {
+  const html = document.createElement("li");
+  html.innerHTML = `<div class="message-content">${content}</div>`;
+  Hooks.callAll("renderChatMessageHTML", message, html, {});
+  return html;
+}
+
+/** Clicks a button and waits for its async handler to finish. */
+export async function click(button) {
+  button.click();
+  await new Promise((resolve) => setImmediate(resolve));
+}
+
+/** Clicks Lancer's own "Roll Damage" button on an attack's card. */
+export async function clickRollDamage(message, hit_results = []) {
+  const html = render(message, '<button class="lancer-damage-flow"></button>');
+  const button = html.querySelector(".lancer-damage-flow");
+  const { attackerUuid, invade } = message.getFlag("lancer", "attackData");
+  button.addEventListener("click", () => {
+    const actor = [...game.actors.values()].find(
+      (a) => a.uuid === attackerUuid,
+    );
+    const damage = invade ? [{ type: "Heat", val: "2" }] : [];
+    const DamageRollFlow = game.flows.get("DamageRollFlow");
+    new DamageRollFlow(actor, {
+      title: "DAMAGE",
+      invade,
+      damage,
+      hit_results,
+    }).begin();
+  });
+  await click(button);
+}
+
+/** Clicks the button on Lancer's damage card that damages a target. */
+export async function clickApplyDamage({ message, damage }, token) {
+  const html = render(
+    message,
+    `<div data-target="${token.document.uuid}"><button class="lancer-damage-apply"></button></div>`,
+  );
+  const button = html.querySelector(".lancer-damage-apply");
+  button.addEventListener("click", () => {
+    if (token.actor.isOwner) token.actor.damageCalc(damage);
+  });
+  await click(button);
 }
 
 /** The link that a status is expected to turn into. */
@@ -260,13 +327,26 @@ export function addActor({
 
 let nextEffectId = 1;
 
-/** Adds an NPC token to the current scene, targeted by the current user. */
+/** Lancer's method for applying damage, reduced to heat. */
+class TargetActorMock {
+  async damageCalc(damage) {
+    for (const { type, val } of damage)
+      if (type === "Heat") this.system.heat.value += this.heatTaken(+val);
+  }
+}
+
+/**
+ * Adds an NPC token to the current scene, targeted by the current user. If it
+ * has heat, `heatTaken` says how much of some heat it takes.
+ */
 export function addTarget({
   id,
   disposition = DISPOSITIONS.HOSTILE,
   isNpc = true,
   isOwner = false,
   statuses = [],
+  heat,
+  heatTaken = (amount) => amount,
 }) {
   // Like Foundry's collections, this iterates over values instead of entries
   const effects = new Map();
@@ -302,24 +382,27 @@ export function addTarget({
     name: id,
     center: { x: 100, y: 200 },
     document: { id, name: id, uuid: `Scene.scene.Token.${id}`, disposition },
-    actor: {
+    actor: Object.assign(new TargetActorMock(), {
       name: id,
+      system: { heat },
+      heatTaken,
       uuid: `Scene.scene.Token.${id}.Actor.${id}`,
       is_npc: () => isNpc,
       isOwner,
       effects,
-      get statuses() {
-        return new Set([...effects.values()].map((e) => e.status));
-      },
       // Returns the effect if it is new, like Foundry does
       async toggleStatusEffect(statusId, { active }) {
         checkPermission();
         if (!active) throw new Error("Not simulated");
         return this.statuses.has(statusId) || addEffect(statusId);
       },
-    },
+    }),
   };
+  Object.defineProperty(token.actor, "statuses", {
+    get: () => new Set([...effects.values()].map((e) => e.status)),
+  });
   token.document.actor = token.actor;
+  token.document.object = token;
   canvas.tokens.set(id, token);
   game.user.targets.add(token);
   return token;
@@ -414,7 +497,8 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
     document,
     Hooks: new HooksMock(),
     CONFIG: { queries: {} },
-    fromUuid: async (uuid) =>
+    fromUuid: async (uuid) => fromUuidSync(uuid),
+    fromUuidSync: (uuid) =>
       [...canvas.tokens.values()].find((t) => t.document.uuid === uuid)
         ?.document ?? null,
     CONST: { TOKEN_DISPOSITIONS: DISPOSITIONS },
@@ -448,4 +532,5 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
     },
   });
   registerSettings();
+  initChatCardHooks();
 }

@@ -28,14 +28,14 @@ test("an invade that hits rolls 2 heat once, without the damage window", async (
   await invade({ enemy: true });
 
   assert.equal(game.damageWindows, 0);
-  assert.deepEqual(game.damageCards, [
-    {
-      actorId: "attacker",
-      title: "attacker DAMAGE",
-      damage: [{ type: "Heat", val: "2" }],
-      targetIds: ["enemy"],
-    },
-  ]);
+  assert.equal(game.damageCards.length, 1);
+  const [{ message, ...card }] = game.damageCards;
+  assert.deepEqual(card, {
+    actorId: "attacker",
+    title: "attacker DAMAGE",
+    damage: [{ type: "Heat", val: "2" }],
+    targetIds: ["enemy"],
+  });
 });
 
 test("the heat card is named after the item", async () => {
