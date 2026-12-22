@@ -33,6 +33,10 @@ const AUTOMATIONS = {
     name: "Expire statuses",
     hint: "Remove the statuses that the button above applied at the end of the target's next turn. Prone stays until it is removed by hand.",
   },
+  sceneLimits: {
+    name: "Track 1/scene limits",
+    hint: "Warn when Eject Power Cores, System Crusher or the Immobilized of Balance Control Lockout is used on the same character again in a scene. The attack can still be made.",
+  },
   dataSiphon: {
     name: "Data Siphon",
     hint: "Add a button that scans hostile targets to tech attacks made by characters with the Data Siphon trait.",

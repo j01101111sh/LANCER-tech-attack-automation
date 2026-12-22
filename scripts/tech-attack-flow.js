@@ -13,17 +13,28 @@ import {
 import { clearCardFlags } from "./chat-cards.js";
 import { registerDamageRollSteps } from "./damage-rolls.js";
 import { rollInvadeHeat } from "./invade-heat.js";
+import { recordSceneLimit, warnAboutSceneLimit } from "./scene-limits.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
 
+const BEFORE_WINDOW = `${MODULE_ID}.beforeTechAttackWindow`;
 const BEFORE_CARD = `${MODULE_ID}.beforeTechAttackCard`;
 const AFTER_CARD = `${MODULE_ID}.afterTechAttackCard`;
 
 /**
- * Adds this module's steps to Lancer's tech attack, right before and after it
- * prints the chat card. Unlike the card, the steps know which item and action
- * were used, whatever they are called.
+ * Adds this module's steps to Lancer's tech attack, before its attack window opens
+ * and right before and after it prints the chat card. Unlike the card, the steps
+ * know which item and action were used, whatever they are called.
  */
 export function registerTechAttackSteps(flowSteps, flows) {
+  flowSteps.set(BEFORE_WINDOW, async (state) => {
+    try {
+      if (isAutomationEnabled("sceneLimits")) warnAboutSceneLimit(state);
+    } catch (error) {
+      // An error here would stop the attack
+      console.error("Lancer Tech Attack Automation | Warning failed:", error);
+    }
+    return true;
+  });
   flowSteps.set(BEFORE_CARD, async (state) => {
     clearCardFlags();
     try {
@@ -33,6 +44,8 @@ export function registerTechAttackSteps(flowSteps, flows) {
       if (isAutomationEnabled("adjacentDamage")) offerAdjacentDamage(state);
       if (isAutomationEnabled("systemCrusher")) applySystemCrusher(state);
       if (isAutomationEnabled("fragmentSignal")) applyFragmentSignal(state);
+      // After the statuses are linked, because the warning can mention them too
+      if (isAutomationEnabled("sceneLimits")) recordSceneLimit(state);
       if (isAutomationEnabled("dataSiphon")) prepareDataSiphonAttack(state);
     } catch (error) {
       // An error here would stop the attack before its card is printed
@@ -59,6 +72,7 @@ export function registerTechAttackSteps(flowSteps, flows) {
   registerSystemCrusherSteps(flowSteps, flows);
 
   const techAttack = flows.get("TechAttackFlow");
+  techAttack.insertStepBefore("showAttackHUD", BEFORE_WINDOW);
   techAttack.insertStepBefore("printTechAttackCard", BEFORE_CARD);
   techAttack.insertStepAfter("printTechAttackCard", AFTER_CARD);
 }
