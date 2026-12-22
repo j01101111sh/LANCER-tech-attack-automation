@@ -25,6 +25,12 @@ const PENALTIES = {
     roll: "movementDamage.rollHeat",
     rolled: "movementDamage.rolledHeat",
   },
+  moltenPuncture: {
+    type: "Burn",
+    question: "movementDamage.burnQuestion",
+    roll: "movementDamage.rollBurn",
+    rolled: "movementDamage.rolledBurn",
+  },
 };
 
 /** How much more damage a mark can still deal. */

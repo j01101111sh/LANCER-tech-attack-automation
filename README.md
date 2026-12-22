@@ -64,6 +64,7 @@ These invades put an effect of their own on the target when they hit 🎯. It ha
 - **Banish:** Until the end of its next turn, the target takes 2 heat for every space it voluntarily moves, up to 6 heat in total. When its token moves, a message asks if the movement was voluntary. Roll the heat to get Lancer's damage card, or skip it if the character was pushed or pulled.
   - Whoever moved the token can answer, and so can the GM. Skipped moves don't count for the maximum.
   - Undoing a move and Lancer's Forced Move don't ask. A teleport counts as one space.
+- **Molten Puncture:** The same as Banish, with burn instead of heat.
 
 A GM must be online when a player hits a target they don't own. If there is none, a button on the attack card applies the effect later. The GM can undo it there too, and it can be removed by hand like any other effect. Effects that last until the end of the target's next turn follow the same rules as [Expire statuses](#after-a-hit).
 
@@ -98,6 +99,7 @@ Each automation has its own setting, so you can turn off the ones your table pre
 | **Mirage**                   | There is no button to choose a character, and no reminder.                         |
 | **Stalk Prey**               | The target isn't marked, and gets no reminder.                                     |
 | **Banish**                   | The target isn't marked, and moving has no effect.                                 |
+| **Molten Puncture**          | The target isn't marked, and moving has no effect.                                 |
 | **Roll saves**               | Logic Bomb and Smite have no buttons for saves, and no Apply button.               |
 | **Apply statuses button**    | Statuses are only applied by dragging them.                                        |
 | **Expire statuses**          | Statuses and lasting effects stay until they are removed by hand.                  |

@@ -49,6 +49,10 @@
         "name": "Banish",
         "hint": "Mark the target of Banish when it hits, and offer the heat when it moves."
       },
+      "moltenPuncture": {
+        "name": "Molten Puncture",
+        "hint": "Mark the target of Molten Puncture when it hits, and offer the burn when it moves."
+      },
       "rollSaves": {
         "name": "Roll saves",
         "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
@@ -189,7 +193,8 @@
       "invisible": "{attacker} treats {name} as Invisible. Roll for the 50% chance that the attack misses.",
       "stalkPrey": "This character treats {name} as Invisible until it damages {name}. Remove this by hand if the damage didn't come from one of Lancer's damage cards.",
       "removeByHand": "The effect on {name} has ended, but no GM is online to remove it.",
-      "banish": "Until the end of its next turn, this character takes 2 heat for every space it voluntarily moves, up to 6 heat."
+      "banish": "Until the end of its next turn, this character takes 2 heat for every space it voluntarily moves, up to 6 heat.",
+      "moltenPuncture": "Until the end of its next turn, this character takes 2 burn for every space it voluntarily moves, up to 6 burn."
     },
     "shrikeCode": {
       "noToken": "{name} takes 2 heat before this attack, but it has no token on the current scene. Add the heat by hand."
@@ -205,7 +210,10 @@
       "rolledHeat": "Heat rolled",
       "skip": "Skip, It Was Involuntary",
       "skipped": "Skipped",
-      "maximum": "This character already took the maximum."
+      "maximum": "This character already took the maximum.",
+      "burnQuestion": "{name} moved {spaces} space(s). If that was voluntary, it takes {amount} burn. The maximum is {max} in total.",
+      "rollBurn": "Roll {amount} Burn",
+      "rolledBurn": "Burn rolled"
     }
   }
 }
