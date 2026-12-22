@@ -83,6 +83,7 @@ const AUTOMATIONS = {
   mirage: marks("mirage", "ms_neurospike", "Mirage"),
   stalkPrey: marks("stalkPrey", "ms_hunter_logic_suite", "Stalk Prey"),
   banish: marks("banish", "ms_viral_logic_suite", "Banish"),
+  moltenPuncture: marks("moltenPuncture", "ms_immolate", "Molten Puncture"),
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },

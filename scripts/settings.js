@@ -17,6 +17,7 @@ const AUTOMATIONS = [
   "mirage",
   "stalkPrey",
   "banish",
+  "moltenPuncture",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",

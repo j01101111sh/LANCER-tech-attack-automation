@@ -18,6 +18,7 @@ import {
 } from "./helpers/foundry.js";
 
 const BANISH = { lid: "ms_viral_logic_suite", action: "Banish" };
+const MOLTEN_PUNCTURE = { lid: "ms_immolate", action: "Molten Puncture" };
 
 const find = (message, selector) => render(message).querySelector(selector);
 const getPrompts = () =>
@@ -41,7 +42,10 @@ beforeEach(async () => {
   target = addTarget({ id: "target", isOwner: true });
 });
 
-for (const [invadeData, type] of [[BANISH, "Heat"]]) {
+for (const [invadeData, type] of [
+  [BANISH, "Heat"],
+  [MOLTEN_PUNCTURE, "Burn"],
+]) {
   test(`${invadeData.action} offers 2 ${type} for each space`, async () => {
     await invade(target, invadeData);
     game.damageCards = [];
@@ -72,6 +76,24 @@ test("the maximum counts across several moves", async () => {
     ["4", "2"],
   );
   assert.equal(getPrompts().length, 2);
+});
+
+test("a character with both marks is asked about each", async () => {
+  await invade(target, BANISH);
+  await invade(target, MOLTEN_PUNCTURE);
+  game.damageCards = [];
+
+  await moveToken(target, 3);
+  for (const prompt of getPrompts())
+    await click(find(prompt, ".prompt-roll-btn"));
+
+  assert.deepEqual(
+    game.damageCards.map(({ damage }) => damage[0]),
+    [
+      { type: "Heat", val: "6" },
+      { type: "Burn", val: "6" },
+    ],
+  );
 });
 
 test("skipped moves don't count for the maximum", async () => {

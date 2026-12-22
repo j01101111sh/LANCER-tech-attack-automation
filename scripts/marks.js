@@ -42,6 +42,10 @@ const MARKS = {
     img: "icons/svg/walk.svg",
     description: "marks.banish",
   },
+  moltenPuncture: {
+    img: "icons/svg/fire.svg",
+    description: "marks.moltenPuncture",
+  },
 };
 
 /** Whether an invade puts an effect of its own on the target. */

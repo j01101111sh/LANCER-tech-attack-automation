@@ -86,6 +86,11 @@ const INVADES = {
     action: "Banish",
     statuses: {},
   },
+  moltenPuncture: {
+    lid: "ms_immolate",
+    action: "Molten Puncture",
+    statuses: {},
+  },
 };
 
 /**

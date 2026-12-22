@@ -49,6 +49,10 @@
         "name": "Banish",
         "hint": "Marca al objetivo de Banish cuando impacta y ofrece el calor cuando se mueve."
       },
+      "moltenPuncture": {
+        "name": "Molten Puncture",
+        "hint": "Marca al objetivo de Molten Puncture cuando impacta y ofrece la quemadura cuando se mueve."
+      },
       "rollSaves": {
         "name": "Tirar salvaciones",
         "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
@@ -189,7 +193,8 @@
       "invisible": "{attacker} trata a {name} como Invisible. Tira por la probabilidad del 50 % de que el ataque falle.",
       "stalkPrey": "Este personaje trata a {name} como Invisible hasta que le inflija daño a {name}. Retira este efecto a mano si el daño no viene de una tarjeta de daño de Lancer.",
       "removeByHand": "El efecto sobre {name} ha terminado, pero no hay ningún DJ en línea para retirarlo.",
-      "banish": "Hasta el final de su siguiente turno, este personaje recibe 2 de calor por cada espacio que se mueva voluntariamente, hasta un máximo de 6."
+      "banish": "Hasta el final de su siguiente turno, este personaje recibe 2 de calor por cada espacio que se mueva voluntariamente, hasta un máximo de 6.",
+      "moltenPuncture": "Hasta el final de su siguiente turno, este personaje recibe 2 de quemadura por cada espacio que se mueva voluntariamente, hasta un máximo de 6."
     },
     "shrikeCode": {
       "noToken": "{name} recibe 2 de calor antes de este ataque, pero no tiene ningún token en la escena actual. Añade el calor a mano."
@@ -205,7 +210,10 @@
       "rolledHeat": "Calor tirado",
       "skip": "Omitir, no ha sido voluntario",
       "skipped": "Omitido",
-      "maximum": "Este personaje ya ha recibido el máximo."
+      "maximum": "Este personaje ya ha recibido el máximo.",
+      "burnQuestion": "{name} se ha movido {spaces} espacio(s). Si ha sido voluntario, recibe {amount} de quemadura. El máximo es {max} en total.",
+      "rollBurn": "Tirar {amount} de quemadura",
+      "rolledBurn": "Quemadura tirada"
     }
   }
 }
