@@ -34,6 +34,35 @@ export function getHitTargetUuids(message) {
   return targets.filter((t) => t.hit).map((t) => t.uuid);
 }
 
+/** Creates a part of a card that is separated from what is above it. */
+export function createSection(className) {
+  const section = document.createElement("div");
+  section.className = `lancer ${className}`;
+  section.style.cssText =
+    "margin-top: 5px; border-top: 1px solid var(--color-border-dark); padding-top: 5px;";
+  return section;
+}
+
+/** Creates a button for a card. The label is added as text. */
+export function createButton(className, icon, label, onClick) {
+  const button = document.createElement("button");
+  button.className = `${className} flow-button lancer-button`;
+  button.innerHTML = `<i class="fas ${icon}"></i> `;
+  button.append(label);
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+/**
+ * Renders a message again if it is shown. Foundry only does that by itself when the
+ * message changes, and not when something else that it shows does.
+ */
+export async function refreshCard(messageId) {
+  const message = game.messages.get(messageId);
+  if (message && document.querySelector(`[data-message-id="${messageId}"]`))
+    await ui.chat.updateMessage(message);
+}
+
 /**
  * Runs a button's action once at a time, and shows its warnings.
  * @param {string} title - The translated start of each notification.

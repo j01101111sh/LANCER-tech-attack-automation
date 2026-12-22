@@ -529,6 +529,7 @@ export function addTarget({
       async delete() {
         checkPermission();
         effects.delete(this.id);
+        Hooks.callAll("deleteActiveEffect", this, {}, game.user.id);
       },
     };
     effects.set(effect.id, effect);
@@ -753,6 +754,12 @@ export function setupFoundry({ statuses = STATUSES } = {}) {
       },
     },
     ui: {
+      chat: {
+        updated: [],
+        async updateMessage(message) {
+          this.updated.push(message.id);
+        },
+      },
       notifications: {
         list: notifications,
         info: notify("info"),

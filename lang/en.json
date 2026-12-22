@@ -53,6 +53,10 @@
         "name": "Molten Puncture",
         "hint": "Mark the target of Molten Puncture when it hits, and offer the burn when it moves."
       },
+      "jamCockpit": {
+        "name": "Jam Cockpit",
+        "hint": "Mark the target of Jam Cockpit when it hits, and add a button for the Engineering check that ends it."
+      },
       "rollSaves": {
         "name": "Roll saves",
         "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
@@ -194,7 +198,8 @@
       "stalkPrey": "This character treats {name} as Invisible until it damages {name}. Remove this by hand if the damage didn't come from one of Lancer's damage cards.",
       "removeByHand": "The effect on {name} has ended, but no GM is online to remove it.",
       "banish": "Until the end of its next turn, this character takes 2 heat for every space it voluntarily moves, up to 6 heat.",
-      "moltenPuncture": "Until the end of its next turn, this character takes 2 burn for every space it voluntarily moves, up to 6 burn."
+      "moltenPuncture": "Until the end of its next turn, this character takes 2 burn for every space it voluntarily moves, up to 6 burn.",
+      "jamCockpit": "Characters can't Mount or Dismount this character until its cockpit is fixed with a successful Engineering check as a full action."
     },
     "shrikeCode": {
       "noToken": "{name} takes 2 heat before this attack, but it has no token on the current scene. Add the heat by hand."
@@ -214,6 +219,12 @@
       "burnQuestion": "{name} moved {spaces} space(s). If that was voluntary, it takes {amount} burn. The maximum is {max} in total.",
       "rollBurn": "Roll {amount} Burn",
       "rolledBurn": "Burn rolled"
+    },
+    "endChecks": {
+      "active": "{name}: Still affected",
+      "ended": "{name}: No longer affected",
+      "fullAction": "Full Action: Roll {stat} Check ({target}+)",
+      "alreadyEnded": "The effect has already ended."
     }
   }
 }

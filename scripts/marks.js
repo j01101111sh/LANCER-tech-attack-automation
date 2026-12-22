@@ -21,6 +21,8 @@ const MARK = "mark";
  *   name instead of the attacker's.
  * - `lasts`: Set if it doesn't end with the target's next turn.
  * - `isUnique`: Set if each attacker can only have one marked target at a time.
+ * - `endCheck`: Set if the target can end it with a check. It has the `stat` to roll,
+ *   and the key of the button's text, which says what kind of `action` it takes.
  */
 const MARKS = {
   shrikeCode: {
@@ -45,6 +47,12 @@ const MARKS = {
   moltenPuncture: {
     img: "icons/svg/fire.svg",
     description: "marks.moltenPuncture",
+  },
+  jamCockpit: {
+    img: "icons/svg/padlock.svg",
+    description: "marks.jamCockpit",
+    lasts: true,
+    endCheck: { stat: "eng", action: "endChecks.fullAction" },
   },
 };
 
@@ -79,9 +87,14 @@ export function isLasting(key) {
   return !!MARKS[key].lasts;
 }
 
+/** Finds the check that ends an invade's mark, if it has one. */
+export function getEndCheck(key) {
+  return MARKS[key]?.endCheck;
+}
+
 /**
- * The data on a mark: the invade's `key`, the `attackerUuid`, and what the attacker
- * chose for it.
+ * The data on a mark: the invade's `key`, the `attackerUuid`, the `messageId` of the
+ * attack's card, and what the attacker chose for it.
  */
 export function getMarkData(mark) {
   return mark.getFlag(MODULE_ID, MARK);
@@ -184,7 +197,12 @@ export async function createMark(actor, key, message) {
       statuses: [`${MODULE_ID}.${key}`],
       flags: {
         [MODULE_ID]: {
-          [MARK]: { ...data, key, attackerUuid: getAttackerUuid(message) },
+          [MARK]: {
+            ...data,
+            key,
+            attackerUuid: getAttackerUuid(message),
+            messageId: message.id,
+          },
         },
       },
     },

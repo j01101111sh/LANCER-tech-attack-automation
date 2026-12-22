@@ -84,6 +84,7 @@ const AUTOMATIONS = {
   stalkPrey: marks("stalkPrey", "ms_hunter_logic_suite", "Stalk Prey"),
   banish: marks("banish", "ms_viral_logic_suite", "Banish"),
   moltenPuncture: marks("moltenPuncture", "ms_immolate", "Molten Puncture"),
+  jamCockpit: marks("jamCockpit", "t_hacker", "Jam Cockpit"),
   rollSaves: {
     attack: {
       item: { system: { lid: "ms_smite" } },

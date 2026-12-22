@@ -12,9 +12,9 @@ import { registerAttackSteps } from "./attack-steps.js";
 import { clearCardFlags } from "./chat-cards.js";
 import { registerDamageRollSteps } from "./damage-rolls.js";
 import { rollInvadeHeat } from "./invade-heat.js";
-import { registerSaveRolls } from "./saves.js";
 import { recordSceneLimit, warnAboutSceneLimit } from "./scene-limits.js";
 import { MODULE_ID, isAutomationEnabled } from "./settings.js";
+import { registerStatRolls } from "./stat-rolls.js";
 
 const BEFORE_WINDOW = `${MODULE_ID}.beforeTechAttackWindow`;
 const BEFORE_CARD = `${MODULE_ID}.beforeTechAttackCard`;
@@ -67,7 +67,7 @@ export function registerTechAttackSteps(flowSteps, flows) {
 
   registerDamageRollSteps(flowSteps, flows);
   registerSystemCrusherSteps(flowSteps, flows);
-  registerSaveRolls(flows);
+  registerStatRolls(flows);
   registerAttackSteps(flowSteps, flows);
 
   const techAttack = flows.get("TechAttackFlow");
