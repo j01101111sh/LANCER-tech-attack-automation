@@ -208,6 +208,10 @@ export class MessageMock {
     this.updateSource({ flags: { [scope]: { [key]: value } } });
   }
 
+  async unsetFlag(scope, key) {
+    delete this._source.flags[scope][key];
+  }
+
   updateSource(changes) {
     merge(this._source, changes);
   }
@@ -254,6 +258,8 @@ export function addActor({
   return actor;
 }
 
+let nextEffectId = 1;
+
 /** Adds an NPC token to the current scene, targeted by the current user. */
 export function addTarget({
   id,
@@ -262,6 +268,25 @@ export function addTarget({
   isOwner = false,
   statuses = [],
 }) {
+  const effects = new Map();
+  const checkPermission = () => {
+    if (!isOwner && !game.user.isGM)
+      throw new Error("User lacks permission to update the actor");
+  };
+  const addEffect = (status) => {
+    const effect = {
+      id: `effect-${nextEffectId++}`,
+      status,
+      async delete() {
+        checkPermission();
+        effects.delete(this.id);
+      },
+    };
+    effects.set(effect.id, effect);
+    return effect;
+  };
+  statuses.forEach(addEffect);
+
   const token = {
     id,
     name: id,
@@ -270,12 +295,15 @@ export function addTarget({
     actor: {
       is_npc: () => isNpc,
       isOwner,
-      statuses: new Set(statuses),
+      effects,
+      get statuses() {
+        return new Set([...effects.values()].map((e) => e.status));
+      },
+      // Returns the effect if it is new, like Foundry does
       async toggleStatusEffect(statusId, { active }) {
-        if (!this.isOwner && !game.user.isGM)
-          throw new Error("User lacks permission to update the actor");
-        if (active) this.statuses.add(statusId);
-        else this.statuses.delete(statusId);
+        checkPermission();
+        if (!active) throw new Error("Not simulated");
+        return this.statuses.has(statusId) || addEffect(statusId);
       },
     },
   };

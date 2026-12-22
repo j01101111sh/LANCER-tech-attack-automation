@@ -30,12 +30,18 @@ function invade(results, { item, action, attacker = addActor() } = {}) {
   });
 }
 
-function getButton(message) {
+/** Renders a message and returns its element. */
+function render(message) {
   const html = document.createElement("li");
   html.innerHTML = '<div class="message-content"></div>';
   Hooks.callAll("renderChatMessageHTML", message, html, {});
-  return html.querySelector(".apply-statuses-btn");
+  return html;
 }
+
+const getButton = (message) =>
+  render(message).querySelector(".apply-statuses-btn");
+const getUndoButton = (message) =>
+  render(message).querySelector(".undo-statuses-btn");
 
 /** Clicks a button and waits for its async handler to finish. */
 async function click(button) {
@@ -218,3 +224,115 @@ for (const setting of ["applyStatuses", "fragmentSignal"]) {
     assert.equal(getButton(message), null);
   });
 }
+
+/** Makes an invade that hits, applies its statuses and continues as the GM. */
+async function applyThenBecomeGM(...targets) {
+  const gm = connectGM();
+  const message = await invade(targets.map((target) => [target, true]));
+  await click(getButton(message));
+  game.user = gm;
+  return message;
+}
+
+test("the GM can undo, which makes the Apply button usable again", async () => {
+  const target = addTarget({ id: "target" });
+  const message = await applyThenBecomeGM(target);
+
+  await click(getUndoButton(message));
+
+  assert.deepEqual(statusesOf(target), []);
+  assert.equal(getUndoButton(message), null);
+  assert.equal(getButton(message).disabled, false);
+
+  await click(getButton(message));
+  assert.deepEqual(statusesOf(target), ["impaired", "slow"]);
+});
+
+test("players don't see the undo button", async () => {
+  const target = addTarget({ id: "target", isOwner: true });
+  const message = await invade([[target, true]]);
+
+  await click(getButton(message));
+
+  assert.equal(getUndoButton(message), null);
+});
+
+test("there is nothing to undo before the statuses are applied", async () => {
+  const message = await invade([[addTarget({ id: "target" }), true]]);
+  game.user = connectGM();
+
+  assert.equal(getUndoButton(message), null);
+});
+
+test("undo keeps statuses that the target already had", async () => {
+  const target = addTarget({ id: "target", statuses: ["slow", "prone"] });
+  const message = await applyThenBecomeGM(target);
+  assert.deepEqual(statusesOf(target), ["impaired", "prone", "slow"]);
+
+  await click(getUndoButton(message));
+
+  assert.deepEqual(statusesOf(target), ["prone", "slow"]);
+});
+
+test("undo keeps a status that was removed and added again by hand", async () => {
+  const target = addTarget({ id: "target" });
+  const message = await applyThenBecomeGM(target);
+  await [...target.actor.effects.values()]
+    .find((effect) => effect.status === "slow")
+    .delete();
+  await target.actor.toggleStatusEffect("slow", { active: true });
+
+  await click(getUndoButton(message));
+
+  assert.deepEqual(statusesOf(target), ["slow"]);
+});
+
+test("undo skips targets that were deleted", async () => {
+  const deleted = addTarget({ id: "deleted" });
+  const target = addTarget({ id: "target" });
+  const message = await applyThenBecomeGM(deleted, target);
+  canvas.tokens.delete("deleted");
+
+  await click(getUndoButton(message));
+
+  assert.deepEqual(statusesOf(target), []);
+  assert.deepEqual(ui.notifications.list, []);
+  assert.equal(getUndoButton(message), null);
+});
+
+test("undo can be tried again for a target that failed", async () => {
+  const broken = addTarget({ id: "broken" });
+  const working = addTarget({ id: "working" });
+  const message = await applyThenBecomeGM(broken, working);
+  const [effect] = broken.actor.effects.values();
+  const originalDelete = effect.delete;
+  effect.delete = async () => {
+    throw new Error("broken");
+  };
+
+  await click(getUndoButton(message));
+
+  assert.deepEqual(statusesOf(working), []);
+  assert.match(ui.notifications.list[0].text, /broken/);
+
+  effect.delete = originalDelete;
+  await click(getUndoButton(message));
+
+  assert.deepEqual(statusesOf(broken), []);
+  assert.equal(getUndoButton(message), null);
+});
+
+test("a target that only got some of its statuses can be undone", async () => {
+  const target = addTarget({ id: "target" });
+  const { toggleStatusEffect } = target.actor;
+  target.actor.toggleStatusEffect = function (statusId, options) {
+    if (statusId === "slow") throw new Error("broken");
+    return toggleStatusEffect.call(this, statusId, options);
+  };
+  const message = await applyThenBecomeGM(target);
+  assert.deepEqual(statusesOf(target), ["impaired"]);
+
+  await click(getUndoButton(message));
+
+  assert.deepEqual(statusesOf(target), []);
+});

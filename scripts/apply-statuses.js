@@ -33,7 +33,7 @@ const EFFECTS = {
  */
 let currentAttack = null;
 
-/** IDs of the messages whose statuses this client is applying right now. */
+/** IDs of the messages whose statuses this client is changing right now. */
 const inProgress = new Set();
 
 /** Adds the Apply button to the card that is about to be printed. */
@@ -61,17 +61,24 @@ async function getHitTokens(message) {
 }
 
 /**
+ * What the Apply button did: the UUID of each token that got statuses, with the
+ * IDs of the active effects that were added to it. Statuses that a target
+ * already had aren't included, so that undoing leaves them alone.
+ * @returns {{uuid: string, effectIds: string[]}[]|undefined} Undefined if the
+ * statuses haven't been applied, or if that was undone.
+ */
+function getAppliedEffects(message) {
+  return message.getFlag(MODULE_ID, "appliedEffects");
+}
+
+/**
  * Applies an attack's statuses to the targets it hit. The current user must own
  * those targets.
  * @returns {Promise<string[]>} Warnings for the user who clicked the button.
  */
 async function applyStatuses(message) {
   const effect = EFFECTS[message.getFlag(MODULE_ID, "statusEffect")];
-  if (
-    !effect ||
-    message.getFlag(MODULE_ID, "statusesApplied") ||
-    inProgress.has(message.id)
-  )
+  if (!effect || getAppliedEffects(message) || inProgress.has(message.id))
     return [];
 
   inProgress.add(message.id);
@@ -80,12 +87,18 @@ async function applyStatuses(message) {
     if (tokens.length === 0) return ["The targets no longer exist."];
 
     const warnings = [];
+    const appliedEffects = [];
     for (const token of tokens) {
+      const effectIds = [];
       try {
-        for (const lids of effect.getStatuses(token.actor))
-          await token.actor.toggleStatusEffect(getStatusId(lids), {
-            active: true,
-          });
+        for (const lids of effect.getStatuses(token.actor)) {
+          // This only returns an active effect if it added one
+          const added = await token.actor.toggleStatusEffect(
+            getStatusId(lids),
+            { active: true },
+          );
+          if (added?.id) effectIds.push(added.id);
+        }
       } catch (error) {
         // One failed target shouldn't stop the remaining ones
         console.error(
@@ -94,12 +107,54 @@ async function applyStatuses(message) {
         );
         warnings.push(`Couldn't apply every status to ${token.name}.`);
       }
+      if (effectIds.length > 0)
+        appliedEffects.push({ uuid: token.uuid, effectIds });
     }
 
     // Saving the flag re-renders the message with the button disabled. Leave
-    // the button usable if no target got its statuses.
-    if (warnings.length < tokens.length)
-      await message.setFlag(MODULE_ID, "statusesApplied", true);
+    // the button usable if nothing could be applied.
+    if (warnings.length < tokens.length || appliedEffects.length > 0)
+      await message.setFlag(MODULE_ID, "appliedEffects", appliedEffects);
+    return warnings;
+  } finally {
+    inProgress.delete(message.id);
+  }
+}
+
+/**
+ * Removes the statuses that the Apply button added, and makes it usable again.
+ * Only for GMs, who can edit every target.
+ * @returns {Promise<string[]>} Warnings for the user who clicked the button.
+ */
+async function undoStatuses(message) {
+  const appliedEffects = getAppliedEffects(message);
+  if (!appliedEffects || inProgress.has(message.id)) return [];
+
+  inProgress.add(message.id);
+  try {
+    const warnings = [];
+    const remaining = [];
+    for (const { uuid, effectIds } of appliedEffects) {
+      const token = await fromUuid(uuid);
+      try {
+        // The token or the status may have been removed by hand since
+        for (const id of effectIds)
+          await token?.actor?.effects.get(id)?.delete();
+      } catch (error) {
+        console.error(
+          "Lancer Tech Attack Automation | Removing statuses failed:",
+          error,
+        );
+        warnings.push(`Couldn't remove every status from ${token.name}.`);
+        remaining.push({ uuid, effectIds });
+      }
+    }
+
+    // Changing the flag re-renders the message with the right buttons. Keep what
+    // couldn't be removed, so the GM can try again.
+    if (remaining.length > 0)
+      await message.setFlag(MODULE_ID, "appliedEffects", remaining);
+    else await message.unsetFlag(MODULE_ID, "appliedEffects");
     return warnings;
   } finally {
     inProgress.delete(message.id);
@@ -124,34 +179,38 @@ async function requestStatuses(message) {
   );
 }
 
-async function onClickApply(event, message) {
+/**
+ * Runs a button's action once at a time, and shows its warnings.
+ * @param {string} title - The start of each notification.
+ * @param {Function} action - Returns a promise of the warnings to show.
+ */
+async function runButton(event, title, action) {
   event.preventDefault();
   const button = event.currentTarget;
   if (button.disabled) return;
   button.disabled = true;
 
   try {
-    for (const warning of await requestStatuses(message))
-      ui.notifications.warn(`Apply statuses: ${warning}`);
+    for (const warning of await action())
+      ui.notifications.warn(`${title}: ${warning}`);
   } catch (error) {
-    console.error(
-      "Lancer Tech Attack Automation | Applying statuses failed:",
-      error,
-    );
+    console.error(`Lancer Tech Attack Automation | ${title} failed:`, error);
     ui.notifications.error(
-      "Apply statuses: The statuses couldn't be applied. See the console for details.",
+      `${title}: Something went wrong. See the console for details.`,
     );
   } finally {
-    button.disabled = !!message.getFlag(MODULE_ID, "statusesApplied");
+    // If it worked, the message has been rendered again with new buttons. This
+    // is for when it didn't.
+    button.disabled = false;
   }
 }
 
-function addApplyButton(message, html) {
+function addStatusButtons(message, html) {
   const effect = EFFECTS[message.getFlag(MODULE_ID, "statusEffect")];
   if (!effect || getHitTargetUuids(message).length === 0) return;
   if (!canUseCardButtons(message)) return;
 
-  const applied = message.getFlag(MODULE_ID, "statusesApplied");
+  const applied = !!getAppliedEffects(message);
   html.querySelector(".message-content")?.insertAdjacentHTML(
     "beforeend",
     `<div class="lancer apply-statuses-container" style="margin-top: 5px; border-top: 1px solid var(--color-border-dark); padding-top: 5px;">
@@ -162,11 +221,25 @@ function addApplyButton(message, html) {
                 : `<i class="fas fa-bolt"></i> ${effect.label}`
             }
         </button>
+        ${
+          applied && game.user.isGM
+            ? `<button class="undo-statuses-btn flow-button lancer-button" title="Remove the statuses that this card applied">
+                <i class="fas fa-undo"></i> Undo
+            </button>`
+            : ""
+        }
     </div>`,
   );
   html
     .querySelector(".apply-statuses-btn")
-    ?.addEventListener("click", (event) => onClickApply(event, message));
+    ?.addEventListener("click", (event) =>
+      runButton(event, "Apply statuses", () => requestStatuses(message)),
+    );
+  html
+    .querySelector(".undo-statuses-btn")
+    ?.addEventListener("click", (event) =>
+      runButton(event, "Undo statuses", () => undoStatuses(message)),
+    );
 }
 
 export function initApplyStatusesHooks() {
@@ -189,5 +262,5 @@ export function initApplyStatusesHooks() {
     });
   });
 
-  Hooks.on("renderChatMessageHTML", addApplyButton);
+  Hooks.on("renderChatMessageHTML", addStatusButtons);
 }
