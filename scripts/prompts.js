@@ -37,15 +37,19 @@ export function registerPrompt(kind, options) {
  * @param {Text[]} options.texts - The paragraphs of the question.
  * @param {object} options.data - Data for the answers, saved on the message.
  * @param {boolean} [options.onlyGM] - Whether only GMs can see the question.
+ * @param {object} [options.flags] - More flags of this module for the message.
  */
-export async function postPrompt(kind, { token, texts, data, onlyGM = false }) {
+export async function postPrompt(
+  kind,
+  { token, texts, data, onlyGM = false, flags = {} },
+) {
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ token }),
     content: texts.map((text) => createText(text).outerHTML).join(""),
     whisper: onlyGM
       ? ChatMessage.getWhisperRecipients("GM").map(({ id }) => id)
       : [],
-    flags: { [MODULE_ID]: { prompt: { kind, texts, data } } },
+    flags: { [MODULE_ID]: { ...flags, prompt: { kind, texts, data } } },
   });
 }
 

@@ -34,6 +34,7 @@ const AUTOMATIONS = [
   "celestialShackles",
   "foldSpace",
   "dimensionalEmblems",
+  "ejectSlag",
   "rollSaves",
   "applyStatuses",
   "expireStatuses",

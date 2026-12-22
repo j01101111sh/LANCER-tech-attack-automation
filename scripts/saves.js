@@ -1,3 +1,4 @@
+import { rollSlagDamage } from "./actions/eject-slag.js";
 import {
   addCardFlags,
   canUseCardButtons,
@@ -27,10 +28,20 @@ const QUERY_TIMEOUT = 10_000;
  * - `stat`: The stat to save with, as in `scripts/stat-rolls.js`.
  * - `burst`: Set if the attacker chooses who has to save, among the characters
  *   this many spaces from the target. Otherwise, the targets that were hit do.
+ * - `isLater`: Set if the save isn't made when the attack hits. Messages with the
+ *   flags from `createSaveFlags` ask for it instead of the attack's card.
+ * - `onFail`: What to do right after a failed save, on the client that saves the
+ *   result. Gets the message and who failed, and returns warnings for the user.
  */
 const SAVES = {
   logicBomb: { title: "settings.logicBomb.name", stat: "sys", burst: 2 },
   smite: { title: "settings.smite.name", stat: "sys" },
+  ejectSlag: {
+    title: "settings.ejectSlag.name",
+    stat: "eng",
+    isLater: true,
+    onFail: rollSlagDamage,
+  },
 };
 
 /** Whether characters can save against an invade. */
@@ -56,7 +67,8 @@ function createSaver(token) {
 
 /** Adds the saves to the card that is about to be printed, if the attack hit. */
 export function offerSaves({ actor, data }, key) {
-  if (!allowsSave(key) || !isAutomationEnabled("rollSaves")) return;
+  if (!allowsSave(key) || SAVES[key].isLater) return;
+  if (!isAutomationEnabled("rollSaves")) return;
   const hits = data.hit_results.filter((result) => result.hit);
   if (hits.length === 0) return;
 
@@ -64,6 +76,11 @@ export function offerSaves({ actor, data }, key) {
   if (!SAVES[key].burst)
     flags.savers = hits.map(({ target }) => createSaver(target.document));
   addCardFlags(actor, flags);
+}
+
+/** Creates the flags for another message that asks one character for a save. */
+export function createSaveFlags(key, token, target) {
+  return { save: { key, target }, savers: [createSaver(token)] };
 }
 
 /** Whether an attack's card asks for saves. */
@@ -124,12 +141,14 @@ async function chooseSavers(message) {
 /** Saves a result on the attack's card. The current user must be able to edit it. */
 async function recordSave(message, id, succeeded) {
   if (id in getResults(message)) return [{ key: "saves.alreadyRolled" }];
-  if (!getSavers(message).some((saver) => saver.id === id))
-    return [{ key: "saves.notNeeded" }];
+  const saver = getSavers(message).find((entry) => entry.id === id);
+  if (!saver) return [{ key: "saves.notNeeded" }];
 
   // Foundry merges this with the results of the other characters
   await message.setFlag(MODULE_ID, "saveResults", { [id]: succeeded });
-  return [];
+  if (succeeded) return [];
+  const { key } = message.getFlag(MODULE_ID, "save");
+  return (await SAVES[key].onFail?.(message, saver)) ?? [];
 }
 
 /**

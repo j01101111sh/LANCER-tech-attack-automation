@@ -70,6 +70,12 @@ The statuses in the effects of these invades become links that you can drag onto
   - The attack card has a button to delete each one, for the attacker and the GM. Use it when a Systems check destroys one, too.
   - Placing new ones removes the attacker's earlier ones. They also disappear when the scene ends: when a combat ends, or when the GM uses **Reset Limits**.
   - A GM must be online, because only GMs can add and remove regions. This needs a scene with a grid.
+- **Eject Slag** 🎯: Draws the burst 2 area around the target as a scene region when the invade hits. It leaves out the target's own space, and stays where it is if the target moves.
+  - When a character starts its turn in the area, or enters it for the first time in a round, a message asks for the Engineering save. Its button works like those of the other saves. If the save fails, Lancer's damage card with 2 heat and 1 burn is posted.
+  - Characters that are already in the area when it appears don't save until one of these happens. Outside of combat, every time a character enters counts. Elevation and line of sight aren't taken into account.
+  - The area counts as difficult terrain when Foundry measures movement.
+  - It disappears at the end of the attacker's next turn, or when the scene ends. The GM can remove it early with a button on the attack card.
+  - A GM must be online, because only GMs can add regions. If there is none, the GM can draw the area later with a button on the attack card. This needs a scene with a grid.
 - **1/scene limits** 🎯: Warns when an invade is used on a character again after its limit for the scene is used up. Nothing is blocked.
   - Eject Power Cores and System Crusher are limited to one hit on each character. Balance Control Lockout is only limited when it would Immobilize a character again.
   - Smite only counts targets that failed their save. If the saves setting is off, it counts every hit.
@@ -150,6 +156,7 @@ Each automation has its own setting, so you can turn off the ones your table pre
 | **Celestial Shackles**       | No space is remembered, and there are no buttons for the teleport and the save.    |
 | **Fold Space**               | It has no button to hide the target.                                               |
 | **Dimensional Emblems**      | It has no button to place constructs. Constructs on the scene still work.          |
+| **Eject Slag**               | No area is drawn. Areas that are already on the scene still work.                  |
 | **Roll saves**               | Logic Bomb and Smite have no buttons for saves, and no Apply button.               |
 | **Apply statuses button**    | Statuses are only applied by dragging them.                                        |
 | **Expire statuses**          | Statuses and lasting effects stay until they are removed by hand.                  |

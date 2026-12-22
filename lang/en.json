@@ -105,6 +105,10 @@
         "name": "Dimensional Emblems",
         "hint": "Add a button to Dimensional Emblems that places the constructs, and roll the heat when a character passes through one."
       },
+      "ejectSlag": {
+        "name": "Eject Slag",
+        "hint": "Draw the area of Eject Slag on the scene when it hits, and ask characters in it for their saves."
+      },
       "rollSaves": {
         "name": "Roll saves",
         "hint": "Add buttons to Logic Bomb and Smite that roll the Systems saves of the characters they affect. An invade whose own setting is off doesn't get them."
@@ -378,6 +382,13 @@
       "gmNeeded": "A GM must be online to place or delete constructs.",
       "noRoom": "There is no free space adjacent to the target.",
       "addByHand": "{name} passed through a construct and takes {heat} heat. Its scene isn't shown, so add the heat by hand."
+    },
+    "ejectSlag": {
+      "question": "{name} is in the slag. It takes 2 heat and 1 burn if it fails an Engineering save.",
+      "draw": "Draw the Area",
+      "remove": "Remove the Area",
+      "gridNeeded": "This only works on scenes with a grid. Draw the area by hand.",
+      "addByHand": "{name} failed its save, but its scene isn't shown. Add 2 heat and 1 burn by hand."
     }
   }
 }

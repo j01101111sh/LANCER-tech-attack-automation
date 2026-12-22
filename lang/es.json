@@ -105,6 +105,10 @@
         "name": "Dimensional Emblems",
         "hint": "Añade a Dimensional Emblems un botón que coloca los constructos, y tira el calor cuando un personaje atraviesa uno."
       },
+      "ejectSlag": {
+        "name": "Eject Slag",
+        "hint": "Dibuja el área de Eject Slag en la escena cuando impacta y pide sus salvaciones a los personajes que estén en ella."
+      },
       "rollSaves": {
         "name": "Tirar salvaciones",
         "hint": "Añade a Logic Bomb y Smite botones que tiran las salvaciones de Sistemas de los personajes afectados. Una invasión con su propio ajuste desactivado no los recibe."
@@ -378,6 +382,13 @@
       "gmNeeded": "Debe haber un DJ en línea para colocar o eliminar constructos.",
       "noRoom": "No hay ningún espacio libre adyacente al objetivo.",
       "addByHand": "{name} ha atravesado un constructo y recibe {heat} de calor. Su escena no se está mostrando, así que añade el calor a mano."
+    },
+    "ejectSlag": {
+      "question": "{name} está en la escoria. Recibe 2 de calor y 1 de quemadura si falla una salvación de Ingeniería.",
+      "draw": "Dibujar el área",
+      "remove": "Retirar el área",
+      "gridNeeded": "Esto solo funciona en escenas con cuadrícula. Dibuja el área a mano.",
+      "addByHand": "{name} ha fallado su salvación, pero su escena no se está mostrando. Añade 2 de calor y 1 de quemadura a mano."
     }
   }
 }

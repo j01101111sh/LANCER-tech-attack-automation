@@ -1,4 +1,6 @@
+import { isCorrection } from "./movement.js";
 import { MODULE_ID } from "./settings.js";
+import { isCharacter } from "./tokens.js";
 
 /**
  * The flag on the scene regions that this module makes: the `key` of the invade in
@@ -44,6 +46,11 @@ export function getAreaData(region) {
   return region.getFlag(MODULE_ID, AREA);
 }
 
+/** Saves more data on a region that this module made. Only for GMs. */
+export async function updateAreaData(region, changes) {
+  await region.setFlag(MODULE_ID, AREA, { ...getAreaData(region), ...changes });
+}
+
 /** Finds the regions of an invade, on one scene or on all of them. */
 export function findAreas(key, scenes = game.scenes) {
   return [...scenes].flatMap(({ regions }) =>
@@ -51,8 +58,30 @@ export function findAreas(key, scenes = game.scenes) {
   );
 }
 
-/** Whether a token went into a region during a movement, even if it left again. */
-export function hasEntered(token, { origin, passed }, region) {
+/**
+ * Calls a function on the GM's client whenever a character went into regions of an
+ * invade, even if it left them again.
+ * @param {string} key - The invade's key in `INVADES`.
+ * @param {Function} callback - Gets the token and the regions.
+ */
+export function onAreaEntered(key, callback) {
+  Hooks.on("moveToken", async (token, movement, operation) => {
+    // Only one client should do this, and only GMs can change regions
+    if (!game.users.activeGM?.isSelf) return;
+    if (!token.actor || !isCharacter(token.actor)) return;
+    if (isCorrection(movement, operation)) return;
+    try {
+      const entered = findAreas(key, [token.parent]).filter((region) =>
+        hasEntered(token, movement, region),
+      );
+      if (entered.length > 0) await callback(token, entered);
+    } catch (error) {
+      console.error("Lancer Tech Attack Automation | Area failed:", error);
+    }
+  });
+}
+
+function hasEntered(token, { origin, passed }, region) {
   // Lancer's version of this takes every space of large tokens into account
   return token
     .segmentizeRegionMovementPath(region, [origin, ...passed.waypoints])
