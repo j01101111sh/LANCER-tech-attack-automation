@@ -96,6 +96,11 @@ const INVADES = {
     action: "Jam Cockpit",
     statuses: {},
   },
+  disableLifeSupport: {
+    lid: "t_hacker",
+    action: "Disable Life Support",
+    statuses: {},
+  },
 };
 
 /**

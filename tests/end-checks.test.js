@@ -14,6 +14,10 @@ import {
 } from "./helpers/foundry.js";
 
 const INVADES = {
+  "Disable Life Support": {
+    stat: "sys",
+    label: /Quick Action: Roll Systems.*10\+/,
+  },
   "Jam Cockpit": { stat: "eng", label: /Full Action: Roll Engineering.*10\+/ },
 };
 

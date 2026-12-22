@@ -118,20 +118,31 @@ function createDamageRollFlow(flowSteps) {
  * in `game.statRolls`, where null stands for closing the window. The rolls that
  * were made are added to `game.statCards`.
  */
-class StatRollFlowMock extends FlowMock {
-  constructor(actor, { title, path }) {
-    super();
-    this.state = { actor, data: { title, path } };
-  }
-
-  async begin() {
+function createStatRollFlow(flowSteps) {
+  flowSteps.set("showStatRollHUD", async ({ actor, data }) => {
     const total = game.statRolls.shift() ?? null;
     if (total === null) return false;
-    const { actor, data } = this.state;
     data.result = { roll: { total } };
-    game.statCards.push({ name: actor.name, ...data });
+    const { difficulty } = data.acc_diff.base;
+    game.statCards.push({ name: actor.name, path: data.path, difficulty });
     return true;
-  }
+  });
+
+  return class StatRollFlow extends FlowMock {
+    static steps = ["showStatRollHUD"];
+
+    constructor(actor, { title, path }) {
+      super();
+      const acc_diff = { base: { difficulty: 0 } };
+      this.state = { actor, data: { title, path, acc_diff } };
+    }
+
+    async begin() {
+      for (const step of this.constructor.steps)
+        if (!(await flowSteps.get(step)(this.state))) return false;
+      return true;
+    }
+  };
 }
 
 /** Waits until the async hooks that were started have finished. */
@@ -168,7 +179,7 @@ async function runAttack(
       },
     ],
     ["DamageRollFlow", createDamageRollFlow(flowSteps)],
-    ["StatRollFlow", StatRollFlowMock],
+    ["StatRollFlow", createStatRollFlow(flowSteps)],
   ]);
   game.flows = flows;
   registerTechAttackSteps(flowSteps, flows);
@@ -218,6 +229,12 @@ async function runAttack(
 export const techAttack = (attack) => runAttack("TechAttackFlow", attack);
 export const basicAttack = (attack) => runAttack("BasicAttackFlow", attack);
 export const weaponAttack = (attack) => runAttack("WeaponAttackFlow", attack);
+
+/** Rolls a stat from the character sheet, without this module. */
+export function rollFromSheet(actor, path) {
+  const StatRollFlow = game.flows.get("StatRollFlow");
+  return new StatRollFlow(actor, { title: "", path }).begin();
+}
 
 /** Uses an invade of an item or talent on a token. */
 export function invade(
